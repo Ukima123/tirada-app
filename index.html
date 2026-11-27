@@ -1418,6 +1418,10 @@ header .wrap{position:relative}
 .rinde.chica .kpi.plata{background:#FFF8E6}
 .rinde .kpi.plata b{color:#7A4E00}
 #pf-pref .td-bloque .marca-f{margin-bottom:0}
+/* v106: Vuelo sin «En el lote ahora» */
+section.card[hidden]{display:none!important}
+#sec-pron #v-sens{margin-top:14px}
+#sec-pron details.ref{margin-top:12px}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -4213,6 +4217,10 @@ $("v-pron").addEventListener("click",e=>{
   s3.remove();
   s2.querySelector("h2 .n").textContent="2";
   const eq=document.querySelector("#equipo summary .n"); if(eq) eq.textContent="3";
+  // v106: se saca «En el lote ahora» (repetía el pronóstico). Zonas sensibles y valores de referencia pasan a ¿Cuándo salgo?
+  {const ref=s2.querySelector("details.ref"), h3=$("v-links").previousElementSibling;
+   h3.before($("v-sens")); if(ref) $("v-sens").after(ref);
+   s2.hidden=true; if(eq) eq.textContent="2";}
   // Control de caudal pasa a Hoy, después de la logística
   const cau=$("sec-caudal"), hp=$("hoy-panel"), logi=hp.querySelector("section");
   logi.after(cau);
