@@ -1422,6 +1422,10 @@ header .wrap{position:relative}
 section.card[hidden]{display:none!important}
 #sec-pron #v-sens{margin-top:14px}
 #sec-pron details.ref{margin-top:12px}
+/* v107: aviso de responsabilidad */
+.resp-dosis{display:flex;gap:8px;align-items:flex-start;margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:#F4F9F4;border:1px solid #DCEFDD;font-size:13px;line-height:1.4;color:var(--muted)}
+.resp-dosis svg{flex:0 0 18px;width:18px;height:18px;stroke:var(--verde-osc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.resp-dosis b{color:var(--verde-osc)}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -1483,6 +1487,8 @@ section.card[hidden]{display:none!important}
 
     <div class="cu-t cu-sep">Productos <small>en orden de carga · tocá uno para cambiar la dosis · mantenelo apretado para moverlo</small></div>
     <div class="lista" id="prods"></div>
+    
+    <p class="resp-dosis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Las dosis son las de la receta del ingeniero agrónomo.</b> Tirada solo hace las cuentas: revisá siempre la etiqueta y la receta.</span></p>
     <div class="acciones cu-add"><button class="btn-add" id="btn-add" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar producto</button>
       <span class="fotos-etq" id="lbl-foto" hidden>
         <label class="btn-foto"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Sacar foto a la etiqueta<input type="file" id="f-foto" accept="image/*" capture="environment"></label>
@@ -1665,6 +1671,10 @@ section.card[hidden]{display:none!important}
         <div class="td-acc"><button class="sec" id="btn-bk-bajar" type="button">Bajar copia</button><button class="sec" id="btn-bk-subir" type="button">Subir copia</button></div>
         <input type="file" id="bk-file" accept=".json,application/json" hidden>
         <p class="hint" id="bk-ult" style="margin:0"></p>
+      </div>
+      <div class="td-bloque">
+        <b>Sobre las dosis y los avisos</b>
+        <p class="hint" style="margin:0">Tirada te ayuda a calcular y te avisa de posibles problemas, pero no reemplaza la receta agronómica ni la etiqueta del producto. Las dosis, las mezclas y la decisión de aplicar son del ingeniero agrónomo y de quien aplica. El pronóstico es una estimación: mirá siempre cómo está el tiempo en el lote.</p>
       </div>
       <button class="ghost" id="btn-bienv" type="button" style="width:100%">Ver la bienvenida de nuevo</button>
     </div>
@@ -4452,4 +4462,6 @@ try{const h=document.querySelector("#view-hoy .head h2"); if(h){const t=[...h.ch
     const nz=a.find(x=>x.id==="nafta"); NAFTA_PRECIO=nz&&num(nz.precio)>0?num(nz.precio):0; if(document.activeElement!==$("cfg-nafta")) $("cfg-nafta").value=NAFTA_PRECIO?nf(NAFTA_PRECIO,2).replace(/\./g,""):""; try{renderPanel()}catch(_){}});
   listen("drones",a=>{const primero=!DRONES.length&&a.length;DRONES=a;renderDrones();if(primero){const d=dronSel();if(d){st.dronId=d.id;datosDron(d)}}render()});
 })();
+// v107: el aviso de dosis va pegado a «Agregar producto» (Caldo se reacomoda en pasos al arrancar)
+try{const a=$("btn-add").closest(".acciones"), p=document.querySelector(".resp-dosis"); if(a&&p) a.before(p)}catch(_){}
 </script>
