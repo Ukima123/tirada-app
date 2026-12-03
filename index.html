@@ -1426,6 +1426,8 @@ section.card[hidden]{display:none!important}
 .resp-dosis{display:flex;gap:8px;align-items:flex-start;margin:2px 0 10px;padding:10px 12px;border-radius:14px;background:#F4F9F4;border:1px solid #DCEFDD;font-size:13px;line-height:1.4;color:var(--muted)}
 .resp-dosis svg{flex:0 0 18px;width:18px;height:18px;stroke:var(--verde-osc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
 .resp-dosis b{color:var(--verde-osc)}
+/* v108: arreglos de la revisión */
+.hora-auto{display:block;margin-top:4px;font-size:.82rem;font-weight:500;color:#8a5a00;line-height:1.3}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -1619,7 +1621,7 @@ section.card[hidden]{display:none!important}
     <div class="acciones" style="margin:0 0 10px"><button class="sec" id="btn-traer" type="button" hidden>Traer el clima de ahora</button></div>
     <div class="grid g4">
       <label class="span-all" for="f-objetivo">Objetivo (maleza, plaga o enfermedad)<input id="f-objetivo" type="text"></label>
-      <label for="f-hora">Hora de inicio<input id="f-hora" type="time"></label>
+      <label for="f-hora">Hora de inicio<input id="f-hora" type="time"><small id="hora-auto" class="hora-auto" hidden>La puse al tocar Terminé. Si empezaste antes, cambiala.</small></label>
       <label for="f-temp">Temperatura °C<input id="f-temp" type="text" step="0.1" inputmode="decimal" autocomplete="off"></label>
       <label for="f-hr">Humedad %<input id="f-hr" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
       <label for="f-viento">Viento km/h<input id="f-viento" type="text" min="0" step="1" inputmode="decimal" autocomplete="off"></label>
@@ -1762,7 +1764,7 @@ section.card[hidden]{display:none!important}
 
   <section data-pliega class="card banda" id="sec-hechos">
     <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></svg><span class="t">Hechos<small class="res" id="res-hechos"></small></span><span class="n" id="reg-cnt">0</span></h2>
-    <p class="que">Cada aplicación guardada, con su planilla, cobro, receta agronómica (con su foto), limpieza, lluvia y resultado con el NDVI antes y después. ○ Por hacer · ✓ Hecho. Arriba, los botones filtran lo que te falta.</p>
+    <p class="que">Cada aplicación guardada, con su planilla, cobro, receta agronómica, limpieza, lluvia y resultado. ○ Por hacer · ✓ Hecho. Arriba, los botones filtran lo que te falta.</p>
     <div class="filtros" id="reg-filtros" role="group" aria-label="Filtrar trabajos hechos"></div>
     <div class="reg-list" id="reg-list"></div>
     <div class="excel-pie">
@@ -2052,12 +2054,19 @@ function evalVuelo(s){
 }
 // ---- Rendimientos reales (sin #DIV/0!: si falta un dato, ese número no se calcula)
 const horaMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");return m?(+m[1])*60+(+m[2]):null};
+// v108: litros fuera de rango (ej.: 4035 L por vuelo al escribir sobre el valor que ya estaba)
+function litrosRaros(carga,mixer){
+  if(has(carga)&&num(carga)>150) return `¿${nf(num(carga),0)} L por vuelo? Revisá el número: ningún dron carga tanto.`;
+  if(has(mixer)&&num(mixer)>5000) return `¿${nf(num(mixer),0)} L por mixer? Revisá el número.`;
+  return "";
+}
 function rendDe(s,ha){
   const out={}, a=horaMin(s.hora), b=horaMin(s.horaFin), hv=num(s.hVuelo), bt=num(s.bat), nf_=num(s.nafta);
   if(a!=null&&b!=null){let m=b-a; if(m<0) m+=1440; if(m>0) out.hTotal=Math.round(m/60*100)/100}
   if(hv>0) out.hVuelo=hv; if(bt>0) out.bat=bt; if(nf_>0) out.nafta=nf_;
   if(!(ha>0)) return out;
   if(out.hVuelo) out.haH=ha/out.hVuelo;
+  if(out.hTotal&&out.hVuelo&&out.hTotal<out.hVuelo) delete out.hTotal; // v108: hora de inicio mal puesta
   if(out.hTotal) out.haHCarga=ha/out.hTotal;
   if(out.bat) out.haBat=ha/out.bat;
   if(out.nafta) out.lHa=out.nafta/ha;
@@ -2523,13 +2532,13 @@ $("btn-terminar").onclick=()=>{
   if(!sh) return;
   {const h=HOY.find(x=>x.id===hoyActivo), M=calcular(sh).mixer, n=M&&M.n?M.n:0, k=new Set((h&&h.hechos)||[]).size;
    if(n&&k>0&&k<n&&!armar($("btn-terminar"),`Cargaste ${k} de ${n} mixers. ¿Guardar igual? Tocá de nuevo`)){avisar(`Te faltan ${n-k} mixer${n-k>1?"s":""}. Si paraste antes, usá «Paré a mitad».`,true);return}}
-  if(!has(sh.hora)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo()}
+  if(!has(sh.hora)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo();$("hora-auto").hidden=false}
   $("btn-terminar-mas").onclick(); hoyTodo(true);
   if(!has(sh.viento)&&!$("btn-traer").hidden) $("btn-traer").click();
 };
 $("btn-terminar-mas").onclick=()=>{
   if(!sh) return; terminarId=hoyActivo;
-  if(!has(sh.hora)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo()}
+  if(!has(sh.hora)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo();$("hora-auto").hidden=false}
   renderPanel(); $("sec-guardar").scrollIntoView({block:"start",behavior:"smooth"});
 };
 $("btn-terminar-no").onclick=()=>{terminarId=null;renderPanel()};
@@ -2657,6 +2666,7 @@ function recetaSinGuardar(){
   const firma=o=>JSON.stringify([String(o.agua??""),(o.productos||[]).filter(q=>has(q.nombre)).map(q=>[q.nombre||"",String(q.dosis??""),q.unidad||""])]);
   const R=recetaActual&&listaRecetas().find(x=>x.id===recetaActual);
   if(R){try{return firma(normalizar(R))!==firma(st)}catch(_){return false}}
+  const f=firma(st); if(listaRecetas().some(x=>{try{return firma(normalizar(x))===f}catch(_){return false}})) return false; // v108
   return (st.productos||[]).some(q=>has(q.nombre));
 }
 function puedoDescartar(){
@@ -2837,7 +2847,15 @@ $("cli-list").addEventListener("click",async e=>{
 $("cli-list").addEventListener("change",async e=>{
   const t=e.target, det=t.closest("details.ap"); if(!det) return; const id=det.dataset.cli, c=CLIENTES.find(x=>x.id===id); if(!c) return;
   if(t.dataset.c){const v=t.type==="number"?(has(t.value)?num(t.value):""):t.value.trim(); if(t.dataset.c==="nombre"&&!v){avisar("El cliente necesita un nombre.",true);t.value=c.nombre;return}
-    try{await parchear("clientes",id,{[t.dataset.c]:v});avisar("Guardado ✓")}catch(_){avisar("No se pudo guardar.",true)} return}
+    try{await parchear("clientes",id,{[t.dataset.c]:v});
+      // v108: los trabajos pendientes de este cliente que quedaron en 0 toman el precio nuevo
+      let n=0; const pr=num(v);
+      if(t.dataset.c==="precioHa"&&pr>0) for(const e of REG){const co=e.cobro||{};
+        if(!e.cliente||e.cliente.id!==id||co.estado==="cobrado"||num(co.importe)>0) continue;
+        let ha=num(e.rend&&e.rend.ha); if(!(ha>0)){try{ha=calcular(e.st).ha}catch(_){ha=0}} if(!(ha>0)) continue;
+        await parchear("aplicaciones",e.id,{cobro:{...co,precioHa:pr,importe:Math.round(pr*ha*100)/100}}); n++}
+      if(t.dataset.c==="precioHa"&&pr>0&&id===st.clienteId&&!has(st.precioHa)){st.precioHa=String(pr); try{cargarCampos();render()}catch(_){}}
+      avisar(n?`Guardado ✓ y puse el precio en ${n} trabajo${n>1?"s":""} que estaba${n>1?"n":""} en 0`:"Guardado ✓")}catch(_){avisar("No se pudo guardar.",true)} return}
   if(t.dataset.lf){const lid=t.closest("details.lote-h").dataset.lote, v=t.dataset.lf==="ha"?num(t.value):t.value.trim(); if(!v){avisar(t.dataset.lf==="ha"?"Poné las hectáreas.":"Poné el nombre del lote.",true);return}
     try{await parchear("clientes",id,{lotes:(c.lotes||[]).map(l=>l.id===lid?{...l,[t.dataset.lf]:v}:l)});avisar("Lote guardado ✓")}catch(_){avisar("No se pudo guardar.",true)} return}
   if(t.dataset.act!=="kml-cli") return; const f=t.files[0]; if(!f) return;
@@ -3065,7 +3083,7 @@ $("dron-list").addEventListener("click",async e=>{
   const b=e.target.closest("button[data-act]"); if(!b) return; const id=b.closest("details").dataset.dron, d=DRONES.find(x=>x.id===id); if(!d) return;
   const act=b.dataset.act;
   try{
-    if(act==="guardar-dron"){const p={};b.closest(".ap-body").querySelectorAll("[data-d]").forEach(el=>p[el.dataset.d]=el.type==="number"?num(el.value):el.value);await parchear("drones",id,p);avisar("Dron guardado ✓")}
+    if(act==="guardar-dron"){const p={};b.closest(".ap-body").querySelectorAll("[data-d]").forEach(el=>p[el.dataset.d]=el.type==="number"?num(el.value):el.value);{const m=litrosRaros(p.carga,p.mixer); if(m){avisar(m,true);return}}await parchear("drones",id,p);avisar("Dron guardado ✓")}
     if(act==="mant"){const k=b.dataset.k;await parchear("drones",id,{["m"+k+"Ult"]:num(d.horas),["m"+k+"Fecha"]:hoy()});avisar("Anotado ✓");return}
     if(act==="service"){if(!armar(b,"¿Seguro? Tocá de nuevo"))return;await parchear("drones",id,{serviceUltimoHoras:num(d.horas),serviceFecha:hoy()});avisar("Service registrado ✓")}
     if(act==="del-dron"){if(!armar(b))return;await borrar("drones",id);avisar("Dron borrado")}
@@ -3185,7 +3203,7 @@ function renderHoyInforme(){
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-hoy-inf]");if(!b)return;try{await pedirInforme(b.dataset.hoyInf,"")}catch(_){avisar("No se pudo pedir.",true)}});
 function botonFoto(id,tipo,txt,puede){
-  if(!puede) return `<p class="hint">${Store.mode==="local"?"Las fotos se suben con la sesión iniciada en Claude.":"Solo quien edita la página puede subir fotos."}</p>`;
+  if(!puede) return FUERA_CLAUDE?"":`<p class="hint">${Store.mode==="local"?"Las fotos se suben con la sesión iniciada en Claude.":"Solo quien edita la página puede subir fotos."}</p>`;
   return `<label class="btn-foto chica"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${txt}<input type="file" accept="image/jpeg,image/png,image/webp" data-act="subir" data-tipo="${tipo}"></label>`;
 }
 function fotosDe(ci,tipo,puede){const l=ci.filter(x=>x.f.tipo===tipo);return l.length?`<div class="fotos">${l.map(x=>fotoHTML(x.f,x.i,puede)).join("")}</div>`:""}
@@ -3958,7 +3976,7 @@ $("btn-excel").onclick=async()=>{
     XLSX.utils.book_append_sheet(wb,hoja(cli),"Clientes");
     XLSX.utils.book_append_sheet(wb,hoja(stk),"Stock");
     const buf=XLSX.write(wb,{bookType:"xlsx",type:"array",cellDates:true});
-    await bajar(`registro_aplicaciones_${hoy()}.xlsx`,new Blob([buf]));
+    await bajar(`registro_aplicaciones_${hoy()}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
     avisar("Excel descargado ✓");
   }catch(e){const c=e&&e.code;if(c==="declined")return;
     avisar(c==="rate_limited"?"Ya hay una descarga esperando confirmación.":["unavailable","not_granted","capability_disabled","capability_removed"].includes(c)?"En esta vista no se puede descargar: abrí el link en el navegador o en la app de Claude.":"No se pudo armar el Excel.",true)}
@@ -4090,12 +4108,13 @@ function pintarBienv(){
   if(k===2) M.innerHTML=`<p class="bv-paso">Paso 3 de 3</p><h3>Tu primer cliente</h3><p class="bv-que">El productor o la empresa para la que aplicás. Los lotes y los precios los cargás después en Clientes.</p>
     <label for="bv-cli">Nombre<input id="bv-cli" type="text" value="${esc(BV.cli)}" placeholder="Ej.: Estancia La Paz"></label>
     <label for="bv-tel">WhatsApp (opcional)<input id="bv-tel" type="tel" inputmode="tel" value="${esc(BV.tel)}" placeholder="Ej.: 2244 123456"></label>
+    <label for="bv-precio">Precio por ha, en dólares (opcional)<input id="bv-precio" type="text" inputmode="decimal" autocomplete="off" value="${esc(BV.precio||"")}" placeholder="Ej.: 9"></label>
     <p class="hint" style="margin:0">Si no tenés uno ahora, dejalo vacío.</p>`;
 }
 function leerBienv(){
   if(!BV) return;
   if(BV.k===0){if($("bv-otro"))BV.otro=$("bv-otro").value.trim(); BV.carga=$("bv-carga").value.trim(); BV.mixer=$("bv-mixer").value.trim()}
-  if(BV.k===2){BV.cli=$("bv-cli").value.trim(); BV.tel=$("bv-tel").value.trim()}
+  if(BV.k===2){BV.cli=$("bv-cli").value.trim(); BV.tel=$("bv-tel").value.trim(); BV.precio=$("bv-precio").value.trim()}
 }
 $("bv-main").addEventListener("click",async e=>{
   const m=e.target.closest("[data-bm]"); if(m){leerBienv(); BV.modelo=m.dataset.bm; const x=BV_MODELOS.find(y=>y[0]===BV.modelo); if(x&&has(x[1])&&!has(BV.carga)) BV.carga=String(x[1]); pintarBienv(); return}
@@ -4124,6 +4143,7 @@ $("bv-saltar").onclick=cerrarBienv;
 $("bv-ok").onclick=async()=>{
   if(!BV) return; leerBienv();
   if(BV.k===0&&BV.modelo&&has(BV.carga)&&!(num(BV.carga)>0)){avisar("Revisá los litros por vuelo.",true);return}
+  if(BV.k===0){const m=litrosRaros(BV.carga,BV.mixer); if(m){avisar(m,true);return}}
   if(BV.k<2){BV.k++;pintarBienv();return}
   const hechos=[];
   try{
@@ -4134,7 +4154,7 @@ $("bv-ok").onclick=async()=>{
       if(num(BV.mixer)>0){st.mixer=num(BV.mixer); try{cargarCampos();render()}catch(_){}}
       hechos.push("tu dron")}
     if(BV.zona){await guardar("config","zona",{nombre:BV.zona.nombre,lat:BV.zona.lat,lon:BV.zona.lon}); hechos.push("tu zona")}
-    if(BV.cli){await guardar("clientes",nuevoId("cli"),{nombre:BV.cli,telefono:BV.tel,precioHa:"",moneda:"USD",notas:"",lotes:[]}); hechos.push("tu primer cliente")}
+    if(BV.cli){await guardar("clientes",nuevoId("cli"),{nombre:BV.cli,telefono:BV.tel,precioHa:num(BV.precio)>0?num(BV.precio):"",moneda:"USD",notas:"",lotes:[]}); hechos.push("tu primer cliente")}
   }catch(_){avisar("No se pudo guardar todo. Revisalo en Tus datos, arriba a la derecha.",true); cerrarBienv(); return}
   cerrarBienv(); location.hash="#calculadora"; scrollTo(0,0);
   avisar(hechos.length?`Listo: guardé ${hechos.join(", ")} ✓ Ahora armá tu primer caldo.`:"Listo ✓ Ahora armá tu primer caldo.");
@@ -4464,4 +4484,7 @@ try{const h=document.querySelector("#view-hoy .head h2"); if(h){const t=[...h.ch
 })();
 // v107: el aviso de dosis va pegado a «Agregar producto» (Caldo se reacomoda en pasos al arrancar)
 try{const a=$("btn-add").closest(".acciones"), p=document.querySelector(".resp-dosis"); if(a&&p) a.before(p)}catch(_){}
+// v108: al tocar un número se selecciona entero, así lo que escribís lo reemplaza
+document.addEventListener("focusin",e=>{const t=e.target; if(t&&t.tagName==="INPUT"&&/decimal|numeric/.test(t.inputMode||"")&&t.value) setTimeout(()=>{try{t.select()}catch(_){}},0)});
+try{$("f-hora").addEventListener("input",()=>{$("hora-auto").hidden=true})}catch(_){}
 </script>
