@@ -1428,6 +1428,71 @@ section.card[hidden]{display:none!important}
 .resp-dosis b{color:var(--verde-osc)}
 /* v108: arreglos de la revisión */
 .hora-auto{display:block;margin-top:4px;font-size:.82rem;font-weight:500;color:#8a5a00;line-height:1.3}
+/* v109: diseño más prolijo en el celular (encabezado compacto, botones grandes, calculadora más clara) */
+@media (max-width:600px){
+  /* Encabezado compacto: logo y nombre en una fila, más lugar para la calculadora */
+  header{padding:10px 0 12px!important;border-radius:0 0 24px 24px}
+  header .wrap{display:flex!important;align-items:center;gap:10px;min-height:48px;padding:6px 16px!important}
+  header .marca-fila{flex:1;justify-content:flex-start;margin:0!important;gap:10px}
+  header .marca-logo{width:42px!important;height:42px!important;border-radius:13px!important}
+  header .marca-logo svg{width:30px;height:30px}
+  header h1.marca{font-size:26px!important;line-height:1!important;margin:0!important}
+  header .eyebrow{display:none!important}
+  header .btn-mio{order:2;position:static!important;flex:none;width:44px;height:44px;margin:0!important;transform:none!important}
+  /* Aviso del celular: más chico */
+  .banner{font-size:12.5px;line-height:1.4;padding:10px 12px 10px 48px;border-radius:16px}
+  .banner::before,.banner::after{left:10px;top:10px;width:28px;height:28px;border-radius:9px}
+  /* Pasos de la calculadora */
+  .cu-ayuda{font-size:14px;margin:0 0 2px}
+  .paso-h{min-height:68px}
+  .cu-t,.cu-margen .lt,.cu-ha .lt{font-size:12.5px;letter-spacing:.06em}
+  /* Recetas: el nombre entra entero */
+  #pk-sel-receta .pk{flex:0 0 auto;width:min(200px,64%);white-space:normal;text-align:left}
+  #pk-sel-receta .pk small{white-space:normal}
+  #pk-sel-receta .pk.nueva{width:auto;max-width:44%}
+  /* Margen: cuatro botones iguales en una fila */
+  #margen-chs.chs{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:6px}
+  #margen-chs .ch{display:flex;align-items:center;min-width:0;min-height:48px;padding:0 4px;justify-content:center;text-align:center;font-size:15px;white-space:nowrap}
+  /* Hectáreas: campo grande, a lo ancho */
+  .cu-ha{grid-column:1/-1;width:100%!important;max-width:none!important}
+  #f-ha{width:100%!important;max-width:none!important;min-height:58px;font-size:24px;font-weight:800;border-radius:16px;padding:0 16px;font-variant-numeric:tabular-nums}
+  /* Campos y botones más grandes para usar con guantes */
+  input[type=text],input[type=number],input[type=tel],select{min-height:52px;font-size:17px}
+  .paso-sig{min-height:58px;font-size:17px;border-radius:18px}
+  /* Barra del resultado */
+  .cu-barra{padding:10px 10px 10px 18px;border-radius:22px}
+  .cb-t b{font-size:26px!important;letter-spacing:-.02em}
+  .cu-barra #cb-hoy{min-height:58px;padding:0 20px 0 14px;font-size:16.5px}
+  /* Aviso flotante: no tapa el «Después:» de la carga guiada */
+  html body.carga-on.carga-on #aviso{top:calc(52px + env(safe-area-inset-top,0px));bottom:auto}
+}
+/* v111: Hoy · trabajo que quedó sin guardar de otro día (G1) */
+.hoy-card .marca.vieja{background:#B26A00}
+.hoy-card.mini.vieja{border-color:#F0B54A;background:#FFF8E6}
+.hoy-viejos{border:1px solid #F0B54A;border-radius:14px;background:#FFFBF0;padding:0 12px}
+.hoy-viejos>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;color:#8A5200}
+.hoy-viejos[open]>summary{border-bottom:1px solid #F5D48F;margin-bottom:10px}
+.hoy-viejos-l{display:grid;gap:12px;padding-bottom:12px}
+.hoy-nada{margin:0 0 4px}
+nav.tabs a.tab-hoy .burbuja{position:relative}
+nav.tabs a.tab-hoy.viejos .burbuja::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#E08A00;border:2px solid #fff}
+/* v111: «Deshacer», aviso fijo de «no se pudo guardar» y red al restaurar una copia (G2) */
+#aviso.con-desh{background:#263238;padding:8px 8px 8px 16px;gap:14px}
+#aviso.con-desh::before{display:none}
+#aviso .aviso-desh{flex:none;width:auto;min-width:0;min-height:44px;margin:0;padding:0 16px;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:none}
+#aviso .aviso-desh:active{background:rgba(255,255,255,.15)}
+#aviso.fijo{cursor:pointer;animation:none}
+#aviso.fijo::after{content:"✕";flex:none;align-self:flex-start;opacity:.85;font-size:15px;padding-left:4px}
+.bk-antes{display:grid;gap:8px;margin-top:6px;padding:10px 12px;border:1px solid #F0B54A;border-radius:12px;background:#FFFBF0}
+.bk-antes[hidden]{display:none}
+/* v111: carga guiada · «Todo este mixer ya estaba cargado» aparte, chico y con confirmación; Hechos · aviso de guardado solo (G3) */
+.carga .cg-todo{align-self:center;width:auto;min-height:40px;margin:6px 0 0;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;text-decoration:underline;box-shadow:none}
+.carga .cg-todo.armed{background:#FFF3E0;color:#8A3B00;text-decoration:none;border:1.5px solid #F0B54A}
+.ap-solo{margin:10px 0 0}
+.ap-solo b{color:var(--verde,#2E7D32)}
+/* v111: sin señal · aviso de versión nueva y pronóstico guardado (G4) */
+.v111-nueva{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9999;width:auto;min-height:48px;margin:0;padding:10px 16px;border:0;border-radius:14px;background:#1B5E20;color:#fff;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.pron-viejo{margin-bottom:10px}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -1673,6 +1738,11 @@ section.card[hidden]{display:none!important}
         <div class="td-acc"><button class="sec" id="btn-bk-bajar" type="button">Bajar copia</button><button class="sec" id="btn-bk-subir" type="button">Subir copia</button></div>
         <input type="file" id="bk-file" accept=".json,application/json" hidden>
         <p class="hint" id="bk-ult" style="margin:0"></p>
+        <!-- v111: red al restaurar una copia (G2) -->
+        <div class="bk-antes" id="bk-antes" hidden>
+          <p class="hint" id="bk-antes-txt" style="margin:0"></p>
+          <div class="td-acc"><button class="sec" id="btn-bk-antes-bajar" type="button">Bajar lo de antes</button><button class="sec" id="btn-bk-antes-volver" type="button">Deshacer lo que cambió la copia</button><button class="sec" id="btn-bk-antes-borrar" type="button">Borrar lo de antes</button></div>
+        </div>
       </div>
       <div class="td-bloque">
         <b>Sobre las dosis y los avisos</b>
@@ -1726,6 +1796,8 @@ section.card[hidden]{display:none!important}
   </div>
   <button type="button" class="cg-toca" id="cg-ok"><svg class="dedo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4.6 15.6a1.6 1.6 0 0 1 2.4-2L9 15"/></svg><span id="cg-ok-t">Tocá en cualquier lado</span></button>
   <div class="cg-acc"><button type="button" id="cg-atras">‹ Atrás</button><button type="button" id="cg-ya">Ya estaba cargado</button></div>
+  <!-- v111: «Ya estaba cargado» es solo este paso; lo de todo el mixer va aparte y pide confirmar (G3) -->
+  <button type="button" class="cg-todo" id="cg-todo">Todo este mixer ya estaba cargado</button>
   <div class="cg-fin" id="cg-fin" hidden><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25"/><path d="m19 31 7 7 15-16"/></svg><b id="cg-fin-t">Mixer cargado</b><span>Dejalo agitando</span></div>
 </div>
 
@@ -1906,20 +1978,22 @@ var ZONA=null; // {nombre,lat,lon} que elige cada dronero
 var NAFTA_PRECIO=0; // v104: pesos por litro de nafta (config/nafta)
 const zonaLL=()=>ZONA&&has(ZONA.lat)?{lat:num(ZONA.lat),lon:num(ZONA.lon)}:LAS_FLORES;
 const zonaNom=()=>ZONA&&ZONA.nombre?ZONA.nombre:"Las Flores";
-const hoy = ()=>new Date().toISOString().slice(0,10);
+// v111: la fecha «del día» sale del reloj local del celular, no de UTC (después de las 21 h daba mañana)
+const fechaLocal = d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hoy = ()=>fechaLocal(new Date());
 const clone = o=>JSON.parse(JSON.stringify(o));
 const $ = id=>document.getElementById(id);
 const nf = (v,d=2)=>Number.isFinite(v)?v.toLocaleString("es-AR",{maximumFractionDigits:d,minimumFractionDigits:0}):"–";
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = v=>{const x=parseFloat(String(v??"").replace(",","."));return Number.isFinite(x)?x:0};
 const has = v=>String(v??"").trim()!=="";
-const fechaAR = f=>{if(!f)return "–";const [y,m,d]=f.split("-");return `${d}/${m}/${y}`};
-const sumarDias = (f,d)=>{if(!f||!d)return "";const x=new Date(f+"T12:00:00");x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+const fechaAR = f=>{if(!f)return "–";const [y,m,d]=String(f).split("-");return esc(`${d}/${m}/${y}`)}; // v111: pasa por esc() (una copia manipulada no mete código) (G4)
+const sumarDias = (f,d)=>{if(!f||!d)return "";const x=new Date(f+"T12:00:00");x.setDate(x.getDate()+d);return fechaLocal(x)}; // v111: fecha local (carencia), no UTC
 const diasHasta = f=>f?Math.round((new Date(f+"T12:00:00")-new Date(hoy()+"T12:00:00"))/864e5):null;
 const norm = s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9,]+/g," ").trim();
 const slug = s=>(s||"x").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"x";
 const nuevoId = p=>p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
-const plata = (v,m)=>`${m||"USD"} ${nf(v,0)}`;
+const plata = (v,m)=>`${esc(m||"USD")} ${nf(v,0)}`; // v111: la moneda pasa por esc() (G4)
 
 // ================= Biblioteca de productos =================
 // t: tipo; f: formulación típica; c: clase para las reglas de mezcla
@@ -2190,8 +2264,53 @@ const FUERA_CLAUDE=!window.claude&&!/claude\.ai|claudeusercontent/.test(location
 const COLS=["aplicaciones","recetas","stock","clientes","drones","pedidos","hoy","config"];
 const LS=Object.fromEntries(COLS.map(c=>[c,`caldos_${c}_v1`]));
 const listeners=Object.fromEntries(COLS.map(c=>[c,[]]));
-function lsRead(col){try{const a=JSON.parse(localStorage.getItem(LS[col])||"[]");return Array.isArray(a)?a.map((x,i)=>x.id?x:{...x,id:"loc-"+i}):[]}catch(e){return []}}
-function lsWrite(col,a){try{localStorage.setItem(LS[col],JSON.stringify(a));return true}catch(e){return false}}
+// v111: si lo guardado de una lista está roto, no se muestra vacío en silencio ni se pisa: se guarda aparte (G2)
+const ROTOS={}; // colección -> {clave, raw, ok}
+const NOM_COL={aplicaciones:"trabajos",recetas:"recetas",stock:"productos del stock",clientes:"clientes",drones:"drones",pedidos:"pedidos",hoy:"trabajos de Hoy",config:"ajustes"};
+function lsRead(col){
+  let raw=null; try{raw=localStorage.getItem(LS[col])}catch(e){return []}
+  if(raw==null||raw===""||raw==="null") return [];
+  try{const a=JSON.parse(raw); if(!Array.isArray(a)) throw 0; return a.map((x,i)=>x.id?x:{...x,id:"loc-"+i})}
+  catch(e){marcarRoto(col,raw); return []}
+}
+function marcarRoto(col,raw){ // v111: copia del texto original en una clave nueva; las que ya existen no se tocan
+  const r=ROTOS[col]; if(r&&r.raw===raw&&r.ok) return;
+  const n=new Date(), base=`${LS[col]}_roto_${fechaLocal(n)}_${String(n.getHours()).padStart(2,"0")}${String(n.getMinutes()).padStart(2,"0")}`;
+  let clave="", ok=false;
+  try{
+    // si ya se guardó aparte el mismo texto (otro día), no se repite
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith(LS[col]+"_roto_")&&localStorage.getItem(k)===raw){clave=k;ok=true;break}}
+    if(!ok) for(let i=1;i<100;i++){const k=i===1?base:`${base}_${i}`; if(localStorage.getItem(k)==null){clave=k;break}}
+    if(clave&&!ok){localStorage.setItem(clave,raw);ok=true}
+  }catch(e){ok=false}
+  ROTOS[col]={clave,raw,ok};
+  if(!r){ROTOS_AVISO.add(col); clearTimeout(rotosT); rotosT=setTimeout(avisarRotos,1200)} // un solo aviso para todas las listas rotas
+}
+const ROTOS_AVISO=new Set(); let rotosT;
+function avisarRotos(){
+  const cols=[...ROTOS_AVISO]; ROTOS_AVISO.clear(); if(!cols.length) return;
+  const n=cols.map(c=>NOM_COL[c]||c), que=n.length>1?n.slice(0,-1).join(", ")+" y "+n[n.length-1]:n[0], ok=cols.every(c=>ROTOS[c]&&ROTOS[c].ok);
+  avisoFijo(ok
+    ?`No se pudieron leer tus ${que} guardados. Los guardé aparte, tal como estaban, para no perderlos. Bajá una copia (Tus datos › Bajar copia) y mandá esa copia a quien te pasó Tirada para recuperarlos.`
+    :`No se pudieron leer tus ${que} guardados, y el celular no tiene lugar para guardarlos aparte. No guardes nada nuevo ahí: bajá una copia (Tus datos › Bajar copia) y mandá esa copia a quien te pasó Tirada.`);
+}
+let ultErrEscritura=null;
+function lsWrite(col,a){
+  // v111: si la lista estaba rota y no se pudo guardar aparte, no se escribe encima (se perdería)
+  const r=ROTOS[col]; if(r&&!r.ok){try{if(!r.clave) throw 0; localStorage.setItem(r.clave,r.raw);r.ok=true}catch(e){ultErrEscritura=e;falloGuardar(e);return false}}
+  try{localStorage.setItem(LS[col],JSON.stringify(a));return true}catch(e){ultErrEscritura=e;falloGuardar(e);return false}
+}
+// v111: aviso claro cuando el celular no deja guardar (antes parchear y borrar decían «✓» igual)
+// v111 (ronda 1): sin «fotos» (no ocupan este lugar); si hay «lo de antes», se sugiere borrarla
+const MSG_LLENO="No se pudo guardar: el celular no tiene lugar. Bajá una copia y borrá trabajos viejos.";
+function msgLleno(){let hay=false;try{hay=!!ANTES}catch(_){} return MSG_LLENO+(hay?" Si ya está todo bien, borrá «lo de antes» en Tus datos › Copia de seguridad.":"")}
+const esLleno=e=>!!e&&(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22||e.code===1014);
+let calladoHasta=0;
+function falloGuardar(e){
+  avisoFijo(esLleno(e)?msgLleno():"No se pudo guardar en este celular. Probá de nuevo; si sigue igual, bajá una copia (Tus datos › Bajar copia).");
+  calladoHasta=Date.now()+1500; // los avisos de la misma acción («✓» o «Probá de nuevo») no lo tapan
+}
+function errLocal(){return {code:"local",lleno:esLleno(ultErrEscritura)}}
 function lsEmit(col){const a=lsRead(col);listeners[col].forEach(f=>f(a))}
 function listen(col,cb){
   listeners[col].push(cb);
@@ -2202,15 +2321,22 @@ function listen(col,cb){
 }
 async function guardar(col,id,data){
   if(Store.mode==="db"){await Store.db.collection(col).doc(id).set(data);return}
-  const a=lsRead(col).filter(x=>x.id!==id); a.push({id,...data}); if(!lsWrite(col,a)) throw {code:"local"}; lsEmit(col);
+  const a=lsRead(col).filter(x=>x.id!==id); a.push({id,...data}); if(!lsWrite(col,a)) throw errLocal(); lsEmit(col);
 }
 async function parchear(col,id,patch){
   if(Store.mode==="db"){await Store.db.collection(col).doc(id).update(patch);return}
-  lsWrite(col,lsRead(col).map(x=>x.id===id?{...x,...patch}:x)); lsEmit(col);
+  if(!lsWrite(col,lsRead(col).map(x=>x.id===id?{...x,...patch}:x))) throw errLocal(); lsEmit(col); // v111: si no se guardó, corta (no hay «✓»)
 }
 async function borrar(col,id){
   if(Store.mode==="db"){await Store.db.collection(col).doc(id).delete();return}
-  lsWrite(col,lsRead(col).filter(x=>x.id!==id)); lsEmit(col);
+  if(!lsWrite(col,lsRead(col).filter(x=>x.id!==id))) throw errLocal(); lsEmit(col); // v111: ídem
+}
+// v111: vuelve a poner algo borrado, en el mismo lugar de la lista si se puede (para «Deshacer»)
+async function reponer(col,x,idx){
+  const {id,...resto}=x;
+  if(Store.mode==="db"){await guardar(col,id,resto);return}
+  const a=lsRead(col).filter(y=>y.id!==id); a.splice(idx>=0&&idx<=a.length?idx:a.length,0,{...x});
+  if(!lsWrite(col,a)) throw errLocal(); lsEmit(col);
 }
 function setStatus(extra){
   const base=Store.mode==="db"?"Se guarda en la página: lo ves desde la compu y el celular.":Store.mode==="local"?"Se guarda solo en este navegador.":"Conectando…";
@@ -2221,10 +2347,47 @@ function setStatus(extra){
     b.hidden=Store.mode!=="local"||!!bk; b.textContent="Lo que cargás se guarda en este celular. Bajá una copia de seguridad cada tanto: Tus datos (arriba a la derecha) › Vos y tu empresa › Bajar copia.";}
 }
 let avisoT;
-function avisar(msg,err){const a=$("aviso");a.textContent=msg;a.className=err?"err":"";a.hidden=false;clearTimeout(avisoT);avisoT=setTimeout(()=>{a.hidden=true},4500)}
+function avisar(msg,err){
+  if(Date.now()<calladoHasta) return; // v111: no tapar el aviso de que no se pudo guardar
+  cerrarDeshacer(); // v111: si había un «Deshacer» abierto, se da por terminado
+  const a=$("aviso");a.textContent=msg;a.className=err?"err":"";a.hidden=false;clearTimeout(avisoT);avisoT=setTimeout(()=>{a.hidden=true},4500)}
+// v111: aviso de error que queda hasta que se lo toca (o 20 s): para «no se pudo guardar» y datos rotos
+function avisoFijo(msg){cerrarDeshacer();const a=$("aviso");if(!a)return;a.textContent=msg;a.className="err fijo";a.hidden=false;clearTimeout(avisoT);avisoT=setTimeout(()=>{a.hidden=true},20000)}
+// v111: un solo «Deshacer» para todo lo que se borra; dura 8 s. alFinal corre cuando ya no se puede deshacer
+let DESH=null;
+$("aviso").addEventListener("click",e=>{const a=e.currentTarget;if(a.classList.contains("fijo"))a.hidden=true}); // v111: el aviso fijo se cierra tocándolo
+function cerrarDeshacer(){const d=DESH;DESH=null;if(d&&d.alFinal){try{d.alFinal()}catch(_){}}}
+function avisarDeshacer(msg,volver,alFinal){
+  cerrarDeshacer();
+  const a=$("aviso"), d={alFinal}, b=document.createElement("button");
+  a.textContent=""; const s=document.createElement("span"); s.textContent=msg; a.append(s);
+  b.type="button"; b.className="aviso-desh"; b.textContent="Deshacer"; a.append(b);
+  a.className="con-desh"; a.hidden=false; DESH=d; clearTimeout(avisoT);
+  b.onclick=async ev=>{ev.stopPropagation(); if(DESH!==d) return; DESH=null; clearTimeout(avisoT); a.hidden=true;
+    try{await volver(); avisar("Listo, volvió como estaba ✓")}catch(e){if(!(e&&e.code==="local")) avisar("No se pudo deshacer.",true)}};
+  avisoT=setTimeout(()=>{a.hidden=true; if(DESH===d) cerrarDeshacer()},8000);
+}
+// v111: aviso con botones propios (ej.: «Ya está en lo de hoy» · Ver · Agregar igual); dura 8 s (G3)
+function avisarAcciones(msg,botones){
+  if(Date.now()<calladoHasta) return; // v111 (ronda 1): no tapa el aviso de que no se pudo guardar
+  cerrarDeshacer();
+  const a=$("aviso"), s=document.createElement("span"); a.textContent=""; s.textContent=msg; a.append(s);
+  botones.forEach(([t,fn])=>{const b=document.createElement("button"); b.type="button"; b.className="aviso-desh"; b.textContent=t;
+    b.onclick=ev=>{ev.stopPropagation(); clearTimeout(avisoT); a.hidden=true; try{fn()}catch(_){}}; a.append(b)});
+  a.className="con-desh"; a.hidden=false; clearTimeout(avisoT); avisoT=setTimeout(()=>{a.hidden=true},8000);
+}
+// v111: dato en memoria de una colección (para poder deshacer un borrado)
+function enMemoria(col){return ({aplicaciones:REG,recetas:RECETAS,stock:STOCK,clientes:CLIENTES,drones:DRONES,pedidos:PEDIDOS,hoy:HOY})[col]||[]}
+async function borrarConDeshacer(col,id,msg,alFinal,alVolver){ // v111 (ronda 1): alVolver corre después de deshacer
+  const lista=Store.mode==="local"?lsRead(col):enMemoria(col), idx=lista.findIndex(x=>x.id===id), x=idx>=0?clone(lista[idx]):null;
+  await borrar(col,id);
+  if(!x){avisar(msg);if(alFinal)alFinal();return}
+  avisarDeshacer(msg,async()=>{await reponer(col,x,idx); if(alVolver) alVolver(x)},alFinal);
+}
 function armar(b,txt){ // doble toque para confirmar
-  if(b.classList.contains("armed")) return true;
-  const old=b.textContent; b.classList.add("armed"); b.textContent=txt||"¿Seguro? Tocá de nuevo";
+  // v111: un segundo toque que llega antes de medio segundo es un doble toque sin querer: no confirma
+  if(b.classList.contains("armed")) return Date.now()-(+b.dataset.armadoEn||0)>=500;
+  const old=b.textContent; b.classList.add("armed"); b.dataset.armadoEn=Date.now(); b.textContent=txt||"¿Seguro? Tocá de nuevo";
   setTimeout(()=>{if(b.isConnected){b.classList.remove("armed");b.textContent=old}},4000); return false;
 }
 // ================= Selector con tarjetas =================
@@ -2251,7 +2414,23 @@ function syncPicker(id){
 }
 const syncPickers=()=>PICKERS.forEach(syncPicker);
 
-function cargarScript(src){return new Promise((ok,mal)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=mal;document.head.appendChild(s)})}
+// v111: librerías de afuera (PDF, Excel, KMZ) · tope de 20 s, si falla se saca el <script> roto y se puede reintentar (G4)
+// El error lleva code:"lib" para avisar «hace falta señal la primera vez». El service worker las guarda para usarlas sin señal.
+const LIBS={jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",jszip:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"};
+const CARGANDO={};
+function cargarScript(src,tope=20000){
+  if(CARGANDO[src]) return CARGANDO[src];
+  const p=new Promise((ok,mal)=>{
+    document.querySelectorAll("script[data-lib]").forEach(x=>{if(x.dataset.lib===src) x.remove()}); // lo que quedó de un intento anterior
+    const s=document.createElement("script"); s.src=src; s.crossOrigin="anonymous"; s.dataset.lib=src;
+    let t=null;
+    const fin=e=>{clearTimeout(t); s.onload=s.onerror=null; delete CARGANDO[src]; if(e){s.remove(); const er=new Error("no se pudo bajar "+src); er.code="lib"; mal(er)} else ok()};
+    s.onload=()=>fin(); s.onerror=()=>fin(true); t=setTimeout(()=>fin(true),tope);
+    document.head.appendChild(s)});
+  CARGANDO[src]=p; p.catch(()=>{}); return p;
+}
+// v111: texto para cuando falta una librería (sin señal y todavía no guardada) (G4)
+const faltaLib=(que)=>`Para ${que} hace falta señal la primera vez. ${navigator.onLine===false?"Ahora no hay señal: probá de nuevo cuando vuelva.":"No se pudo bajar (señal floja): probá de nuevo en un rato."}`;
 
 // ================= Datos en memoria =================
 let RECETAS=[], REG=[], STOCK=[], CLIENTES=[], DRONES=[], recetasCargadas=false, recetaActual=null;
@@ -2498,7 +2677,7 @@ function parsearKML(txt){
 async function leerArchivoKML(f){
   let txt;
   if(/\.kmz$/i.test(f.name)){
-    if(!window.JSZip) await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+    if(!window.JSZip) await cargarScript(LIBS.jszip); // v111: misma dirección que guarda el service worker (G4)
     const zip=await JSZip.loadAsync(f), k=Object.keys(zip.files).find(n=>/\.kml$/i.test(n)); if(!k) throw new Error("sin kml");
     txt=await zip.files[k].async("string");
   } else txt=await f.text();
@@ -2532,13 +2711,14 @@ $("btn-terminar").onclick=()=>{
   if(!sh) return;
   {const h=HOY.find(x=>x.id===hoyActivo), M=calcular(sh).mixer, n=M&&M.n?M.n:0, k=new Set((h&&h.hechos)||[]).size;
    if(n&&k>0&&k<n&&!armar($("btn-terminar"),`Cargaste ${k} de ${n} mixers. ¿Guardar igual? Tocá de nuevo`)){avisar(`Te faltan ${n-k} mixer${n-k>1?"s":""}. Si paraste antes, usá «Paré a mitad».`,true);return}}
-  if(!has(sh.hora)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo();$("hora-auto").hidden=false}
+  if(!has(sh.hora)&&!hoyViejo(sh)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo();$("hora-auto").hidden=false}
   $("btn-terminar-mas").onclick(); hoyTodo(true);
-  if(!has(sh.viento)&&!$("btn-traer").hidden) $("btn-traer").click();
+  // v111: en un trabajo de otro día no se ponen la hora ni el clima de ahora (serían de otro momento)
+  if(!hoyViejo(sh)&&!has(sh.viento)&&!$("btn-traer").hidden) $("btn-traer").click();
 };
 $("btn-terminar-mas").onclick=()=>{
-  if(!sh) return; terminarId=hoyActivo;
-  if(!has(sh.hora)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo();$("hora-auto").hidden=false}
+  if(!sh) return; terminarId=hoyActivo; // v111: hora automática solo si el trabajo es de hoy
+  if(!has(sh.hora)&&!hoyViejo(sh)){const d=new Date();sh.hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("f-hora").value=sh.hora;guardarCampo();$("hora-auto").hidden=false}
   renderPanel(); $("sec-guardar").scrollIntoView({block:"start",behavior:"smooth"});
 };
 $("btn-terminar-no").onclick=()=>{terminarId=null;renderPanel()};
@@ -2698,7 +2878,7 @@ $("btn-borrar").onclick=async e=>{
   const v=$("sel-receta").value; if(!RECETAS.some(x=>x.id===v)){avisar("Elegí una receta guardada para borrarla.",true);return}
   if(!armar(e.currentTarget,"¿Borrar? Tocá de nuevo")) return;
   const nom=(RECETAS.find(x=>x.id===v)||{}).nombre||"";
-  try{await borrar("recetas",v);recetaActual=null;avisar(`Receta «${nom}» borrada`);const r=RECETAS.find(x=>x.id!==v);if(r){llenarSelect(r.id);cargarReceta(r)}}catch(_){avisar("No se pudo borrar.",true)}
+  try{await borrarConDeshacer("recetas",v,`Receta «${nom}» borrada`,null,()=>{const r=RECETAS.find(x=>x.id===v);if(r){llenarSelect(v);cargarReceta(r)}});recetaActual=null; /* v111 (ronda 1): al deshacer se vuelve a mostrar la receta */ /* v111: con «Deshacer» */const r=RECETAS.find(x=>x.id!==v);if(r){llenarSelect(r.id);cargarReceta(r)}}catch(_){avisar("No se pudo borrar.",true)}
 };
 
 // ================= Stock =================
@@ -2712,7 +2892,7 @@ function renderStock(){
 }
 $("stock-list").addEventListener("change",async e=>{const row=e.target.closest(".stk");if(!row||!e.target.dataset.k)return;const k=e.target.dataset.k;
   try{await parchear("stock",row.dataset.id,{[k]:k==="cantidad"?num(e.target.value):e.target.value,actualizado:new Date().toISOString()});avisar("Stock actualizado ✓")}catch(_){avisar("No se pudo actualizar.",true)}});
-$("stock-list").addEventListener("click",async e=>{const b=e.target.closest("button[data-del]");if(!b||!armar(b,"¿Quitar?"))return;try{await borrar("stock",b.closest(".stk").dataset.id);avisar("Quitado del stock")}catch(_){avisar("No se pudo quitar.",true)}});
+$("stock-list").addEventListener("click",async e=>{const b=e.target.closest("button[data-del]");if(!b||!armar(b,"¿Quitar?"))return;try{await borrarConDeshacer("stock",b.closest(".stk").dataset.id,"Quitado del stock")} /* v111: con «Deshacer» */catch(_){avisar("No se pudo quitar.",true)}});
 $("btn-stock-add").onclick=async()=>{
   const nombre=$("s-nombre").value.trim(); if(!nombre){avisar("Poné el nombre del producto.",true);return}
   const ex=STOCK.find(s=>norm(s.nombre)===norm(nombre)), id=ex?ex.id:"st-"+slug(nombre);
@@ -2732,11 +2912,23 @@ async function descontarStock(s){
 }
 
 // ================= Clientes =================
-const fechaAp=e=>(e.st&&e.st.fecha)||(e.creado||"").slice(0,10)||"";
+const fechaAp=e=>(e.st&&e.st.fecha)||(e.creado?fechaLocal(new Date(e.creado)):""); // v111: si falta la fecha, el día local de «creado»
 const pagadoDe=e=>{const co=e.cobro||{}, imp=num(co.importe); return co.estado==="cobrado"?imp:Math.min(imp,num(co.pagado))};
 const faltaDe=e=>num(e.cobro&&e.cobro.importe)-pagadoDe(e);
 // Teléfono para WhatsApp: solo números; si no tiene el 54, se agrega 549 (celular de Argentina)
-function telWa(t){let d=String(t||"").replace(/\D/g,"").replace(/^0+/,""); if(!d) return ""; if(!d.startsWith("54")) d="549"+d; return d}
+// v111: se saca el 0, el «15» y el 54/9 que ya traiga, y se arma 54 9 + característica + número (G4)
+const CARAC3=new Set("220 221 223 230 236 237 249 260 261 263 264 266 280 291 294 297 298 299 336 341 342 343 345 348 351 353 358 362 364 370 376 379 380 381 383 385 387 388".split(" "));
+function telNac(t){let d=String(t||"").replace(/\D/g,"");
+  if(d.startsWith("0054")) d=d.slice(2); // v111 (ronda 1): «0054» es lo mismo que «+54»
+  if(d.startsWith("54")&&d.length>=12){d=d.slice(2); if(d.startsWith("9")) d=d.slice(1)} // ya venía con 54 (y 9)
+  d=d.replace(/^0+/,"");
+  // v111 (ronda 1): el «15» se busca después de 2 cifras (si empieza con 11), de 3 (si es una característica de 3 de la lista) y si no, de 4
+  // (así anda con las de 4 cifras que empiezan como una de 3, ej. 2983 o 2302)
+  if(d.length===12){const Ls=[]; if(d.startsWith("11")) Ls.push(2); if(CARAC3.has(d.slice(0,3))) Ls.push(3); Ls.push(4);
+    const L=Ls.find(n=>d.slice(n,n+2)==="15"); if(L) d=d.slice(0,L)+d.slice(L+2)} // característica + 15 + número
+  return d}
+function telWa(t){const d=telNac(t); if(!d) return ""; return "549"+d}
+const telDudoso=t=>{const d=telNac(t); return !!d&&(d.length!==10||d.startsWith("15"))}; // v111: no quedó en 10 cifras: puede faltar la característica o sobrar algo
 // Lo aplicado en cada lote del cliente
 function apsLote(c,l){return REG.filter(e=>e.cliente&&e.cliente.id===c.id&&e.st&&(e.st.loteId?e.st.loteId===l.id:norm(e.st.lote)===norm(l.nombre))).sort((a,b)=>fechaAp(b).localeCompare(fechaAp(a)))}
 function modosAp(e){const g=new Set();(e.st&&e.st.productos||[]).forEach(q=>{const i=has(q.nombre)&&infoProd(q.nombre);if(i&&i.g)g.add(i.g)});return [...g]}
@@ -2785,7 +2977,7 @@ function renderClientes(){
       <div class="chips">${chips}</div></summary>
       <div class="ap-body">
         <div class="cli-contacto">
-          ${wa?`<a class="btn-c" href="tel:+${wa}">Llamar</a><a class="btn-c" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:`<p class="hint" style="margin:0">Cargá el teléfono (en Datos) para llamarlo o escribirle desde acá.</p>`}
+          ${wa?`<a class="btn-c" href="tel:+${wa}">Llamar</a><a class="btn-c" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>${telDudoso(c.telefono)?`<p class="hint" style="margin:0">Revisá el teléfono (en Datos): escribilo con la característica, sin el 0 y sin el 15. Ej.: 2244 456789.</p>`:""}`:`<p class="hint" style="margin:0">Cargá el teléfono (en Datos) para llamarlo o escribirle desde acá.</p>`}
         </div>
         <h3>Cuenta</h3>
         <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><b>${plata(k.fact,m)}</b><span>Facturado</span></div><div class="kpi"><b>${plata(k.cobr,m)}</b><span>Cobrado</span></div><div class="kpi"><b>${plata(k.pend,m)}</b><span>Falta cobrar</span></div></div>
@@ -2828,8 +3020,10 @@ $("cli-list").addEventListener("click",async e=>{
   const act=b.dataset.act, k=cuentaCliente(id), m=c.moneda||"USD";
   if(act==="add-lote"){const n=$("ln-"+id).value.trim(),h=num($("lh-"+id).value);if(!n||!h){avisar("Poné nombre y hectáreas del lote.",true);return}
     try{await parchear("clientes",id,{lotes:[...(c.lotes||[]),{id:nuevoId("l"),nombre:n,ha:h,lat:"",lon:""}]});avisar("Lote agregado ✓")}catch(_){avisar("No se pudo agregar.",true)}}
-  if(act==="del-lote"){if(!armar(b,"¿Quitar?"))return;try{await parchear("clientes",id,{lotes:(c.lotes||[]).filter(l=>l.id!==b.dataset.lote)})}catch(_){avisar("No se pudo quitar.",true)}}
-  if(act==="del-cli"){if(!armar(b))return;try{await borrar("clientes",id);avisar("Cliente borrado")}catch(_){avisar("No se pudo borrar.",true)}}
+  if(act==="del-lote"){if(!armar(b,"¿Quitar?"))return;try{const li=(c.lotes||[]).findIndex(l=>l.id===b.dataset.lote),lo=li>=0?clone(c.lotes[li]):null;await parchear("clientes",id,{lotes:(c.lotes||[]).filter(l=>l.id!==b.dataset.lote)});
+    // v111: «Deshacer» también para un lote: vuelve a su lugar en la lista del cliente
+    if(lo) avisarDeshacer(`Lote «${lo.nombre||""}» quitado`,()=>{const c2=CLIENTES.find(x=>x.id===id);if(!c2)throw 0;const ls=(c2.lotes||[]).filter(l=>l.id!==lo.id);ls.splice(Math.min(li,ls.length),0,lo);return parchear("clientes",id,{lotes:ls})})}catch(_){avisar("No se pudo quitar.",true)}}
+  if(act==="del-cli"){if(!armar(b))return;try{await borrarConDeshacer("clientes",id,"Cliente borrado")} /* v111: con «Deshacer» */catch(_){avisar("No se pudo borrar.",true)}}
   if(act==="cobrar-todo"){if(!armar(b,"¿Seguro? Tocá de nuevo"))return;
     try{for(const e2 of k.deben) await parchear("aplicaciones",e2.id,{cobro:{...e2.cobro,estado:"cobrado",fecha:hoy(),pagado:num(e2.cobro.importe)}}); avisar(`Anotado: pagó ${plata(k.pend,m)} ✓`)}catch(_){avisar("No se pudo guardar.",true)}}
   if(act==="pago-parte"){const f=$("pp-"+id);f.hidden=!f.hidden;if(!f.hidden)$("ppm-"+id).focus()}
@@ -2863,7 +3057,7 @@ $("cli-list").addEventListener("change",async e=>{
     const ls=[...(c.lotes||[])]; let nuevos=0, act=0;
     ps.forEach(p=>{const k=ls.findIndex(l=>String(l.nombre||"").trim().toLowerCase()===String(p.nombre).trim().toLowerCase()); if(k>=0){ls[k]={...ls[k],...p};act++} else {ls.push({id:nuevoId("l"),...p});nuevos++}});
     await parchear("clientes",id,{lotes:ls}); avisar([nuevos?`${nuevos} lote${nuevos>1?"s":""} nuevo${nuevos>1?"s":""}`:"",act?`${act} actualizado${act>1?"s":""} con su contorno`:""].filter(Boolean).join(" · ")+" ✓")}
-  catch(_){avisar("No se pudo leer el archivo.",true)} finally{t.value=""}
+  catch(err){avisar(err&&err.code==="lib"?faltaLib("leer un KMZ")+" O pasá el archivo como KML.":"No se pudo leer el archivo.",true)} finally{t.value=""} // v111: aviso claro si falta la librería (G4)
 });
 $("btn-cli-rap").onclick=()=>{const f=$("cli-rap-f");f.hidden=!f.hidden;if(!f.hidden)$("cli-rap-n").focus()};
 async function cliRapido(){
@@ -2918,7 +3112,7 @@ function renderAgenda(){
 function renderMes(){
   const por={};
   REG.forEach(e=>{
-    const f=(e.st&&e.st.fecha)||(e.creado||"").slice(0,10); if(!f) return;
+    const f=fechaAp(e); if(!f) return; // v111: misma fecha local que el resto
     const o=por[f.slice(0,7)]||(por[f.slice(0,7)]={ap:0,ha:0,m:{}}); o.ap++; o.ha+=num(e.st&&e.st.ha);
     const co=e.cobro||{}, imp=num(co.importe);
     if(imp>0){const x=o.m[co.moneda||"USD"]||(o.m[co.moneda||"USD"]={f:0,c:0}); x.f+=imp; x.c+=pagadoDe(e)}
@@ -3003,7 +3197,7 @@ $("ped-list").addEventListener("click",async e=>{
   try{
     if(b.dataset.act==="aplicar") aplicarPedido(p);
     if(b.dataset.act==="hecho"){if(!armar(b,"¿Ya está? Tocá de nuevo"))return;await parchear("pedidos",id,{estado:"hecho",hechoFecha:hoy()});if(pedidoActivo===id)pedidoActivo=null;avisar("Pedido marcado como hecho ✓")}
-    if(b.dataset.act==="borrar"){if(!armar(b))return;await borrar("pedidos",id);if(pedidoActivo===id)pedidoActivo=null;avisar("Pedido borrado")}
+    if(b.dataset.act==="borrar"){if(!armar(b))return;await borrarConDeshacer("pedidos",id,"Pedido borrado");if(pedidoActivo===id)pedidoActivo=null} // v111: con «Deshacer»
   }catch(_){avisar("No se pudo guardar.",true)}
 });
 
@@ -3086,7 +3280,7 @@ $("dron-list").addEventListener("click",async e=>{
     if(act==="guardar-dron"){const p={};b.closest(".ap-body").querySelectorAll("[data-d]").forEach(el=>p[el.dataset.d]=el.type==="number"?num(el.value):el.value);{const m=litrosRaros(p.carga,p.mixer); if(m){avisar(m,true);return}}await parchear("drones",id,p);avisar("Dron guardado ✓")}
     if(act==="mant"){const k=b.dataset.k;await parchear("drones",id,{["m"+k+"Ult"]:num(d.horas),["m"+k+"Fecha"]:hoy()});avisar("Anotado ✓");return}
     if(act==="service"){if(!armar(b,"¿Seguro? Tocá de nuevo"))return;await parchear("drones",id,{serviceUltimoHoras:num(d.horas),serviceFecha:hoy()});avisar("Service registrado ✓")}
-    if(act==="del-dron"){if(!armar(b))return;await borrar("drones",id);avisar("Dron borrado")}
+    if(act==="del-dron"){if(!armar(b))return;await borrarConDeshacer("drones",id,"Dron borrado")} // v111: con «Deshacer»
   }catch(_){avisar("No se pudo guardar.",true)}
 });
 $("btn-cfg-nombre").onclick=async()=>{const n=$("cfg-nombre").value.trim();try{await guardar("config","marca",{nombre:n});avisar(n?`Listo: arriba dice «${n}» ✓`:"Nombre borrado")}catch(_){avisar("No se pudo guardar el nombre. Probá de nuevo.",true)}};
@@ -3121,15 +3315,17 @@ $("btn-registrar").onclick=async()=>{
     rend:{ha:r.ha,...rendDe(st,r.ha)},
     resultado:"",fechaEval:"",lluviaMm:"",lluviaDias:"",limpieza:{},fotos:[]};
   try{
-    await guardar("aplicaciones",id,data); abiertos.add(id); const extra=[];
+    filtroH="todas"; abiertos.add(id); // v111: sin filtro y con la tarjeta abierta, para que se vea lo recién guardado
+    await guardar("aplicaciones",id,data); const extra=[];
     if(STOCK.length&&$("f-descontar").checked){const h=await descontarStock(st);if(h.length)extra.push("se descontó el stock")}
     if(d&&$("f-sumarDron").checked){try{await parchear("drones",d.id,{horas:Math.round((num(d.horas)+hvReal)*100)/100,ha:Math.round((num(d.ha)+r.ha)*100)/100});extra.push(`se sumaron ${nf(hvReal,1)} h al dron`)}catch(_){}}
     const ped=pedidoParaGuardar();
-    if(ped&&$("f-pedidoHecho").checked){try{await parchear("pedidos",ped.id,{estado:"hecho",hechoFecha:hoy(),apId:id});extra.push("el pedido quedó hecho")}catch(_){}}
-    pedidoActivo=null;
-    if(hid){try{await parchear("hoy",hid,{registrado:id})}catch(_){}}
-    avisar((Store.mode==="local"?"Aplicación guardada en este celular ✓":"Aplicación guardada ✓")+(extra.length?" · "+extra.join(" y "):""));
-    location.hash="#hechos"; return id;
+    if(ped&&$("f-pedidoHecho").checked){try{await parchear("pedidos",ped.id,{estado:"hecho",hechoFecha:st.fecha||hoy(),apId:id});extra.push("el pedido quedó hecho")}catch(_){}}
+    pedidoActivo=null; // v111: el pedido queda hecho con la fecha del trabajo, no la de hoy
+    let sinMarca=false; if(hid){try{await parchear("hoy",hid,{registrado:id})}catch(_){sinMarca=true}}
+    calladoHasta=0; // v111 (final): la aplicación sí se guardó; que no lo tape un fallo chico de después
+    avisar((Store.mode==="local"?"Aplicación guardada en este celular ✓":"Aplicación guardada ✓")+(extra.length?" · "+extra.join(" y "):"")+(sinMarca?" · ojo: no se pudo marcar en Hoy, quitalo a mano":""),sinMarca);
+    regRecien=id; if(location.hash==="#hechos") ruta(); else location.hash="#hechos"; return id; // v111: «Hechos» abierto y el trabajo recién guardado a la vista
   }catch(e){avisar(e&&e.code==="quota_exceeded"?"El registro está lleno.":e&&e.code==="invalid_argument"?"No tenés permiso para guardar en esta página.":"No se pudo guardar. Probá de nuevo.",true)}
 };
 // ================= Informe NDVI de eficacia (servicio de Mateo) =================
@@ -3235,7 +3431,7 @@ function detalleHTML(e){
   const co=e.cobro||{}, rc=e.receta||{}, en=e.envases||{}, m=co.moneda||"USD";
   const dd=(t,v)=>`<dt>${t}</dt><dd>${v}</dd>`;
   const K=estadoAp(e), h3e=(t,ok)=>ok==null?`<h3>${t}</h3>`:`<h3 class="${ok?"hecho":"falta"}"><span>${ok?"✓":"○"} ${t}</span><small>${ok?"Hecho":"Por hacer"}</small></h3>`;
-  const clima=[has(o.hora)&&`${esc(o.hora)} h`,has(o.temp)&&`${esc(o.temp)} °C`,has(o.hr)&&`HR ${esc(o.hr)} %`,has(o.viento)&&`viento ${esc(o.viento)} km/h`,cl.dt!=null&&`Delta T ${nf(cl.dt,1)}`].filter(Boolean).join(" · ");
+  const clima=[has(o.hora)&&`${esc(o.hora)} h`,has(o.temp)&&`${esc(String(o.temp).replace(".",","))} °C`,has(o.hr)&&`HR ${esc(String(o.hr).replace(".",","))} %`,has(o.viento)&&`viento ${esc(String(o.viento).replace(".",","))} km/h`,cl.dt!=null&&`Delta T ${nf(cl.dt,1)}`].filter(Boolean).join(" · ");
   const ci=fotos.map((f,i)=>({f,i})), ant=ci.filter(x=>x.f.tipo==="ndvi_antes"), des=ci.filter(x=>x.f.tipo==="ndvi_despues");
   const par=(ant.length||des.length)?`<div class="par">${ant.length?fotoHTML(ant[ant.length-1].f,ant[ant.length-1].i,puede):`<div class="empty">Falta NDVI antes</div>`}${des.length?fotoHTML(des[des.length-1].f,des[des.length-1].i,puede):`<div class="empty">Falta NDVI después</div>`}</div>`:"";
   const otras=ci.filter(x=>x.f.tipo!=="receta");
@@ -3286,7 +3482,7 @@ function detalleHTML(e){
     <label class="span-all" for="re-${e.id}">Resultado a los 15–21 días (control, cultivo, NDVI)<textarea id="re-${e.id}" rows="2">${esc(e.resultado||"")}</textarea></label>
   </div>
   ${otras.length?`<h3>Otras fotos</h3><div class="fotos">${otras.map(x=>fotoHTML(x.f,x.i,puede)).join("")}</div>`:""}
-  <div class="acciones"><button type="button" data-act="guardar">Guardar cambios</button></div>
+  <div class="acciones"><p class="hint ap-solo"><b>✓</b> Lo que escribís acá se guarda solo al pasar a otro casillero o tocar cualquier botón.</p></div>${/* v111: sin «Guardar cambios»: se guarda al salir de cada casillero (G3) */""}
 
   <div class="acciones">
     <button class="btn-const" type="button" data-act="constancia">Constancia para el productor (PDF)</button>
@@ -3303,7 +3499,7 @@ function detalleHTML(e){
 var MARCA="";
 async function constancia(en){
   avisar("Armando la constancia…");
-  if(!window.jspdf) await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  if(!window.jspdf) await cargarScript(LIBS.jspdf); // v111: misma dirección que guarda el service worker (G4)
   const {jsPDF}=window.jspdf, doc=new jsPDF({unit:"mm",format:"a4"});
   const o=en.st||{}, s=normalizar(o), r=calcular(s), cl=evalClima(o), rc=en.receta||{};
   const W=210, M=16, VERDE=[46,125,50], OSC=[27,94,32], GRIS=[95,110,98], TXT=[22,36,26], CLARO=[237,247,238], LINEA=[214,232,215];
@@ -3322,11 +3518,11 @@ async function constancia(en){
   doc.setFillColor(...VERDE);doc.roundedRect(M+7.3,17.3,5.4,5.4,1.4,1.4,"F");doc.setFillColor(255,179,0);doc.circle(M+10,20,1,"F");
   doc.setFont("helvetica","bold");doc.setFontSize(19);doc.setTextColor(255,255,255);doc.text("Constancia de aplicación",M+26,19);
   doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.setTextColor(200,230,201);doc.text(MARCA||"Aplicación con dron pulverizador",M+26,26.5);
-  doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(255,255,255);doc.text("N° "+String(en.id||"").slice(-6).toUpperCase(),W-M,17,{align:"right"});
+  doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(255,255,255);doc.text("N° "+String(en.id||"").replace(/[^a-z0-9]/gi,"").slice(-6).toUpperCase(),W-M,17,{align:"right"});
   doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(200,230,201);doc.text("Emitida el "+fechaAR(hoy()),W-M,23,{align:"right"});
   // Resumen en tres tarjetas
   y=50; const bw=(W-M*2-8)/3;
-  [["Superficie",nf(r.ha,1)+" ha"],["Caldo total",nf(r.total,1)+" L"],["Fecha",fechaAR(o.fecha)+(has(o.hora)?" · "+o.hora+" h":"")]].forEach(([k,v],i)=>{const x=M+i*(bw+4);
+  [["Superficie",nf(r.ha,1)+" ha"],[r.margen?"Caldo preparado":"Caldo total",nf(r.total,1)+" L"],["Fecha",fechaAR(o.fecha)+(has(o.hora)?" · "+o.hora+" h":"")]].forEach(([k,v],i)=>{const x=M+i*(bw+4);
     doc.setFillColor(...CLARO);doc.setDrawColor(...LINEA);doc.setLineWidth(.3);doc.roundedRect(x,y-6,bw,19,3,3,"FD");
     doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(...GRIS);doc.text(k.toUpperCase(),x+4,y-0.5);
     doc.setFontSize(v.length>14?11:14);doc.setTextColor(...OSC);doc.text(v,x+4,y+7.5)});
@@ -3337,17 +3533,18 @@ async function constancia(en){
   fila("Objetivo",o.objetivo);
   fila("Equipo",[en.logistica&&en.logistica.dron,"dron pulverizador",r.nT?`${r.nT} carga${r.nT===1?"":"s"} de ${nf(r.tq,0)} L`:""].filter(has).join(" · "));
   sec("Caldo aplicado (en orden de carga)");
-  const c1=M+4, c2=M+108, c3=W-M-4;
+  const dos=r.margen>0&&r.ha>0, c1=M+4, c2=dos?M+74:M+108, c3=dos?M+134:W-M-4, c4=W-M-4, anchoN=dos?66:100; // v110: con margen, dos columnas (receta y preparado)
   nueva(16);doc.setFillColor(...VERDE);doc.roundedRect(M,y-5,W-M*2,8,2,2,"F");
-  doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(255,255,255);doc.text("PRODUCTO",c1,y);doc.text("DOSIS POR HA",c2,y);doc.text("TOTAL DEL LOTE",c3,y,{align:"right"});y+=9;
-  r.filas.forEach((q,i)=>{const nom=doc.splitTextToSize(`${i+1}.  ${q.agua?"Agua":(q.nombre||"(sin nombre)")}`,100), h=Math.max(8,nom.length*4.8+3.2);nueva(h);
+  doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(255,255,255);doc.text("PRODUCTO",c1,y);doc.text("DOSIS POR HA",c2,y);if(dos){doc.text("RECETA ("+nf(r.ha,1)+" HA)",c3,y,{align:"right"});doc.text("PREPARADO (+"+nf(r.margen,0)+" %)",c4,y,{align:"right"})}else doc.text("TOTAL DEL LOTE",c3,y,{align:"right"});y+=9;
+  r.filas.forEach((q,i)=>{const nom=doc.splitTextToSize(`${i+1}.  ${q.agua?"Agua":(q.nombre||"(sin nombre)")}`,anchoN), h=Math.max(8,nom.length*4.8+3.2);nueva(h);
     if(i%2===0){doc.setFillColor(246,250,246);doc.rect(M,y-5.2,W-M*2,h,"F")}
     doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.setTextColor(...TXT);
-    doc.text(nom,c1,y);doc.text(q.agua?nf(r.agua,2)+" L":dosisTxt(q),c2,y);doc.setFont("helvetica","bold");doc.text(cant(q.v*r.ha,q.solido),c3,y,{align:"right"});y+=h});
+    doc.text(nom,c1,y);doc.text(q.agua?nf(r.agua,2)+" L":dosisTxt(q),c2,y);doc.setFont("helvetica","bold");doc.text(cant(q.v*r.ha,q.solido),c3,y,{align:"right"});if(dos)doc.text(cant(q.v*r.haC,q.solido),c4,y,{align:"right"});y+=h});
   nueva(10);doc.setFillColor(...CLARO);doc.setDrawColor(...VERDE);doc.setLineWidth(.4);doc.roundedRect(M,y-5.2,W-M*2,9,2,2,"FD");
-  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...OSC);doc.text("Caldo total",c1,y);doc.text(nf(r.caldoHa,2)+" L/ha",c2,y);doc.text(nf(r.total,1)+" L",c3,y,{align:"right"});y+=8;
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...OSC);doc.text("Caldo total",c1,y);doc.text(nf(r.caldoHa,2)+" L/ha",c2,y);if(dos){doc.text(nf(r.caldoHa*r.ha,1)+" L",c3,y,{align:"right"});doc.text(nf(r.total,1)+" L",c4,y,{align:"right"})}else doc.text(nf(r.total,1)+" L",c3,y,{align:"right"});y+=8;
+  if(dos){nueva(8);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...GRIS);doc.text(doc.splitTextToSize("Receta: dosis por las "+nf(r.ha,1)+" ha del lote. Preparado: con +"+nf(r.margen,0)+" % para bordes y repasos ("+nf(r.haC,2)+" ha).",W-M*2-8),c1,y+1);y+=8}
   sec("Condiciones al aplicar");
-  fila("Clima",[has(o.temp)&&o.temp+" °C",has(o.hr)&&"humedad "+o.hr+" %",has(o.viento)&&"viento "+o.viento+" km/h"].filter(Boolean).join(" · ")||"Sin cargar");
+  fila("Clima",[has(o.temp)&&String(o.temp).replace(".",",")+" °C",has(o.hr)&&"humedad "+String(o.hr).replace(".",",")+" %",has(o.viento)&&"viento "+String(o.viento).replace(".",",")+" km/h"].filter(Boolean).join(" · ")||"Sin cargar");
   if(cl.dt!=null) fila("Delta T",nf(cl.dt,1));
   if(has(o.ph)) fila("pH del agua",o.ph);
   sec("Respaldo");
@@ -3395,7 +3592,47 @@ function chipsAp(e){
 }
 let filtroH="todas";
 const FILTROS_H=[["todas","Todas",()=>true],["cobrar","A cobrar",e=>estadoAp(e).cobro===false],["receta","Sin receta",e=>!estadoAp(e).receta],["evaluar","Sin evaluar",e=>!estadoAp(e).resultado]];
+// v111: en un trabajo hecho, lo escrito (cobro, receta, lluvia y resultado) se guarda solo al salir de cada casillero,
+// y antes de cualquier botón del mismo trabajo (cobrado, constancia, copiar…). Mientras escribís o tocás, la lista no se redibuja (G3)
+const CAMPOS_AP=/^(cp|cf|rn|ri|rm|lm|ld|fe|re)-/;
+// v111 (ronda 1): solo cuenta lo que el dronero cambió respecto de lo que se dibujó en la tarjeta (defaultValue), no contra lo guardado:
+// así un casillero que quedó con un valor viejo no pisa lo que guardó un botón (ej.: la fecha de «Marcar cobrado»)
+function pantallaAp(id,en){ // lo que el dronero cambió en pantalla, como cambio para guardar; null si no hay nada o la tarjeta no está dibujada
+  const el=k=>$(k+"-"+id), ed=k=>{const e=el(k);return !!e&&e.value!==e.defaultValue}, v=k=>el(k).value;
+  if(!en||!el("cp")) return null;
+  const co=en.cobro||{}, rc=en.receta||{}, p={};
+  if(ed("cp")||ed("cf")){p.cobro={...co,fecha:ed("cf")?v("cf"):(co.fecha||"")};
+    if(ed("cp")){const pr=num(v("cp")), r=calcular(normalizar(en.st||{})); p.cobro.precioHa=pr; p.cobro.importe=Math.round(pr*r.ha*100)/100}}
+  if(ed("rn")||ed("ri")||ed("rm")){p.receta={...rc}; [["numero","rn"],["ingeniero","ri"],["matricula","rm"]].forEach(([c,k])=>{if(ed(k))p.receta[c]=v(k)})}
+  [["lluviaMm","lm"],["lluviaDias","ld"],["fechaEval","fe"],["resultado","re"]].forEach(([c,k])=>{if(ed(k)) p[c]=v(k)});
+  return Object.keys(p).length?p:null;
+}
+const CAMPOS_K=["cp","cf","rn","ri","rm","lm","ld","fe","re"];
+function fijarAp(id){CAMPOS_K.forEach(k=>{const e=$(k+"-"+id); if(e) e.defaultValue=e.value})} // v111 (ronda 1): lo de pantalla ya quedó guardado
+async function guardarAp(id){ // devuelve el trabajo con lo de pantalla ya guardado
+  const en=REG.find(x=>x.id===id), p=pantallaAp(id,en); if(!p) return en;
+  await parchear("aplicaciones",id,p); fijarAp(id); return {...en,...p};
+}
+// v111 (ronda 1): después de un botón, la tarjeta muestra lo guardado aunque un casillero tenga el foco (casilleros, botón de cobro, total y chips)
+function refrescarTarjeta(id,en){
+  en=en||REG.find(x=>x.id===id); const card=[...document.querySelectorAll("#reg-list details.ap")].find(d=>d.dataset.id===id); if(!en||!card||!$("cp-"+id)) return;
+  const co=en.cobro||{}, rc=en.receta||{}, t=x=>x==null?"":String(x);
+  const val={cp:t(co.precioHa),cf:t(co.fecha),rn:t(rc.numero),ri:t(rc.ingeniero),rm:t(rc.matricula),lm:t(en.lluviaMm),ld:t(en.lluviaDias),fe:t(en.fechaEval),re:t(en.resultado)};
+  CAMPOS_K.forEach(k=>{const e=$(k+"-"+id); if(!e||(e===document.activeElement&&e.value!==e.defaultValue)) return; e.value=val[k]; e.defaultValue=val[k]});
+  const b=card.querySelector('[data-act="cobrar"]'), cob=co.estado==="cobrado";
+  if(b){b.textContent=cob?"Marcar pendiente":"Marcar cobrado"; b.className=cob?"ghost":"sec";
+    const g=b.closest(".grid"), stx=g&&g.querySelector("small.status"); if(stx){stx.textContent=cob?"Cobrado":"Pendiente"; const tb=stx.parentElement.querySelector("b"); if(tb) tb.textContent=plata(num(co.precioHa)*calcular(normalizar(en.st||{})).ha,co.moneda||"USD")}}
+  const ch=card.querySelector("summary .chips"); if(ch) ch.innerHTML=chipsAp(en);
+}
+let regEspera=false, regOcupa=0, regDedo=false;
+function regQuieto(){
+  if(regOcupa||regDedo) return false;
+  const a=document.activeElement;
+  return !(a&&a.closest&&a.closest("#reg-list")&&a.offsetParent&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/^(checkbox|radio|file)$/.test(a.type)))); // si el casillero quedó oculto (otra solapa), no frena
+}
+function regRetomar(){if(regEspera&&regQuieto()){regEspera=false;renderRegistro()}}
 function renderRegistro(){
+  if(!regQuieto()){regEspera=true;return} // v111: se redibuja cuando terminás de escribir o de tocar (si no, se perdía lo escrito y el toque)
   $("reg-cnt").textContent=REG.length; setTimeout(resumenes,0);
   $("reg-filtros").hidden=!REG.length;
   $("reg-filtros").innerHTML=FILTROS_H.map(([k,t,f])=>{const n=REG.filter(f).length;return `<button type="button" data-filtro="${k}" aria-pressed="${filtroH===k}"${k!=="todas"&&!n?" disabled":""}>${t}<b>${n}</b></button>`}).join("");
@@ -3425,7 +3662,11 @@ async function achicar(file){
   return await new Promise(r=>c.toBlob(b=>r(b||file),file.type==="image/png"&&file.size<6e6?"image/png":"image/jpeg",0.86));
 }
 $("reg-list").addEventListener("change",async ev=>{
-  const det=ev.target.closest("details.ap"); if(!det) return; const id=det.dataset.id, en=REG.find(x=>x.id===id); if(!en) return;
+  const det=ev.target.closest("details.ap"); if(!det) return; const id=det.dataset.id; let en=REG.find(x=>x.id===id); if(!en) return;
+  regOcupa++; try{ // v111: primero se guarda lo escrito en pantalla; si el cambio era de un casillero, con eso alcanza
+  const esCampo=CAMPOS_AP.test(ev.target.id||"");
+  try{en=await guardarAp(id)}catch(_){avisar("No se pudo guardar lo escrito.",true); if(esCampo) return; en={...en,...(pantallaAp(id,en)||{})}} // v111 (ronda 1): si falla, avisa y sigue con lo demás
+  if(esCampo) return;
   if(ev.target.dataset.limp){const limpieza={...(en.limpieza||{}),[ev.target.dataset.limp]:ev.target.checked};
     try{await parchear("aplicaciones",id,{limpieza});if(Object.keys(LIMPIEZA).every(k=>limpieza[k]))avisar("Limpieza completa ✓")}catch(_){avisar("No se pudo guardar.",true)} return}
   if(ev.target.dataset.act!=="subir") return; const file=ev.target.files[0]; if(!file||!Store.assets) return;
@@ -3434,59 +3675,103 @@ $("reg-list").addEventListener("change",async ev=>{
     await parchear("aplicaciones",id,{fotos:[...(en.fotos||[]),{id:res.id,tipo:ev.target.dataset.tipo||"otra",fecha:hoy(),subida:new Date().toISOString()}]});avisar("Foto subida ✓")}
   catch(e){const c=e&&e.code;avisar(c==="unsupported_type"?"Ese formato no se puede subir: pasala a JPG o PNG.":c==="too_large"?"La foto pesa más de 20 MB.":c==="quota_or_state"?"Se llenó el espacio de fotos.":"No se pudo subir la foto.",true)}
   finally{ev.target.disabled=false;ev.target.value=""}
+  }finally{regOcupa--;setTimeout(regRetomar,0)} // v111
 });
+// v111: mientras el dedo está apoyado o escribís en un trabajo hecho, la lista espera para redibujarse
+$("reg-list").addEventListener("pointerdown",()=>{regDedo=true},true);
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{if(regDedo)setTimeout(()=>{regDedo=false;regRetomar()},0)},true));
+$("reg-list").addEventListener("focusout",()=>setTimeout(regRetomar,0));
+// v111: si cerrás la app o cambiás de app con un casillero a medio escribir, se guarda igual
+const guardarApAbierto=()=>{const a=document.activeElement, d=a&&a.closest&&a.closest("#reg-list details.ap"); if(d&&CAMPOS_AP.test(a.id||"")) guardarAp(d.dataset.id).catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")guardarApAbierto()});
+addEventListener("pagehide",guardarApAbierto);
 $("reg-list").addEventListener("click",async ev=>{
-  const b=ev.target.closest("button[data-act]"); if(!b) return; const id=b.closest("details.ap").dataset.id, en=REG.find(x=>x.id===id); if(!en) return;
+  const b=ev.target.closest("button[data-act]"); if(!b) return; const id=b.closest("details.ap").dataset.id; let en=REG.find(x=>x.id===id); if(!en) return;
   const act=b.dataset.act, r=calcular(normalizar(en.st||{}));
+  regOcupa++; let sinGuardar=false; // v111: la lista no se redibuja hasta terminar (el botón tocado sigue siendo el mismo)
   try{
+    // v111: antes de cobrado, constancia, copiar, etc., se guarda lo que está en pantalla; la constancia sale con eso.
+    // En lo que pide doble toque, recién en el segundo (si no, el redibujo le sacaba el «¿Seguro?» al botón)
+    // v111 (ronda 1): «Borrar» no guarda antes; si el guardado previo falla (celular lleno), avisa y sigue con lo que está en pantalla
+    if(act!=="borrar"&&!(["del-foto","cancelar-informe"].includes(act)&&!b.classList.contains("armed"))){
+      try{en=await guardarAp(id)}catch(_){sinGuardar=true; avisar("No se pudo guardar lo escrito. Igual sigo con lo que está en pantalla.",true); en={...en,...(pantallaAp(id,en)||{})}}}
     if(act==="guardar"){const pr=num($("cp-"+id).value);
       await parchear("aplicaciones",id,{cobro:{...(en.cobro||{}),precioHa:pr,importe:Math.round(pr*r.ha*100)/100,fecha:$("cf-"+id).value},
         receta:{numero:$("rn-"+id).value,ingeniero:$("ri-"+id).value,matricula:$("rm-"+id).value},
         lluviaMm:$("lm-"+id).value,lluviaDias:$("ld-"+id).value,fechaEval:$("fe-"+id).value,resultado:$("re-"+id).value});
       avisar("Cambios guardados ✓")}
-    if(act==="cobrar"){const co=en.cobro||{},cob=co.estado!=="cobrado",pr=num($("cp-"+id).value)||num(co.precioHa);
-      await parchear("aplicaciones",id,{cobro:{...co,precioHa:pr,importe:Math.round(pr*r.ha*100)/100,estado:cob?"cobrado":"pendiente",fecha:cob?($("cf-"+id).value||hoy()):""}});avisar(cob?"Marcada como cobrada ✓":"Marcada como pendiente")}
+    if(act==="cobrar"){const co=en.cobro||{},cob=co.estado!=="cobrado",pr=num($("cp-"+id).value)||num(co.precioHa), cobro={...co,precioHa:pr,importe:Math.round(pr*r.ha*100)/100,estado:cob?"cobrado":"pendiente",fecha:cob?($("cf-"+id).value||hoy()):""};
+      await parchear("aplicaciones",id,{cobro});en={...en,cobro};avisar(cob?"Marcada como cobrada ✓":"Marcada como pendiente")} // v111 (ronda 1): en queda al día para refrescar la tarjeta
     if(act==="usar"){recetaActual=null;st={...clone(VACIA),...normalizar(en.st),...REG_VACIO,fecha:hoy()};cargarCampos();renderProds();render();$("sel-receta").value="__nueva";syncPicker("sel-receta");location.hash="#calculadora";window.scrollTo(0,0)}
-    if(act==="constancia"){try{await constancia(en)}catch(err){avisar("No se pudo armar la constancia. Revisá la conexión y probá de nuevo.",true)}return}
+    if(act==="constancia"){try{await constancia(en)}catch(err){avisar(err&&err.code==="lib"?faltaLib("la constancia"):"No se pudo armar la constancia. Probá de nuevo.",true)}return} // v111: aviso claro si falta la librería (G4)
     if(act==="copiar"){let t=en.resumen||texto(en.st);if(has(en.resultado))t+=`\n\n*Resultado${en.fechaEval?" ("+fechaAR(en.fechaEval)+")":""}:* ${en.resultado}`;copiar(t,"Planilla copiada ✓")}
     if(act==="del-foto"){if(!armar(b,"¿Quitar?"))return;const i=+b.dataset.i,f=(en.fotos||[])[i];await parchear("aplicaciones",id,{fotos:(en.fotos||[]).filter((_,j)=>j!==i)});if(f&&Store.assets){try{await Store.assets.delete(f.id)}catch(_){}}}
     if(act==="pedir-informe"){await pedirInforme(id,($("in-"+id)||{}).value||"");return}
     if(act==="cancelar-informe"){if(!armar(b,"¿Seguro?"))return;await parchear("aplicaciones",id,{informe:{estado:""}});avisar("Pedido cancelado");return}
-    if(act==="borrar"){if(!armar(b))return;await borrar("aplicaciones",id);abiertos.delete(id);if(Store.assets)for(const f of (en.fotos||[])){try{await Store.assets.delete(f.id)}catch(_){}}avisar("Aplicación borrada")}
+    if(act==="borrar"){if(!armar(b))return;abiertos.delete(id);await borrarConDeshacer("aplicaciones",id,"Aplicación borrada",()=>{if(Store.assets)for(const f of (en.fotos||[]))Promise.resolve().then(()=>Store.assets.delete(f.id)).catch(()=>{})})} // v111: con «Deshacer»; las fotos se borran recién cuando ya no se puede deshacer
   }catch(_){avisar("No se pudo guardar.",true)}
+  finally{regOcupa--; if(act!=="borrar"&&!sinGuardar) try{refrescarTarjeta(id,REG.find(x=>x.id===id)&&en)}catch(_){} setTimeout(regRetomar,0)} // v111 (+ ronda 1: refresca la tarjeta)
 });
 
 // ================= Hoy: lo que vas a armar hoy =================
 let HOY=[];
-const deHoy = ()=>HOY.filter(h=>h.fecha===hoy()).sort((a,b)=>(a.creado||"").localeCompare(b.creado||""));
-$("btn-hoy").onclick=async()=>{
+// v111: lo de días anteriores que no se pasó al registro ya no se borra: queda en la lista como «de ayer» / «del <fecha>»
+const hoyViejo = h=>!!(h&&h.fecha&&h.fecha<hoy());
+const queDia = f=>{const d=diasHasta(f);return d===-1?"de ayer":"del "+fechaAR(f)};
+// v111 (ronda 1): lo de hoy primero; lo de fecha posterior (hecho con la v110 después de las 21 h) cuenta como de hoy
+const fechaHoyDe = h=>hoyViejo(h)?h.fecha:hoy();
+const deHoy = ()=>HOY.filter(h=>!h.fecha||h.fecha>=hoy()||(hoyViejo(h)&&!h.registrado)).sort((a,b)=>(hoyViejo(a)-hoyViejo(b))||(hoyViejo(a)?(a.fecha||"").localeCompare(b.fecha||""):0)||(a.creado||"").localeCompare(b.creado||""));
+let hoyViejosAbierto=null; // v111 (ronda 1): si el dronero abrió o cerró el bloque de lo que quedó sin guardar
+// v111: el mismo trabajo = misma receta (o mismos productos si no tiene nombre), mismo cliente y mismo lote (G3)
+const claveHoy=s=>[norm(nombreCorto(s.nombre||""))||(s.productos||[]).filter(p=>has(p.nombre)).map(p=>norm(p.nombre)).join("+"),s.clienteId||"",s.loteId||norm(s.lote||"")].join("|");
+let agregandoHoy=false;
+$("btn-hoy").onclick=()=>agregarHoy(false); // v111: «Agregar igual» vuelve a entrar con igual=true
+async function agregarHoy(igual){
+  if(agregandoHoy) return; // v111: un segundo toque mientras se guarda el primero no agrega otro
   const r=calcular(st);
   const falta=!r.ha?["f-ha","Falta cargar las hectáreas del lote."]
     :!has(st.agua)||!num(st.agua)?["f-agua","Falta cargar el agua (L/ha)."]
     :(()=>{const i=st.productos.findIndex(x=>has(x.nombre)&&!has(x.dosis));return i>=0?["p-d-"+i,`Falta la dosis de ${st.productos[i].nombre}.`]:null})();
   if(falta){irA(falta[0]);avisar(falta[1],true);return}
+  // v111: si ya está en lo de hoy (misma receta, cliente, lote y fecha), se avisa con «Ver» y «Agregar igual» en vez de duplicarlo
+  const k0=claveHoy(st), dup=igual?null:HOY.find(h=>(h.fecha||hoy())>=hoy()&&claveHoy(h.st||{})===k0);
+  if(dup){avisarAcciones("Ya está en lo de hoy",[["Ver",()=>verEnHoy(dup.id)],["Agregar igual",()=>agregarHoy(true)]]);vibrar(30);return}
   const c=CLIENTES.find(x=>x.id===st.clienteId);
   const nid=nuevoId("hoy"), ped=pendientes().find(x=>x.id===pedidoActivo);
+  agregandoHoy=true;
   try{const st0={...clone(st),...REG_VACIO,fecha:hoy()}; const d0=dronSel(st0); if(d0&&has(d0.carga)) st0.tanque=d0.carga;
     hoyActivo=nid; sh=st0;
     await guardar("hoy",nid,{fecha:hoy(),creado:new Date().toISOString(),st:clone(st0),cliente:c?c.nombre:"",hechos:[],pedidoId:ped?ped.id:"",campo:{},registrado:""});
     pedidoActivo=null; cargarCamposHoy(); renderPanel();
     avisar(r.mixer?"Agregado a lo de hoy ✓":"Agregado a lo de hoy ✓ · poné los litros por mixer para ver la tabla por mixer")}
   catch(_){avisar("No se pudo guardar.",true)}
-};
-function activarHoy(h){hoyActivo=h.id; sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),fecha:hoy()}; cargarCamposHoy(); renderHoy(); renderPanel()}
+  finally{agregandoHoy=false}
+}
+// v111: «Ver» del aviso de repetido: va a Hoy con ese trabajo elegido y a la vista
+function verEnHoy(id){
+  const h=HOY.find(x=>x.id===id); if(!h) return;
+  if(!h.registrado) activarHoy(h);
+  location.hash="#hoy";
+  setTimeout(()=>{const c=[...document.querySelectorAll("#hoy-list .hoy-card")].find(x=>x.dataset.hoy===id); if(c){const d=c.closest("details"); if(d) d.open=true; c.scrollIntoView({block:"center"})}},80);
+}
+function activarHoy(h){hoyActivo=h.id; sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),fecha:fechaHoyDe(h)}; cargarCamposHoy(); renderHoy(); renderPanel()} // v111: un trabajo de otro día conserva su fecha
 function renderHoy(){
   const L=deHoy();
-  $("hoy-cnt").textContent=L.length; $("hoy-cnt").hidden=!L.length;
-  if(!L.find(h=>h.id===hoyActivo)){const h=L.find(x=>!x.registrado)||L[0]; if(h){hoyActivo=h.id;sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),fecha:hoy()};cargarCamposHoy()} else {hoyActivo=null;sh=null}}
+  // v111 (ronda 1): el número cuenta solo lo de hoy; si quedó algo sin guardar de otro día, va un puntito aparte
+  {const nH=L.filter(x=>!hoyViejo(x)).length, nV=L.length-nH; $("hoy-cnt").textContent=nH; $("hoy-cnt").hidden=!nH;
+   $("tab-hoy").classList.toggle("viejos",nV>0); $("tab-hoy").title=nV?`Quedaron ${nV} sin guardar de otros días`:""}
+  // v111: al elegir con cuál trabajar, primero lo de hoy sin guardar; lo que quedó de otro día va después
+  if(!L.find(h=>h.id===hoyActivo)){const h=L.find(x=>!x.registrado&&!hoyViejo(x))||L.find(x=>!x.registrado)||L[0]; if(h){hoyActivo=h.id;sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),fecha:fechaHoyDe(h)};cargarCamposHoy()} else {hoyActivo=null;sh=null}}
   try{renderPanel()}catch(_){}
   if(!L.length){$("hoy-list").innerHTML=`<div class="empty"><b>Todavía no agregaste nada para hoy.</b><br>En Caldo armá la mezcla y tocá «Agregar a lo de hoy».<br><button type="button" class="sec" style="margin-top:12px" onclick="location.hash='#calculadora'">Ir a Caldo</button></div>`;return}
-  $("hoy-list").innerHTML=L.map(h=>{
+  const tarjeta=h=>{
     const s=h.st||{}, r=calcular(s), M=r.mixer, n=M&&M.n?M.n:0, hechos=new Set(h.hechos||[]), listo=n>0&&hechos.size>=n, act=h.id===hoyActivo;
     const sub=esc([h.cliente,s.lote,nf(r.ha,1)+" ha",nf(r.caldoHa,1)+" L/ha"].filter(Boolean).join(" · "));
-    const marca=h.registrado?'<span class="marca reg">✓ Guardado en el registro</span>':act&&L.length>1?'<span class="marca">▶ Trabajando con este</span>':"";
-    if(!act) return `<div class="hoy-card mini" data-hoy="${esc(h.id)}">${marca}<div class="tit"><b>${esc(nombreCorto(s.nombre)||"Caldo")}</b><span>${sub}</span></div>${n?`<span class="prog">Mixers cargados ${hechos.size} de ${n}</span>`:""}
-      <div class="acciones" style="margin-top:0"><button type="button" data-act="activar">Trabajar con este</button><button class="ghost danger" type="button" data-act="quitar">Quitar</button></div></div>`;
+    // v111: lo que quedó de otro día sin guardar lleva su marca y dos salidas: pasarlo al registro o descartarlo
+    const viejo=hoyViejo(h)&&!h.registrado, accViejo=`<button type="button" data-act="pasar">Pasar al registro</button><button class="ghost danger" type="button" data-act="descartar">Descartar</button>`;
+    const marca=h.registrado?'<span class="marca reg">✓ Guardado en el registro</span>':viejo?`<span class="marca vieja">Quedó sin guardar ${esc(queDia(h.fecha))}</span>`:act&&L.length>1?'<span class="marca">▶ Trabajando con este</span>':"";
+    if(!act) return `<div class="hoy-card mini${viejo?" vieja":""}" data-hoy="${esc(h.id)}">${marca}<div class="tit"><b>${esc(nombreCorto(s.nombre)||"Caldo")}</b><span>${sub}</span></div>${n?`<span class="prog">Mixers cargados ${hechos.size} de ${n}</span>`:""}
+      <div class="acciones" style="margin-top:0">${viejo?accViejo:`<button type="button" data-act="activar">Trabajar con este</button><button class="ghost danger" type="button" data-act="quitar">Quitar</button>`}</div></div>`;
     const jv=act&&sh?(sh.jarra||""):"", sig=n?Array.from({length:n},(_,i)=>i).find(i=>!hechos.has(i)):undefined;
     const jarra=h.registrado?"":`<div class="jarra-q" role="group" aria-label="Prueba a escala"><span class="lt">Prueba a escala en la jarra</span><div class="chs"><button type="button" class="ch" data-jarra="OK" aria-pressed="${jv==="OK"}">✓ Salió bien</button><button type="button" class="ch mal" data-jarra="Problema" aria-pressed="${jv==="Problema"}">Hubo problema</button></div>${jv==="Problema"?'<div class="alert err" style="margin:0"><b>No cargues el mixer</b>Probá otro orden de carga o consultá al ingeniero.</div>':jv?"":escalaHTML(r)}</div>`;
     const cargar=n&&!listo&&!h.registrado&&sig!=null?`<button class="btn-hoy btn-cargar" type="button" data-act="cargar" data-i="${sig}"${jv==="Problema"?" disabled":""}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Cargar mixer ${sig+1} de ${n}</button>`:"";
@@ -3499,9 +3784,14 @@ function renderHoy(){
       ${M?`<div class="mixbox"><div class="mixhead"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M8 3v4l-4 11a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L16 7V3"/><path d="M6.5 14h11"/></svg>Por mixer</div><div class="mixbody">${mixerHTML(r)}</div></div>`
         :`<div class="tbl"><table>${tablaHTML(s,r)}</table></div><p class="hint">No pusiste los litros por mixer: abrilo en Caldo, cargalos y volvé a agregarlo.</p>`}
       ${chips?`<div class="mx-cargar"><h3>Cargar mixer por mixer</h3>${chips}</div>`:""}
-      <div class="acciones" style="margin-top:0"><button class="sec" type="button" data-act="abrir">Abrir en Caldo</button><button class="ghost danger" type="button" data-act="quitar">Quitar</button></div>
-    </div>`}).join("");
+      <div class="acciones" style="margin-top:0">${viejo?accViejo:`<button class="sec" type="button" data-act="abrir">Abrir en Caldo</button><button class="ghost danger" type="button" data-act="quitar">Quitar</button>`}</div>
+    </div>`};
+  // v111 (ronda 1): lo de hoy arriba; lo que quedó sin guardar de otros días, junto en un bloque plegable
+  const LH=L.filter(x=>!hoyViejo(x)), LV=L.filter(hoyViejo), abierto=hoyViejosAbierto??(!LH.length||LV.some(x=>x.id===hoyActivo));
+  $("hoy-list").innerHTML=(LH.length?LH.map(tarjeta).join(""):`<p class="hint hoy-nada">Para hoy todavía no agregaste nada.</p>`)
+    +(LV.length?`<details class="hoy-viejos"${abierto?" open":""}><summary>Quedaron ${LV.length} sin guardar de otros días</summary><div class="hoy-viejos-l">${LV.map(tarjeta).join("")}</div></details>`:"");
 }
+$("hoy-list").addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("hoy-viejos"))hoyViejosAbierto=e.target.open},true); // v111 (ronda 1)
 $("hoy-list").addEventListener("click",async e=>{
   const card=e.target.closest(".hoy-card"); if(!card) return; const id=card.dataset.hoy, h=HOY.find(x=>x.id===id); if(!h) return;
   const mx=e.target.closest("button[data-mx]");
@@ -3514,7 +3804,10 @@ $("hoy-list").addEventListener("click",async e=>{
     if(b.dataset.act==="cargar"){abrirCarga(id,+b.dataset.i);return}
     if(b.dataset.act==="abrir"){recetaActual=null;st={...clone(VACIA),...normalizar(h.st||{}),fecha:hoy()};cargarCampos();renderProds();render();$("sel-receta").value="__nueva";syncPicker("sel-receta");location.hash="#calculadora";window.scrollTo(0,0)}
     if(b.dataset.act==="activar"){activarHoy(h);window.scrollTo(0,0);return}
-    if(b.dataset.act==="quitar"){if(!armar(b,"¿Quitar?"))return;await borrar("hoy",id);avisar("Quitado de lo de hoy")}
+    if(b.dataset.act==="quitar"){if(!armar(b,"¿Quitar?"))return;await borrarConDeshacer("hoy",id,"Quitado de lo de hoy")} // v111: con «Deshacer»
+    // v111: trabajo de otro día sin guardar. «Pasar al registro» lo abre con su fecha y muestra el formulario de guardar
+    if(b.dataset.act==="pasar"){activarHoy(h);$("btn-terminar-mas").onclick();avisar(`Revisá la hora y el clima ${queDia(h.fecha)} y tocá «Guardar en el registro».`);return}
+    if(b.dataset.act==="descartar"){if(!armar(b,"¿Descartar? Se pierde lo anotado. Tocá de nuevo"))return;await borrarConDeshacer("hoy",id,"Descartado")} // v111: con «Deshacer» (también lo de otros días, G1)
   }catch(_){avisar("No se pudo guardar.",true)}
 });
 
@@ -3536,6 +3829,7 @@ function abrirCarga(hid,i){
     if(!has(sh.hora)){sh.hora=horaAhora();$("f-hora").value=sh.hora;guardarCampo()}
   }
   CG={hid,i,k:0,n:r.mixer.n,...pasosMixer(r,i)}; $("carga").hidden=false; document.body.classList.add("carga-on"); $("cg-fin").hidden=true; pintarCarga(); $("cg-ok").focus();
+  marcarCapa("carga"); // v111: el Atrás del celular cierra la carga guiada (G3)
 }
 const GOTA='<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>';
 function partirCant(c){const m=String(c).match(/^(.*?)([\d.,]+)\s*(\S*)$/); return m?{pre:m[1].trim()==="≈"?"unos":m[1].trim(),num:m[2],uni:m[3]}:{pre:"",num:String(c),uni:""}}
@@ -3556,13 +3850,14 @@ function pintarCarga(dir){
   $("cg-ok-t").textContent=k<P.length-1?"Tocá en cualquier lado":"Tocá para terminar el mixer";
   card.classList.remove("anim","anim-atras"); void card.offsetWidth; card.classList.add(dir<0?"anim-atras":"anim");
   pintarVoz(); decirPaso();
+  {const t=$("cg-todo"); t.classList.remove("armed"); t.textContent="Todo este mixer ya estaba cargado"} // v111 (ronda 1): al cambiar de paso o de mixer, «Todo este mixer» se desarma
 }
-function cerrarCarga(){if(CG&&!CG.fin) try{speechSynthesis.cancel()}catch(_){} CG=null;$("carga").hidden=true;$("cg-fin").hidden=true;document.body.classList.remove("carga-on")}
+function cerrarCarga(atras){if(CG&&!CG.fin) try{speechSynthesis.cancel()}catch(_){} CG=null;$("carga").hidden=true;$("cg-fin").hidden=true;capaClase(); if(atras!==true) soltarCapa("carga")} // v111: saca su marca del historial si se cerró con un botón
 async function mixerListo(){
   const {hid,i}=CG, h=HOY.find(x=>x.id===hid);
   $("cg-fin-t").textContent=`Mixer ${i+1} cargado`; decir(`Mixer ${i+1} cargado. Dejalo agitando.`); $("cg-fin").hidden=false; CG.fin=true; vibrar([20,60,20]);
   const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  setTimeout(cerrarCarga,red?700:1300);
+  const cg=CG; setTimeout(()=>{if(CG===cg)cerrarCarga()},red?700:1300); // v111: no cierra otro mixer que se haya abierto mientras tanto
   if(!h) return; const set=new Set(h.hechos||[]); set.add(i);
   try{await parchear("hoy",hid,{hechos:[...set].sort((a,b)=>a-b)})}catch(_){avisar("No se pudo guardar.",true)}
 }
@@ -3612,7 +3907,8 @@ function cgSiguiente(){
 }
 $("cg-salir").onclick=e=>{e.stopPropagation();cerrarCarga()};
 $("cg-atras").onclick=e=>{e.stopPropagation(); if(CG&&!CG.fin&&CG.k>0){CG.k--;pintarCarga(-1);vibrar(8)}};
-$("cg-ya").onclick=e=>{e.stopPropagation(); if(CG&&!CG.fin) mixerListo()};
+$("cg-ya").onclick=e=>{e.stopPropagation(); if(CG&&!CG.fin) cgSiguiente()}; // v111: marca solo este paso y pasa al siguiente (antes daba por cargado todo el mixer)
+$("cg-todo").onclick=e=>{e.stopPropagation(); if(!CG||CG.fin) return; if(!armar(e.currentTarget,"¿Todo el mixer "+(CG.i+1)+"? Tocá de nuevo")) return; mixerListo()}; // v111: todo el mixer, aparte y con confirmación
 $("cg-ok").onclick=e=>{e.stopPropagation();cgSiguiente()};
 $("carga").addEventListener("click",e=>{if(e.target.closest("button")) return; cgSiguiente()});
 document.addEventListener("keydown",e=>{if(CG&&!CG.fin&&(e.key===" "||e.key==="ArrowRight")&&!e.target.closest("button")){e.preventDefault();cgSiguiente()}});
@@ -3629,7 +3925,7 @@ $("btn-parcial").onclick=async()=>{
   if(!sh) return; const tot=num(sh.ha), x=num($("f-parcial").value);
   if(!(x>0)||x>=tot){avisar(`Poné cuántas hectáreas hiciste (menos de ${nf(tot,1)}).`,true);$("f-parcial").focus();return}
   const resto=Math.round((tot-x)*100)/100, base=clone(sh), h=HOY.find(y=>y.id===hoyActivo), c=CLIENTES.find(y=>y.id===base.clienteId);
-  if(!has(sh.hora)){sh.hora=horaAhora();$("f-hora").value=sh.hora}
+  if(!has(sh.hora)&&!hoyViejo(sh)){sh.hora=horaAhora();$("f-hora").value=sh.hora} // v111: en un trabajo de otro día no se pone la hora de ahora
   sh.ha=x; sh.obs=[sh.obs,`Parcial: ${nf(x,1)} de ${nf(tot,1)} ha`].filter(has).join(" · ");
   const ap=await $("btn-registrar").onclick();
   if(!ap){sh.ha=tot;sh.obs=base.obs;return}
@@ -3755,8 +4051,20 @@ function clasificar(s){
   const T=has(s.temp)?num(s.temp):NaN; if(Number.isFinite(T)) pills.push(T>=30?["bad",`${nf(T,0)} °C: mucho calor`]:T>=28?["warn",`${nf(T,0)} °C: cuidado con aceites`]:["ok",`${nf(T,0)} °C: bien`]);
   return {sev:pills.some(x=>x[0]==="bad")?"bad":pills.some(x=>x[0]==="warn")?"warn":"ok",pills:porGravedad(pills)};
 }
+// v111: el último pronóstico bajado queda guardado en el celular (con su hora) para verlo sin señal (G4)
+const PRON_K="tirada_pron_v1"; let PRON_GUARD=null; // PRON_GUARD: hora (ms) del pronóstico guardado que se está mostrando, o null si es fresco
+function pronLeer(){try{const o=JSON.parse(localStorage.getItem(PRON_K)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(_){return {}}}
+function pronGuardar(k,t,d){try{const o=pronLeer(); o[k]={t,d}; const ks=Object.keys(o).sort((a,b)=>o[b].t-o[a].t); ks.slice(4).forEach(x=>delete o[x]); localStorage.setItem(PRON_K,JSON.stringify(o))}catch(_){}}
+function pronDeGuardado(k){const g=pronLeer()[k]; if(!g||!Array.isArray(g.d)||!(Date.now()-g.t<3*864e5)) return null; // v111 (ronda 1): 3 días, lo mismo que trae el pronóstico
+  const T=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/; const d=g.d.filter(h=>h&&typeof h.t==="string"&&T.test(h.t)&&h.s&&Array.isArray(h.pills)&&["ok","warn","bad"].includes(h.sev));
+  return d.length?{t:g.t,d}:null}
+const horaPron=t=>{const f=new Date(t), hm=String(f.getHours()).padStart(2,"0")+":"+String(f.getMinutes()).padStart(2,"0"); return fechaLocal(f)===hoy()?"de las "+hm:"del "+fechaAR(fechaLocal(f)).slice(0,5)+" a las "+hm};
 async function traerPron(lat,lon){
-  const k=lat.toFixed(3)+","+lon.toFixed(3), c=PRON[k]; if(c&&Date.now()-c.t<30*60e3) return c.d;
+  const k=lat.toFixed(3)+","+lon.toFixed(3), c=PRON[k]; if(c&&Date.now()-c.t<30*60e3){PRON_GUARD=null; return c.d}
+  try{const d=await Promise.race([traerPronRed(lat,lon,k),new Promise((_,mal)=>setTimeout(()=>mal(new Error("tope")),12000))]); PRON_GUARD=null; return d} // v111: tope de 12 s con señal floja
+  catch(e){const g=pronDeGuardado(k); if(!g) throw e; PRON[k]={t:0,d:g.d}; PRON_GUARD=g.t; return g.d} // v111: sin señal, el guardado
+}
+async function traerPronRed(lat,lon,k){
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability,precipitation&forecast_days=3&timezone=America%2FArgentina%2FBuenos_Aires&wind_speed_unit=kmh`;
   const [m,kp]=await Promise.all([fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}),traerKp().catch(()=>[])]);
   const H=m.hourly, off=m.utc_offset_seconds??-10800;
@@ -3765,7 +4073,7 @@ async function traerPron(lat,lon){
     const hora=+t.slice(11,13), c=clasificar(s);
     if(hora>=20&&c.sev==="ok"){c.sev="warn";c.pills=[["warn","Cae el sol: riesgo de inversión térmica y deriva"],...c.pills]}
     return {t,fecha:t.slice(0,10),hora,s,...c}});
-  PRON[k]={t:Date.now(),d}; return d;
+  PRON[k]={t:Date.now(),d}; pronGuardar(k,Date.now(),d); return d;
 }
 const ahoraAR=()=>new Date(Date.now()-3*3600e3).toISOString().slice(0,13); // "AAAA-MM-DDTHH" en hora argentina
 function coordsVuelo(){const o=$("v-lote").selectedOptions[0];return {lat:o&&has(o.dataset.lat)?num(o.dataset.lat):zonaLL().lat,lon:o&&has(o.dataset.lon)?num(o.dataset.lon):zonaLL().lon}}
@@ -3777,27 +4085,34 @@ async function renderPron(){
   try{
     const {lat,lon}=coordsVuelo(), ya=ahoraAR();
     const hs=(await traerPron(lat,lon)).filter(h=>h.hora>=6&&h.hora<=21&&h.t.slice(0,13)>=ya);
-    PRON_OK=true; $("btn-traer").hidden=false;
+    const viejo=PRON_GUARD; PRON_OK=!viejo; $("btn-traer").hidden=false; // v111: si es el guardado, queda como «sin señal» para reintentar al volver internet (G4)
+    vueloManual(!!viejo);
+    // v111 (ronda 1): si el guardado ya no tiene horas por delante, no se dice «no hay horas buenas»
+    if(viejo&&!hs.length){box.innerHTML=`<div class="alert info pron-viejo"><b>Sin pronóstico (sin señal)</b>El último que se bajó (${horaPron(viejo)}) ya no tiene horas por delante. Cuando vuelva internet, tocá «Probar de nuevo». Mientras, poné lo que marca el dron en «En el lote ahora», acá abajo.<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`; return}
     const dias=[...new Set(hs.map(h=>h.fecha))];
     const rango=v=>`${nomDia(v[0].fecha).toLowerCase()} de ${v[0].hora} a ${v[1].hora+1} h`;
     const buenas=dias.flatMap(f=>ventanas(hs.filter(h=>h.fecha===f),"ok")).filter(v=>v[1].hora-v[0].hora>=1);
     const regular=dias.flatMap(f=>ventanas(hs.filter(h=>h.fecha===f&&h.hora<20),"warn"));
     const top=buenas.length?["ok","✓ Mejor ventana: "+rango(buenas[0]),buenas.length>1?"También: "+buenas.slice(1,3).map(rango).join(" · "):""]
       :regular.length?["warn","⚠ Sin horas ideales. Con cuidado: "+rango(regular[0]),"Mirá en qué falla cada hora tocándola."]:["bad","✕ No hay horas buenas para volar en los próximos días",""];
-    box.innerHTML=`<div class="pron-top ${top[0]}">${esc(top[1])}${top[2]?`<small>${esc(top[2])}</small>`:""}</div>`+dias.map(f=>{const hd=hs.filter(h=>h.fecha===f), vb=ventanas(hd,"ok").filter(v=>v[1].hora-v[0].hora>=1);
+    box.innerHTML=(viejo?`<div class="alert info pron-viejo"><b>Pronóstico ${horaPron(viejo)} (sin señal)</b>Es el último que se bajó. Si el dron marca otra cosa, ponelo en «En el lote ahora», acá abajo.<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`:"")+`<div class="pron-top ${top[0]}">${esc(top[1])}${top[2]?`<small>${esc(top[2])}</small>`:""}</div>`+dias.map(f=>{const hd=hs.filter(h=>h.fecha===f), vb=ventanas(hd,"ok").filter(v=>v[1].hora-v[0].hora>=1);
       return `<div class="dia"><b>${nomDia(f)}</b><span>${vb.length?"Buenas: "+vb.map(v=>v[0].hora+" a "+(v[1].hora+1)+" h").join(", "):"Sin horas ideales"}</span><div class="horas">${hd.map(h=>`<button type="button" class="hr ${h.sev}${horaSel===h.t?" sel":""}" data-t="${h.t}">${h.hora} h<small>💨 ${Math.round(num(h.s.viento))}/${Math.round(num(h.s.rafagas))}</small></button>`).join("")}</div></div>`}).join("")
       +'<p class="leyenda"><span class="ly ok">Se puede</span><span class="ly warn">Con cuidado</span><span class="ly bad">No volar</span><span>💨 viento / ráfagas en km/h · Open-Meteo y NOAA (Kp)</span></p>';
     box.dataset.k=lat+","+lon;
-  }catch(_){PRON_OK=false; box.innerHTML=sinPronHTML()}
+  }catch(_){PRON_OK=false; box.innerHTML=sinPronHTML(); vueloManual(true)} // v111: sin pronóstico se muestra «En el lote ahora» para cargar lo del dron (G4)
 }
-const sinPronHTML=()=>`<div class="alert info"><b>${navigator.onLine===false?"Sin señal: no se pudo traer el pronóstico":"No se pudo traer el pronóstico"}</b>${navigator.onLine===false?"Cuando vuelva internet, tocá «Probar de nuevo».":"Puede ser la señal, o que esta página no tenga permiso para salir a internet."} Mientras, abrilo con los botones de abajo y tocá los valores en «¿Se puede volar ahora?».<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`;
+// v111: «En el lote ahora» (escondido desde la v106) vuelve a aparecer cuando no hay pronóstico fresco (G4)
+function vueloManual(on){const s2=$("v-res").closest("section"); if(!s2) return;
+  if(!on&&s2.contains(document.activeElement)) return; // no se esconde mientras se está escribiendo
+  s2.hidden=!on; const eq=document.querySelector("#equipo summary .n"); if(eq) eq.textContent=on?"3":"2"}
+const sinPronHTML=()=>`<div class="alert info"><b>${navigator.onLine===false?"Sin señal: no se pudo traer el pronóstico":"No se pudo traer el pronóstico"}</b>${navigator.onLine===false?"Cuando vuelva internet, tocá «Probar de nuevo».":"Puede ser la señal, o que esta página no tenga permiso para salir a internet."} Mientras, poné lo que marca el dron en «En el lote ahora», acá abajo.${navigator.onLine===false?"":" O abrilo en «Ver en otras páginas»."}<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`; // v111: el aviso manda a «En el lote ahora», que ahora se muestra (G4)
 window.addEventListener("online",()=>{if(PRON_OK===false&&vistaAct==="vuelo") renderPron()});
 $("v-pron").addEventListener("click",e=>{
   if(e.target.closest("[data-reint]")){PRON_OK=null; renderPron(); return}
   const b=e.target.closest("button.hr"); if(!b) return; const {lat,lon}=coordsVuelo(), c=PRON[lat.toFixed(3)+","+lon.toFixed(3)]; if(!c) return;
   const h=c.d.find(x=>x.t===b.dataset.t); if(!h) return; horaSel=h.t;
   $("v-pron").querySelectorAll("button.hr.sel").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
-  V_CAMPOS.forEach(k=>{$("v-"+k).value=has(h.s[k])?Math.round(num(h.s[k])*10)/10:""});
+  V_CAMPOS.forEach(k=>{$("v-"+k).value=has(h.s[k])?String(Math.round(num(h.s[k])*10)/10).replace(".",","):""});
   $("v-origen").hidden=false; $("v-origen").textContent=`Pronóstico para ${nomDia(h.fecha).toLowerCase()} a las ${h.hora} h (${$("v-lote").selectedOptions[0].dataset.t}).`;
   if(has(h.s.dir)) vDir=VDIR[Math.round(num(h.s.dir)/45)%8];
   renderVuelo(); fichaHora(b,h);
@@ -3810,9 +4125,9 @@ $("btn-traer").onclick=async()=>{
   try{
     const lat=has(sh.lat)?num(sh.lat):zonaLL().lat, lon=has(sh.lon)?num(sh.lon):zonaLL().lon, ya=ahoraAR();
     const h=(await traerPron(lat,lon)).find(x=>x.t.slice(0,13)===ya); if(!h) throw 0;
-    ["viento","temp","hr"].forEach(k=>{if(has(h.s[k])){sh[k]=String(Math.round(num(h.s[k])*10)/10);$("f-"+k).value=sh[k]}});
+    ["viento","temp","hr"].forEach(k=>{if(has(h.s[k])){sh[k]=String(Math.round(num(h.s[k])*10)/10).replace(".",",");$("f-"+k).value=sh[k]}});
     if(!has(sh.hora)){sh.hora=String(h.hora).padStart(2,"0")+":00";$("f-hora").value=sh.hora}
-    renderPanel(); guardarCampo(); avisar(`Clima de las ${h.hora} h cargado ✓`);
+    renderPanel(); guardarCampo(); avisar(PRON_GUARD?`Sin señal: cargué el clima de las ${h.hora} h del pronóstico ${horaPron(PRON_GUARD)} ✓`:`Clima de las ${h.hora} h cargado ✓`); // v111: avisa si salió del pronóstico guardado (G4)
   }catch(_){avisar(navigator.onLine===false?"Sin señal: cargá el clima a mano o probá cuando vuelva internet.":"No se pudo traer el clima. Probá de nuevo o cargalo a mano.",true)}
   finally{b.disabled=false; b.textContent=txt}
 };
@@ -3824,6 +4139,7 @@ $("btn-ir-vuelo").onclick=()=>{
 };
 // Si la página puede salir a internet, se muestra el botón de Hoy
 traerKp().then(()=>{$("btn-traer").hidden=false}).catch(()=>{});
+if(Object.keys(pronLeer()).length) $("btn-traer").hidden=false; // v111: con un pronóstico guardado, el botón sirve aunque no haya señal (G4)
 
 // ================= Foto de la etiqueta: Claude la lee y carga el producto =================
 let SAMPLE=null, ETQ=null;
@@ -3943,7 +4259,7 @@ document.addEventListener("click",e=>{if(!FUERA_CLAUDE&&e.target.closest("[data-
 $("btn-excel").onclick=async()=>{
   if(!REG.length){avisar("Todavía no hay aplicaciones para exportar.",true);return}
   try{
-    if(!window.XLSX) await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    if(!window.XLSX) await cargarScript(LIBS.xlsx); // v111: misma dirección que guarda el service worker (G4)
     const apl=[],prod=[];
     [...REG].sort((a,b)=>((a.st&&a.st.fecha)||"").localeCompare((b.st&&b.st.fecha)||"")).forEach(e=>{
       const o=e.st||{},s=normalizar(o),r=calcular(s),cl=evalClima(o),co=e.cobro||{},rc=e.receta||{},en=e.envases||{};
@@ -3957,7 +4273,8 @@ $("btn-excel").onclick=async()=>{
       r.prods.forEach((p,i)=>prod.push({"Fecha":fechaAR(o.fecha),"Cliente":e.cliente?e.cliente.nombre:"","Lote":o.lote||"","Orden":i+2,"Producto":p.nombre,"Formulación":p.form||"","Dosis":num(p.dosis),"Unidad":p.unidad,"Total usado":Math.round(p.v*r.haC*1000)/1000,"Unidad total":p.solido?"kg":"L"}));
     });
     const cli=CLIENTES.map(c=>{const k=cuentaCliente(c.id);return {"Cliente":c.nombre||"","Teléfono":c.telefono||"","Lotes":(c.lotes||[]).map(l=>`${l.nombre} (${nf(num(l.ha),1)} ha)`).join(", "),"Aplicaciones":k.ap.length,"Hectáreas aplicadas":Math.round(k.ha*10)/10,"Moneda":c.moneda||"USD","Facturado":k.fact,"Cobrado":k.cobr,"Falta cobrar":k.pend}});
-    const stk=[...STOCK].sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")).map(s=>({"Producto":s.nombre,"Cantidad":num(s.cantidad),"Unidad":s.unidad==="kg"?"kg":"L","Actualizado":s.actualizado?fechaAR(s.actualizado.slice(0,10)):""}));
+    // v111: «Actualizado» del stock en fecha local
+    const stk=[...STOCK].sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")).map(s=>({"Producto":s.nombre,"Cantidad":num(s.cantidad),"Unidad":s.unidad==="kg"?"kg":"L","Actualizado":s.actualizado&&!isNaN(new Date(s.actualizado))?fechaAR(fechaLocal(new Date(s.actualizado))):""}));
     // Fechas dd/mm/aaaa → fechas reales de Excel (se pueden ordenar y filtrar)
     const aFecha=v=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v||"");return m?new Date(+m[3],+m[2]-1,+m[1],12):v};
     const COLF=["Fecha","Carencia hasta","Fecha cobro","Fecha evaluación","Actualizado"];
@@ -3979,18 +4296,28 @@ $("btn-excel").onclick=async()=>{
     await bajar(`registro_aplicaciones_${hoy()}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
     avisar("Excel descargado ✓");
   }catch(e){const c=e&&e.code;if(c==="declined")return;
+    if(c==="lib"){avisar(faltaLib("el Excel"),true);return} // v111: aviso claro si falta la librería (G4)
     avisar(c==="rate_limited"?"Ya hay una descarga esperando confirmación.":["unavailable","not_granted","capability_disabled","capability_removed"].includes(c)?"En esta vista no se puede descargar: abrí el link en el navegador o en la app de Claude.":"No se pudo armar el Excel.",true)}
 };
 
 // ================= Navegación y arranque =================
 const VISTAS=["calculadora","trabajos","hoy","clientes","vuelo"];
 const SCROLL={}; let vistaAct=null, porTab=false, yaAbrio=false;
+// v111: al ir a Hechos se despliega la sección; si recién se guardó un trabajo, se muestra su tarjeta abierta arriba
+var regRecien=null;
+function mostrarHechos(n){
+  const sec=$("sec-hechos"); abrirSec($("reg-list"));
+  const id=regRecien, card=id?[...document.querySelectorAll("#reg-list details.ap")].find(d=>d.dataset.id===id):null;
+  if(id&&!card&&(n||0)<15){setTimeout(()=>mostrarHechos((n||0)+1),100);return} // con la página de Claude, la lista puede tardar un poco
+  regRecien=null;
+  if(card){card.open=true; card.scrollIntoView({block:"start"})} else sec.scrollIntoView({block:"start"});
+}
 function ruta(){
   const h0=location.hash.slice(1), ALIAS={dron:"vuelo",agenda:"trabajos",registro:"trabajos",hechos:"trabajos",stock:"calculadora"}, h=ALIAS[h0]||h0;
   let v=VISTAS.includes(h)?h:"calculadora";
   if(!h0){try{if(deHoy().length)v="hoy"}catch(_){}}
   if(vistaAct&&vistaAct!==v) SCROLL[vistaAct]=SCROLL._y??scrollY;
-  if(h0==="hechos"||h0==="registro") setTimeout(()=>$("sec-hechos").scrollIntoView({block:"start"}),50);
+  if(h0==="hechos"||h0==="registro") setTimeout(mostrarHechos,50); // v111: abre «Hechos» (antes quedaba plegado)
   if(h0==="dron") setTimeout(()=>abrirMio("equipo"),50);
   if(h0==="stock") setTimeout(()=>{$("sec-stock").open=true;$("sec-stock").scrollIntoView({block:"start"})},50);
   VISTAS.forEach(n=>{$("view-"+n).hidden=n!==v;$("tab-"+n).removeAttribute("aria-current")});
@@ -3999,6 +4326,7 @@ function ruta(){
   if(porTab&&vistaAct!==v) scrollTo(0,SCROLL[v]||0);
   if(v==="calculadora"&&vistaAct!==v) setTimeout(()=>{resumenes();abrirFalta()},60);
   porTab=false; SCROLL._y=undefined; vistaAct=v; pantallaPrendida();
+  if(v==="trabajos") setTimeout(regRetomar,0); // v111: si la lista de Hechos quedó esperando para redibujarse, se pone al día (G3)
 }
 // Tocar una solapa: guarda dónde estabas; tocar la misma de nuevo te sube arriba
 document.querySelector("nav.tabs").addEventListener("click",e=>{
@@ -4039,13 +4367,46 @@ async function pantallaPrendida(){
 document.addEventListener("visibilitychange",pantallaPrendida);
 window.addEventListener("hashchange",ruta);
 // ---- Tus datos: nombre, equipo y preferencias (botón arriba a la derecha)
-function abrirMio(sec){const p=$("perfil"); p.hidden=false; document.body.classList.add("carga-on"); try{if(!(history.state&&history.state.mio))history.pushState({mio:1},"")}catch(_){}
+function abrirMio(sec){const p=$("perfil"); p.hidden=false; document.body.classList.add("carga-on"); marcarCapa("perfil"); // v111: marca general de pantallas encima (G3)
   try{$("pf-voz").checked=cgVoz}catch(_){}
   if(sec){const d=$(sec); if(d){d.open=true; setTimeout(()=>d.scrollIntoView({block:"start",behavior:"smooth"}),80)}} else p.querySelector(".pf-main").scrollTop=0}
-function cerrarMio(atras){const p=$("perfil"); if(p.hidden) return; p.hidden=true; if($("carga").hidden&&$("bienv").hidden) document.body.classList.remove("carga-on"); if(!atras&&history.state&&history.state.mio){try{history.back()}catch(_){}}}
+function cerrarMio(atras,luego){const p=$("perfil"); if(p.hidden){if(luego)luego();return} p.hidden=true; capaClase(); if(atras!==true) soltarCapa("perfil",luego); else if(luego) luego()} // v111 (+ ronda 1: «luego»)
 $("btn-mio").onclick=()=>abrirMio();
 $("pf-cerrar").onclick=()=>cerrarMio();
-addEventListener("popstate",()=>cerrarMio(true));
+// v111: Atrás del celular. Cada pantalla que se abre encima (bienvenida, Tus datos, carga guiada) deja una marca en el historial.
+// Atrás cierra primero la de más arriba; sin nada abierto, cambia de solapa o sale de la app como siempre (G3)
+let CAPAS=[], trasAtras=null;
+const capaNivel=()=>(history.state&&history.state.nivel)||0;
+function capaClase(){document.body.classList.toggle("carga-on",!$("perfil").hidden||!$("carga").hidden||!$("bienv").hidden)}
+function marcarCapa(n){
+  if(CAPAS.some(c=>c.n===n)) return; const nivel=capaNivel()+1;
+  try{history.pushState(n==="perfil"?{capa:n,nivel,mio:1}:{capa:n,nivel},"")}catch(_){return}
+  CAPAS.push({n,nivel});
+}
+function soltarCapa(n,luego){ // se cerró con un botón: se saca su marca; «luego» corre cuando el historial ya volvió
+  const c=CAPAS.find(x=>x.n===n); if(!c){if(luego)luego();return}
+  CAPAS=CAPAS.filter(x=>x!==c);
+  if(history.state&&history.state.capa===n&&history.state.nivel===c.nivel){
+    trasAtras=luego||null; try{history.back()}catch(_){trasAtras=null;if(luego)luego();return}
+    if(luego) setTimeout(()=>{if(trasAtras===luego){trasAtras=null;luego()}},700);
+  } else if(luego) luego();
+}
+addEventListener("popstate",()=>{
+  const lvl=capaNivel(), CERRAR={perfil:()=>cerrarMio(true),carga:()=>cerrarCarga(true),bienv:()=>cerrarBienv(true)};
+  for(const c of [...CAPAS].reverse()){
+    if(c.nivel<=lvl) continue;
+    // a mitad de un mixer, el primer Atrás avisa en qué paso vas; el segundo sale
+    if(c.n==="carga"&&CG&&!CG.fin&&CG.k>0&&!CG.avisoAtras){
+      CG.avisoAtras=true; try{history.pushState({capa:"carga",nivel:c.nivel},"")}catch(_){}
+      avisar(`Vas por el paso ${CG.k+1} de ${CG.P.length} del mixer ${CG.i+1}. Para salir, tocá Atrás otra vez (este mixer no queda marcado).`,true); vibrar(30); return;
+    }
+    CAPAS=CAPAS.filter(x=>x!==c); CERRAR[c.n]();
+  }
+  if(trasAtras){const f=trasAtras; trasAtras=null; f()}
+});
+// si la página se recargó con una marca puesta, se limpia (no hay nada abierto encima)
+// v111 (ronda 1): se vuelve a la entrada de abajo (misma dirección) en vez de dejar una repetida
+if(history.state&&history.state.capa){const n=+history.state.nivel||1; try{history.replaceState(null,""); history.go(-n)}catch(_){}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("perfil").hidden)cerrarMio()});
 $("pf-voz").addEventListener("change",e=>{try{cgVoz=e.target.checked;localStorage.setItem("tirada_voz",cgVoz?"1":"0")}catch(_){}});
 
@@ -4063,24 +4424,130 @@ function datosTodos(){
 }
 $("btn-bk-bajar").onclick=async()=>{
   const d=datosTodos(), n=Object.values(d).reduce((a,x)=>a+x.length,0);
-  try{await bajar(`tirada_copia_${hoy()}.json`,new Blob([JSON.stringify({app:"Tirada",version:1,fecha:new Date().toISOString(),datos:d})],{type:"application/json"}));
+  const ro=rotosGuardados(); // v111: la copia también lleva, aparte, lo que no se pudo leer (para recuperarlo a mano)
+  try{await bajar(`tirada_copia_${hoy()}.json`,new Blob([JSON.stringify({app:"Tirada",version:1,fecha:new Date().toISOString(),datos:d,...(Object.keys(ro).length?{rotos:ro}:{})})],{type:"application/json"}));
     try{localStorage.setItem("tirada_bk_ult",hoy())}catch(_){} pintarBk(); try{setStatus()}catch(_){} avisar(`Copia bajada ✓ (${n} cosas)`)}
   catch(e){if(e&&e.code==="declined")return; avisar("No se pudo bajar la copia.",true)}
 };
 function pintarBk(){let f="";try{f=localStorage.getItem("tirada_bk_ult")||""}catch(_){} $("bk-ult").textContent=f?`Última copia bajada en este celular: ${fechaAR(f)}.`:"Todavía no bajaste ninguna copia desde este celular."}
 pintarBk();
 $("btn-bk-subir").onclick=()=>$("bk-file").click();
+// v111: al restaurar una copia se revisa lo que entra (G4). Códigos internos: solo letras, números, - _ . :
+// Moneda: USD o $. Fechas: AAAA-MM-DD (o fecha y hora ISO en creado/actualizado). Lo que no cumple se descarta.
+// Un elemento sin código válido no se carga (cuenta como «no se pudo cargar»).
+const CP_ID=/^[A-Za-z0-9_.:-]{1,100}$/, CP_DIA=/^\d{4}-\d{2}-\d{2}$/, CP_ISO=/^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})?$/;
+// v111 (ronda 1): «cliente» puede ser objeto (trabajos) o texto (lo de hoy); los vencimientos del dron también son fechas
+const CP_OBJ=new Set(["st","cobro","receta","envases"]), CP_ARR=new Set(["lotes","productos"]);
+const esFechaK=k=>/^fecha|Fecha$|Hasta$|Vence$/.test(k)||k==="creado"||k==="actualizado";
+// v111 (ronda 1): unidades que la app conoce (dosis y stock); lat/lon: número en rango (o texto con solo ese número) o vacío
+const CP_UNI=new Set([...UNITS,"% v/v","L","kg",""]), CP_NUM=/^-?\d{1,3}([.,]\d+)?$/;
+const coordOk=(k,v)=>{const n=typeof v==="number"?v:typeof v==="string"&&CP_NUM.test(v.trim())?Number(v.trim().replace(",",".")):NaN; return Number.isFinite(n)&&Math.abs(n)<=(k==="lat"?90:180)};
+function limpiarValor(k,v,prof){
+  if(prof>15) return undefined;
+  if(CP_OBJ.has(k)&&(v===null||typeof v!=="object"||Array.isArray(v))) return undefined;
+  if(CP_ARR.has(k)&&!Array.isArray(v)) return undefined;
+  if(k==="lat"||k==="lon") return v===""||v==null?v:coordOk(k,v)?v:""; // v111 (ronda 1): van al link «Ver en el mapa»
+  // v111 (ronda 1): va a la tabla del mixer (dosisTxt). Una unidad desconocida queda como viene (la cuenta no cambia y se ve rara),
+  // pero sin caracteres peligrosos y recortada a 12 (si no es texto, se pasa a texto)
+  if(k==="unidad") return v==null?v:CP_UNI.has(v)?v:String(v).replace(/[<>&"'`]/g,"").slice(0,12);
+  if(v===null||typeof v==="boolean") return v;
+  if(typeof v==="number") return Number.isFinite(v)?v:undefined;
+  if(typeof v==="string"){
+    if(k==="id"||/Id$/.test(k)) return v===""||CP_ID.test(v)?v:undefined;
+    if(k==="moneda") return v===""||v==="USD"||v==="$"?v:"USD";
+    if(esFechaK(k)) return v===""||CP_DIA.test(v)||CP_ISO.test(v)?v:"";
+    return v;
+  }
+  if(Array.isArray(v)) return v.map(x=>limpiarValor("",x,prof+1)).filter(x=>x!==undefined);
+  if(typeof v==="object"){const o={}; for(const kk of Object.keys(v)){ if(kk==="__proto__"||kk==="constructor"||kk==="prototype") continue;
+    const x=limpiarValor(kk,v[kk],prof+1); if(x!==undefined) o[kk]=x; else if(kk==="id") return undefined } return o} // un lote o cliente con código inválido se descarta entero
+  return undefined;
+}
+function limpiarCopia(datos){const out={};
+  for(const c of COLS){ if(!Array.isArray(datos[c])) continue;
+    out[c]=datos[c].map(x=>{ if(!x||typeof x!=="object"||Array.isArray(x)) return null;
+      if(!((typeof x.id==="string"&&CP_ID.test(x.id))||(typeof x.id==="number"&&Number.isFinite(x.id)))) return null;
+      return limpiarValor("",x,0) }) }
+  return out}
 $("bk-file").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   let j; try{j=JSON.parse(await f.text())}catch(_){avisar("Ese archivo no es una copia de Tirada.",true);return}
-  if(!j||j.app!=="Tirada"||!j.datos){avisar("Ese archivo no es una copia de Tirada.",true);return}
+  if(!j||j.app!=="Tirada"||!j.datos||typeof j.datos!=="object"){avisar("Ese archivo no es una copia de Tirada.",true);return}
+  j.datos=limpiarCopia(j.datos); // v111: solo entra lo que tiene la forma esperada (G4)
   const cols=COLS.filter(c=>Array.isArray(j.datos[c])), n=cols.reduce((a,c)=>a+j.datos[c].length,0);
   if(!n){avisar("La copia está vacía.",true);return}
-  if(!confirm(`Vas a cargar ${n} cosas de la copia del ${fechaAR(String(j.fecha||"").slice(0,10))}.\n\nLo que ya está y coincide con la copia se reemplaza por lo de la copia. Lo demás queda como está.\n\n¿Seguir?`)) return;
+  const cosas=k=>`${k} cosa${k===1?"":"s"}`; // v111 (ronda 1): plural bien
+  // v111: la fecha de la copia se muestra en fecha local
+  const fc=j.fecha&&!isNaN(new Date(j.fecha))?fechaLocal(new Date(j.fecha)):"";
+  // v111: antes de cargar, se guarda lo que hay ahora (para bajarlo o volver atrás) y se avisa si la copia es más vieja (G2)
+  const act=datosActuales(), ult=ultimaFecha(act), vieja=!fc||(ult.iso&&j.fecha<ult.iso)||(ult.dia&&ult.dia>fc);
+  const msg=vieja&&cuantas(act)
+    ?`Ojo: esta copia es ${fc?"del "+fechaAR(fc):"sin fecha"} y en el celular hay cosas más nuevas${ult.dia?" (lo último es del "+fechaAR(ult.dia)+")":""}.\n\nEn la copia: ${cuentaTxt(j.datos)}.\nEn el celular: ${cuentaTxt(act)}.\n\nLo que coincide se reemplaza por lo de la copia, que es más viejo. Lo demás queda como está.\n\nAntes de cargar, guardo lo que tenés ahora: después lo podés bajar o volver atrás desde acá.\n\n¿Seguir?`
+    :`Vas a cargar ${cosas(n)} de la copia del ${fechaAR(fc)} (${cuentaTxt(j.datos)}).\n\nLo que ya está y coincide con la copia se reemplaza por lo de la copia. Lo demás queda como está.\n\nAntes de cargar, guardo lo que tenés ahora: después lo podés bajar o volver atrás desde acá.\n\n¿Seguir?`;
+  if(!confirm(msg)) return;
+  const tocados={}; for(const c of cols) tocados[c]=j.datos[c].filter(x=>x&&x.id).map(x=>String(x.id));
+  // v111 (ronda 1): si ya había «lo de antes» de otra restauración, se suma (no se pisa) y se conserva lo más viejo
+  const nuevo=sumarAntes(ANTES,{fecha:new Date().toISOString(),copia:fc,datos:act,tocados});
+  // v111 (ronda 1): si no hay lugar para guardar «lo de antes», no se restaura
+  try{localStorage.setItem(ANTES_K,JSON.stringify(nuevo))}catch(e){calladoHasta=0;
+    avisoFijo(esLleno(e)?"No cargué la copia: el celular no tiene lugar para guardar antes lo que tenés ahora. Bajá una copia, borrá trabajos viejos y probá de nuevo.":"No cargué la copia: no se pudo guardar antes lo que tenés ahora. Probá de nuevo.");return}
+  ANTES=nuevo;
   let ok=0, mal=0;
   for(const c of cols) for(const x of j.datos[c]){ if(!x||!x.id){mal++;continue} const {id,...resto}=x; try{await guardar(c,String(id),resto);ok++}catch(_){mal++} }
-  avisar(mal?`Se cargaron ${ok}; ${mal} no se pudieron cargar.`:`Copia cargada ✓ (${ok} cosas)`,!!mal);
+  pintarAntes(); calladoHasta=0; // v111 (ronda 1): el resultado de restaurar no queda tapado
+  if(mal) avisoFijo(`${ok===1?"Se cargó":"Se cargaron"} ${cosas(ok)}; ${mal} no se ${mal===1?"pudo":"pudieron"} cargar${ultErrEscritura&&esLleno(ultErrEscritura)?" porque el celular no tiene lugar":""}. Lo de antes quedó guardado: en Tus datos › Copia de seguridad podés deshacer lo que cambió la copia.`);
+  else avisarDeshacer(`Copia cargada ✓ (${cosas(ok)})`,volverAntes);
 });
+// v111: red al restaurar · lo que había antes de cargar la última copia (G2)
+const ANTES_K="tirada_antes_restaurar";
+let ANTES=null; try{ANTES=JSON.parse(localStorage.getItem(ANTES_K)||"null")}catch(_){ANTES=null}
+// v111 (ronda 1): «lo de antes» ocupa lugar: se borra sola a los 7 días, y se avisa una vez
+const ANTES_DIAS=7;
+if(ANTES&&!(Date.now()-new Date(ANTES.ultima||ANTES.fecha).getTime()<ANTES_DIAS*864e5)){ANTES=null;try{localStorage.removeItem(ANTES_K)}catch(_){}
+  setTimeout(()=>avisar(`Se borró sola la copia de «lo de antes» de la última vez que cargaste una copia: tenía más de ${ANTES_DIAS} días.`),1500)}
+function sumarAntes(A,B){ // v111 (ronda 1): junta dos «lo de antes»; para lo que ya tocó la primera copia queda la versión de A (la más vieja)
+  if(!A||!A.datos) return B;
+  const datos={}, tocados={};
+  for(const c of COLS){ const tA=new Set((A.tocados||{})[c]||[]);
+    datos[c]=[...((B.datos[c]||[]).filter(x=>x&&!tA.has(x.id))), ...((A.datos[c]||[]).filter(x=>x&&tA.has(x.id)))];
+    const t=new Set([...tA,...((B.tocados||{})[c]||[])]); if(t.size) tocados[c]=[...t]; }
+  return {fecha:A.fecha,ultima:B.fecha,copia:A.copia,copias:(A.copias||1)+1,datos,tocados}; // los 7 días cuentan desde la última
+}
+function datosActuales(){const d=datosTodos(),o={};for(const c of COLS)o[c]=clone(Store.mode==="local"?lsRead(c):(d[c]||[]));return o}
+function cuantas(d){return COLS.reduce((a,c)=>a+((d&&d[c])||[]).length,0)}
+function cuentaTxt(d){ // v111 (ronda 1): singular y plural
+  const N={aplicaciones:["trabajo","trabajos"],clientes:["cliente","clientes"],stock:["producto de stock","productos de stock"],recetas:["receta","recetas"],pedidos:["pedido","pedidos"],drones:["dron","drones"],hoy:["en Hoy","en Hoy"]};
+  const t=Object.keys(N).filter(c=>Array.isArray(d[c])&&d[c].length).map(c=>`${d[c].length} ${N[c][d[c].length===1?0:1]}`); return t.length?t.join(", "):"nada"}
+function ultimaFecha(d){let iso="",dia="";const D=/^\d{4}-\d{2}-\d{2}$/;
+  for(const c of COLS) for(const x of (d[c]||[])){ if(!x) continue;
+    for(const v of [x.creado,x.actualizado]) if(typeof v==="string"&&!isNaN(new Date(v))){if(v>iso)iso=v; const l=fechaLocal(new Date(v)); if(l>dia)dia=l}
+    for(const v of [x.fecha,x.hechoFecha,x.cobro&&x.cobro.fecha,x.st&&x.st.fecha]) if(typeof v==="string"&&D.test(v)&&v<=hoy()&&v>dia) dia=v }
+  return {iso,dia}}
+function rotosGuardados(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^caldos_.+_v1_roto_/.test(k))o[k]=localStorage.getItem(k)}}catch(_){} return o}
+function pintarAntes(){const b=$("bk-antes"); if(!b) return; b.hidden=!ANTES; if(!ANTES) return;
+  const f=ANTES.fecha&&!isNaN(new Date(ANTES.fecha))?fechaLocal(new Date(ANTES.fecha)):"";
+  $("bk-antes-txt").textContent=`Antes de cargar la copia${ANTES.copia?" del "+fechaAR(ANTES.copia):""} (el ${fechaAR(f)}) guardé lo que tenías: ${cuentaTxt(ANTES.datos||{})}.${ANTES.copias>1?` Después cargaste ${ANTES.copias-1===1?"otra copia":`${ANTES.copias-1} copias más`}: esto es lo de antes de la primera.`:""} Se borra sola a los ${ANTES_DIAS} días. Podés bajarlo o deshacer lo que cambió la copia.`}
+async function volverAntes(){
+  const A=ANTES; if(!A) return;
+  for(const c of Object.keys(A.tocados||{})){ if(!COLS.includes(c)) continue;
+    const ids=new Set(A.tocados[c]), viejos=new Map((A.datos[c]||[]).filter(x=>x&&ids.has(x.id)).map(x=>[x.id,x]));
+    if(Store.mode==="local"){
+      // v111 (ronda 1): solo se revierte lo que la copia cambió o agregó; lo que se borró después a propósito no vuelve
+      const a=[]; for(const x of lsRead(c)){ if(!ids.has(x.id)){a.push(x);continue} if(viejos.has(x.id)) a.push(viejos.get(x.id)) }
+      if(!lsWrite(c,a)) throw errLocal(); lsEmit(c);
+    } else { const hay=new Set(enMemoria(c).map(x=>x.id)); for(const id of ids){ if(!hay.has(id)) continue; const v=viejos.get(id); if(v){const {id:_,...r}=v; await guardar(c,id,r)} else await borrar(c,id).catch(()=>{}) } }
+  }
+  ANTES=null; try{localStorage.removeItem(ANTES_K)}catch(_){} pintarAntes();
+}
+$("btn-bk-antes-bajar").onclick=async()=>{ if(!ANTES) return;
+  try{await bajar(`tirada_antes_de_restaurar_${hoy()}.json`,new Blob([JSON.stringify({app:"Tirada",version:1,fecha:ANTES.fecha,datos:ANTES.datos})],{type:"application/json"})); avisar("Copia de lo de antes bajada ✓")}
+  catch(e){if(e&&e.code==="declined")return; avisar("No se pudo bajar la copia.",true)} };
+$("btn-bk-antes-volver").onclick=async()=>{ if(!ANTES) return;
+  if(!confirm("Deshace lo que cambió la copia: lo que la copia reemplazó vuelve a como estaba y lo que agregó se saca. Si después cambiaste esas mismas cosas, esos cambios se pierden. Lo demás queda como está.\n\n¿Deshacer?")) return; // v111 (ronda 1): texto que no exagera
+  try{await volverAntes(); avisar("Listo: se deshizo lo que cambió la copia ✓")}catch(e){if(!(e&&e.code==="local")) avisar("No se pudo volver atrás.",true)} };
+$("btn-bk-antes-borrar").onclick=e=>{ if(!armar(e.currentTarget,"¿Borrar lo de antes? Tocá de nuevo")) return;
+  ANTES=null; try{localStorage.removeItem(ANTES_K)}catch(_){} pintarAntes(); avisar("Listo, se borró lo de antes") };
+pintarAntes();
 // ================= Bienvenida: dron, zona y primer cliente =================
 const BV_MODELOS=[["DJI Agras T70P",70],["DJI Agras T50",40],["DJI Agras T40",40],["DJI Agras T25",20],["XAG P100",40],["Otro",""]];
 let BV=null;
@@ -4088,8 +4555,9 @@ function abrirBienv(paso){
   BV={k:paso||0,modelo:"",otro:"",carga:"",mixer:"",zona:ZONA?{...ZONA}:null,cli:"",tel:"",res:[]};
   const d=DRONES[0]; if(d){BV.modelo=BV_MODELOS.some(m=>m[0]===d.modelo)?d.modelo:"Otro";BV.otro=BV.modelo==="Otro"?d.modelo||"":"";BV.carga=d.carga??"";BV.mixer=d.mixer??""}
   $("bienv").hidden=false; document.body.classList.add("carga-on"); pintarBienv();
+  marcarCapa("bienv"); // v111 (G3)
 }
-function cerrarBienv(){BV=null;$("bienv").hidden=true;document.body.classList.remove("carga-on");try{localStorage.setItem("tirada_bienv_v1","1")}catch(_){}}
+function cerrarBienv(atras,luego){BV=null;$("bienv").hidden=true;capaClase();try{localStorage.setItem("tirada_bienv_v1","1")}catch(_){} if(atras!==true) soltarCapa("bienv",luego); else if(luego) luego()} // v111: Atrás la cierra; con un botón saca su marca del historial
 function pintarBienv(){
   const k=BV.k, M=$("bv-main"); M.dataset.k=k;
   $("bv-prog").innerHTML=[0,1,2].map(j=>`<i class="${j<=k?"on":""}"></i>`).join("");
@@ -4139,7 +4607,7 @@ async function buscarPueblo(){
   }catch(_){avisar("No se pudo buscar (¿hay señal?). Usá tu ubicación o salteá este paso.",true); b.disabled=false; b.textContent="Buscar"}
 }
 $("bv-atras").onclick=()=>{if(BV&&BV.k>0){leerBienv();BV.k--;pintarBienv()}};
-$("bv-saltar").onclick=cerrarBienv;
+$("bv-saltar").onclick=()=>cerrarBienv(); // v111: sin pasarle el evento (ahora cerrarBienv recibe «atras»)
 $("bv-ok").onclick=async()=>{
   if(!BV) return; leerBienv();
   if(BV.k===0&&BV.modelo&&has(BV.carga)&&!(num(BV.carga)>0)){avisar("Revisá los litros por vuelo.",true);return}
@@ -4156,7 +4624,7 @@ $("bv-ok").onclick=async()=>{
     if(BV.zona){await guardar("config","zona",{nombre:BV.zona.nombre,lat:BV.zona.lat,lon:BV.zona.lon}); hechos.push("tu zona")}
     if(BV.cli){await guardar("clientes",nuevoId("cli"),{nombre:BV.cli,telefono:BV.tel,precioHa:num(BV.precio)>0?num(BV.precio):"",moneda:"USD",notas:"",lotes:[]}); hechos.push("tu primer cliente")}
   }catch(_){avisar("No se pudo guardar todo. Revisalo en Tus datos, arriba a la derecha.",true); cerrarBienv(); return}
-  cerrarBienv(); location.hash="#calculadora"; scrollTo(0,0);
+  cerrarBienv(false,()=>cerrarMio(false,()=>{location.hash="#calculadora"; scrollTo(0,0)})); // v111 (ronda 1): si venía de Tus datos, también se cierra y se saca su marca // v111: cambia de solapa recién cuando el historial volvió
   avisar(hechos.length?`Listo: guardé ${hechos.join(", ")} ✓ Ahora armá tu primer caldo.`:"Listo ✓ Ahora armá tu primer caldo.");
 };
 $("btn-zona").onclick=()=>abrirBienv(1);
@@ -4166,12 +4634,29 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
+const VERSION_APP="v111"; // v111 (ronda 1): tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
   const ic=document.createElement("link"); ic.rel="apple-touch-icon"; ic.href="icono-192.png"; document.head.appendChild(ic);
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  // v111: aviso «Hay una versión nueva» cuando cambia el service worker, y librerías guardadas para usar sin señal (G4)
+  const libs=()=>{const sw=navigator.serviceWorker.controller; if(sw&&navigator.onLine!==false) sw.postMessage({tipo:"libs",urls:Object.values(LIBS)})};
+  // v111 (ronda 1): el aviso sale solo si el service worker es de otra versión que esta página (si ya ves la nueva, no sale)
+  const verSW=()=>{const sw=navigator.serviceWorker.controller; if(!sw) return; const ch=new MessageChannel();
+    ch.port1.onmessage=e=>{const v=e.data&&e.data.version; if(v&&v!==VERSION_APP) avisoNueva()}; sw.postMessage({tipo:"version"},[ch.port2])};
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{libs(); verSW()});
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(reg=>{
+    libs(); verSW(); window.addEventListener("online",libs);
+    let ult=Date.now(); // con la app abierta varios días: al volver a mirarla se fija si hay versión nueva (como mucho 1 vez por hora)
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-ult>3600e3){ult=Date.now(); reg.update().catch(()=>{})}});
+  }).catch(()=>{}));
 })();
+function avisoNueva(){ // v111: cartel fijo; no recarga solo para no cortar lo que se está cargando (G4)
+  if(document.getElementById("v111-nueva")) return;
+  const b=document.createElement("button"); b.type="button"; b.id="v111-nueva"; b.className="v111-nueva";
+  b.textContent="Hay una versión nueva de Tirada: tocá para actualizar";
+  b.onclick=()=>location.reload(); document.body.appendChild(b);
+}
 
 
 function textoCliente(s){
@@ -4475,8 +4960,8 @@ try{const h=document.querySelector("#view-hoy .head h2"); if(h){const t=[...h.ch
   listen("stock",a=>{STOCK=a;renderStock();render()});
   listen("clientes",a=>{CLIENTES=a;llenarClientesSel();llenarPedidoSel();llenarVueloLotes();renderClientes();render()});
   listen("pedidos",a=>{PEDIDOS=a;renderAgenda()});
-  // Lo de días anteriores se borra solo
-  listen("hoy",a=>{HOY=a;renderHoy();if(!yaAbrio){yaAbrio=true;if(!location.hash&&vistaAct==="calculadora"&&deHoy().length)ruta()}a.filter(h=>h.fecha&&h.fecha<hoy()).forEach(h=>borrar("hoy",h.id).catch(()=>{}))});
+  // v111: de días anteriores solo se limpia lo que ya pasó al registro; lo demás queda en Hoy como «sin guardar»
+  listen("hoy",a=>{HOY=a;renderHoy();if(!yaAbrio){yaAbrio=true;if(!location.hash&&vistaAct==="calculadora"&&deHoy().length)ruta()}a.filter(h=>h.fecha&&h.fecha<hoy()&&h.registrado).forEach(h=>borrar("hoy",h.id).catch(()=>{}))}); // v111: de días anteriores solo se limpia lo ya pasado al registro
   listen("config",a=>{const z=a.find(x=>x.id==="zona"); ZONA=z&&has(z.lat)?z:null; try{llenarVueloLotes();pintarZona()}catch(_){}
     const m=a.find(x=>x.id==="marca"), n=(m&&m.nombre||"").trim(); MARCA=n; $("marca-nom").textContent=n?" · "+n:""; if(document.activeElement!==$("cfg-nombre")) $("cfg-nombre").value=n;
     const nz=a.find(x=>x.id==="nafta"); NAFTA_PRECIO=nz&&num(nz.precio)>0?num(nz.precio):0; if(document.activeElement!==$("cfg-nafta")) $("cfg-nafta").value=NAFTA_PRECIO?nf(NAFTA_PRECIO,2).replace(/\./g,""):""; try{renderPanel()}catch(_){}});
