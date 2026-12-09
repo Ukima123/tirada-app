@@ -9,9 +9,18 @@
 // - v111 (ronda 1): si al instalar no se pudo guardar la página, la instalación falla y queda el service worker anterior
 //   con su caché (el navegador lo reintenta más tarde). El caché viejo se borra solo si el nuevo tiene la página.
 // - Las librerías de la constancia PDF, el Excel y los KMZ se guardan para usarlas sin señal.
-const VERSION = "v111";
+// v112: las letras del diseño nuevo (Google Fonts) se guardan en un caché aparte, «tirada-fuentes-v1». Nunca frenan la app:
+//   - La hoja de letras (fonts.googleapis.com): se pide a internet con tope de 3 s; si llega bien se guarda (así se renueva).
+//     Si no llega a tiempo o falla: la guardada, y si no hay, una hoja vacía (la app sigue con la letra del sistema).
+//   - Los archivos de letra (fonts.gstatic.com): primero los guardados; si no están, de internet con tope de 3 s.
+//     Si se pasa el tiempo se sigue sin esa letra, pero la descarga termina y queda guardada para la próxima.
+//   Nunca se guarda una respuesta con error.
+const VERSION = "v112";
 const CACHE = "tirada-" + VERSION;
 const LIBS_CACHE = "tirada-libs-v1"; // aparte: no se vuelven a bajar en cada versión (la dirección ya trae el número de versión)
+const FUENTES_CACHE = "tirada-fuentes-v1"; // v112: letras de Google Fonts, aparte para que no se bajen en cada versión
+const FUENTES = ["fonts.googleapis.com", "fonts.gstatic.com"];
+const TOPE_FUENTE = 3000;  // ms de espera a internet por las letras (v112, ronda 1)
 const BASE = ["./", "manifest.webmanifest", "icono-192.png", "icono-512.png"];
 // Las mismas direcciones que usa la app (LIBS en index.html)
 const LIBS = [
@@ -52,7 +61,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.match("./")).then(tiene => tiene ? caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBS_CACHE).map(k => caches.delete(k)))) : null)
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== LIBS_CACHE && k !== FUENTES_CACHE).map(k => caches.delete(k)))) : null)
     .then(() => self.clients.claim()));
 });
 
@@ -76,6 +85,27 @@ self.addEventListener("fetch", e => {
       const res = await fetch(u.href, { mode: "cors", credentials: "omit" });
       if (buena(res)) { const copia = res.clone(); e.waitUntil(c.put(u.href, copia).catch(() => {})); }
       return res;
+    })());
+    return;
+  }
+  // v112: letras (ver arriba). La descarga sigue aunque se pase el tope, y se guarda si salió bien.
+  if (FUENTES.includes(u.hostname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(FUENTES_CACHE), g = await c.match(u.href);
+      const hoja = u.hostname === "fonts.googleapis.com";
+      if (g && !hoja) return g; // archivo de letra ya guardado: no cambia nunca (la dirección trae la versión)
+      const red = fetch(new Request(u.href, { mode: "cors", credentials: "omit" })).then(async res => {
+        if (buena(res)) { try { await c.put(u.href, res.clone()); } catch (_) {} }
+        return res;
+      });
+      e.waitUntil(red.catch(() => {}));
+      try {
+        const res = await conTope(red, TOPE_FUENTE);
+        if (res.ok || !g) return res;
+      } catch (_) {}
+      if (g) return g;
+      if (hoja) return new Response("", { headers: { "Content-Type": "text/css" } }); // sin letras: la del sistema
+      return Response.error();
     })());
     return;
   }

@@ -1,7 +1,14 @@
 <title>Tirada</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#1B5E20">
+<meta name="theme-color" content="#14452F">
+<meta name="color-scheme" content="light">
+<!-- v112: letras del rediseño «mezcla elegida»; si no cargan (sin señal y sin copia), se usa la del sistema -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- v112 (ronda 1): la hoja de letras se carga sin frenar el dibujo de la app (media="print" y al cargar pasa a "all") -->
+<link rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<noscript><link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tirada">
 <style>
@@ -1493,6 +1500,630 @@ nav.tabs a.tab-hoy.viejos .burbuja::after{content:"";position:absolute;top:-2px;
 /* v111: sin señal · aviso de versión nueva y pronóstico guardado (G4) */
 .v111-nueva{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9999;width:auto;min-height:48px;margin:0;padding:10px 16px;border:0;border-radius:14px;background:#1B5E20;color:#fff;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .pron-viejo{margin-bottom:10px}
+/* v112: rediseño «mezcla elegida» */
+/* v112 · Base (T1): letras, colores, encabezado, menú de abajo y las dos caras.
+   Cómo usarlo en las tareas siguientes:
+   - Colores: var(--botella), var(--accion), var(--hoja), var(--papel), var(--linea-p), var(--linea-c), var(--tinta),
+     var(--suave), var(--trigo), var(--trigo-osc), var(--ladrillo) y los semáforos var(--si), var(--ojo), var(--no).
+   - Letras: var(--letra-campo) (Atkinson), var(--letra-registro) (Inter), var(--letra-titulo) (Fraunces), var(--letra-mono) (IBM Plex Mono).
+   - Cara de la pantalla: body.cara-campo (Hoy, Caldo, Vuelo) o body.cara-registro (Trabajos, Clientes). La pone ruta().
+     Dentro de cada cara: var(--cara-fondo) y var(--cara-linea).
+   - Barras fijas abajo: bottom:var(--barra-abajo) (queda arriba del menú y la burbuja de Hoy no la tapa).
+   - Ayudas: .m-serif .m-mono .m-num .m-sec .m-sem(.si/.ojo/.no) .m-btn(.pri/.borde) .m-pill .m-sello(.hoy/.ok/.acob) */
+:root{
+  --botella:#14452F; --accion:#1E6B35; --hoja:#2F6B3F;
+  --papel:#F7F3EA; --blanco:#FFFFFF; --linea-p:#E4DCCB; --linea-c:#C9D3C6;
+  --tinta:#16211A; --suave:#4A5249;
+  --trigo:#B8913F; --trigo-osc:#7A5A17; --ladrillo:#A93A2B;
+  --si:#1E7B34; --ojo:#F2B705; --ojo-tinta:#1A1400; --no:#C62828;
+  --pildora-on:#DCE8DA;
+  --letra-campo:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --letra-registro:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --letra-titulo:"Fraunces",Georgia,"Times New Roman",serif;
+  --letra-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --menu-alto:64px; --burbuja:64px; --burbuja-sube:24px;
+  --barra-abajo:calc(var(--navh,64px) + var(--burbuja-sube) + 8px);
+  color-scheme:light;
+}
+html{color-scheme:light;background:#fff}
+body{margin:0} /* el encabezado y el menú van de borde a borde, como en el diseño */
+/* Cara de campo (por defecto, también antes de que corra ruta()) */
+body{--cara-fondo:#FFFFFF; --cara-linea:var(--linea-c);
+  --verde:var(--accion); --verde-osc:var(--botella); --fg:var(--tinta); --muted:var(--suave); --line:var(--linea-c); --bg:#FFFFFF; --card:#FFFFFF;
+  background:var(--cara-fondo);color:var(--tinta);font-family:var(--letra-campo);
+  padding-bottom:calc(var(--menu-alto) + var(--burbuja-sube) + 8px + env(safe-area-inset-bottom,0px))}
+/* Cara de registros */
+body.cara-registro{--cara-fondo:var(--papel); --cara-linea:var(--linea-p);
+  --line:var(--linea-p); --bg:var(--papel);
+  font-family:var(--letra-registro);color:#1E1E1B;font-size:15px;line-height:1.4}
+html:has(body.cara-registro){background:var(--papel)}
+
+/* Encabezado: 54 px, igual en las dos caras. No se mueve ni cambia de tamaño. */
+header{position:relative;overflow:visible!important;padding:env(safe-area-inset-top,0px) 0 0!important;border-radius:0!important;box-shadow:none!important;
+  background:var(--cara-fondo)!important;color:var(--tinta);border-bottom:2px solid var(--linea-c)}
+header::before,header::after{content:none!important;display:none!important}
+header .wrap{display:flex!important;align-items:center;justify-content:space-between;gap:10px;height:54px;min-height:54px;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))!important;text-align:left}
+header .marca-fila{flex:1;min-width:0;display:flex;justify-content:flex-start;align-items:center;gap:9px;margin:0!important}
+header .marca-logo{width:30px!important;height:30px!important;border-radius:50%!important;background:var(--botella);box-shadow:none;animation:none!important;flex:none}
+header .marca-logo svg{width:18px;height:18px}
+header h1.marca{font-family:var(--letra-titulo);font-weight:700;font-size:24px!important;line-height:1!important;letter-spacing:0;color:var(--botella);text-shadow:none;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v112 (ronda 1): el renglón «Caldos, vuelos…» se esconde (letra 0) y solo se ve el nombre de la empresa (#marca-nom), chico, debajo del título */
+header .marca-txt{display:flex;flex-direction:column;justify-content:center;min-width:0}
+header .eyebrow{display:block!important;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0!important;padding:0!important;border:0!important;background:none!important;font-size:0!important;line-height:0;letter-spacing:0;text-transform:none;min-width:0}
+header #marca-nom{display:block;font-family:var(--letra-registro);font-size:11.5px;line-height:1.25;font-weight:600;color:var(--suave);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #marca-nom:empty{display:none}
+header .btn-mio{order:2;position:static!important;flex:none;width:44px;height:44px;min-height:44px;margin:0!important;padding:0;border-radius:50%;transform:none!important;
+  background:transparent;border:2px solid var(--tinta);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+header .btn-mio svg{width:21px;height:21px;stroke:var(--tinta);stroke-width:2}
+body.cara-registro header{border-bottom:1px solid var(--linea-p)}
+body.cara-registro header .btn-mio{border:1px solid var(--linea-p);background:#fff}
+body.cara-registro header .btn-mio svg{stroke:var(--botella);stroke-width:1.8}
+
+/* Menú de abajo: 5 solapas, en el celular y en la compu. «Hoy» es una burbuja elevada. */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;gap:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  height:auto;min-height:var(--menu-alto);overflow:visible;border-radius:0;box-shadow:none;
+  background:var(--cara-fondo);border-top:2px solid var(--linea-c);
+  padding:0 max(0px,calc((100% - 560px)/2)) env(safe-area-inset-bottom,0px)}
+body.cara-registro nav.tabs{border-top:1px solid var(--linea-p)}
+nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:var(--menu-alto);
+  margin:0;padding:0 2px;border:0;border-radius:0;background:transparent;text-decoration:none;text-align:center;white-space:nowrap;
+  font-family:var(--letra-registro);font-size:11.5px;font-weight:600;color:var(--suave)}
+nav.tabs a>.ico{width:52px;height:30px;padding:3px 14px;box-sizing:border-box;border-radius:999px;stroke-width:2}
+nav.tabs a[aria-current="page"]{background:transparent;color:var(--botella);font-weight:700;border:0}
+nav.tabs a[aria-current="page"]>.ico{background:var(--pildora-on);color:var(--botella)}
+nav.tabs .l{display:inline}
+nav.tabs .s{display:none}
+nav.tabs a.tab-hoy{justify-content:flex-end;padding:0 2px 7px;margin:0;border-radius:0;background:transparent;color:var(--suave);font-weight:600;overflow:visible}
+nav.tabs a.tab-hoy[aria-current="page"]{background:transparent;color:var(--botella);font-weight:700;box-shadow:none}
+nav.tabs a.tab-hoy .burbuja{position:absolute;top:calc(-1*var(--burbuja-sube));left:50%;width:var(--burbuja);height:var(--burbuja);margin:0 0 0 calc(-.5*var(--burbuja));
+  display:grid;place-items:center;border-radius:50%;background:var(--botella);color:#fff;border:4px solid var(--cara-fondo);box-sizing:border-box;
+  box-shadow:0 4px 12px rgba(20,69,47,.35)}
+nav.tabs a.tab-hoy[aria-current="page"] .burbuja{background:var(--accion);box-shadow:0 4px 12px rgba(20,69,47,.35)}
+nav.tabs a.tab-hoy .burbuja .ico{width:30px;height:30px;padding:0;background:none;color:#fff;stroke-width:2.2}
+nav.tabs a.tab-hoy.viejos .burbuja::after{top:auto;bottom:-2px;right:-2px;border-color:var(--cara-fondo)} /* punto de «quedaron sin guardar»: abajo, para no pisar el número */
+/* Contadores: número rojo ladrillo */
+nav.tabs .cnt{position:absolute;top:4px;left:calc(50% + 8px);margin:0;min-width:18px;height:18px;line-height:18px;padding:0 5px;box-sizing:border-box;
+  border-radius:9px;background:var(--ladrillo);color:#fff;font-family:var(--letra-registro);font-size:10.5px;font-weight:700;text-align:center;
+  box-shadow:0 0 0 2px var(--cara-fondo)}
+nav.tabs a.tab-hoy .cnt{top:calc(-1*var(--burbuja-sube) - 2px);left:calc(50% - 1px);background:var(--ladrillo)}
+nav.tabs a:focus-visible{outline:2px solid var(--botella);outline-offset:-2px}
+/* Barras fijas: arriba del menú y sin que la burbuja las tape */
+.cu-barra{bottom:var(--barra-abajo)!important}
+#aviso{bottom:calc(var(--barra-abajo) + 4px)}
+body:has(.cu-barra:not([hidden])) #aviso{bottom:calc(var(--barra-abajo) + 90px)}
+
+/* Tarjetas y avisos genéricos · campo: sin sombra, borde 2 px, sin recuadros dentro de recuadros */
+section.card{background:#fff;border:2px solid var(--linea-c);border-radius:12px;box-shadow:none}
+section.card section.card{border:0;border-radius:0;padding-inline:0;box-shadow:none}
+section.card.banda{border-color:var(--linea-c)}
+section.card.banda>h2{background:transparent;color:var(--botella);border-bottom:2px solid var(--linea-c)}
+section.card.banda>h2 .ico{color:var(--botella)}
+section.card.banda>h2 .n{background:var(--botella);color:#fff;border:0}
+.head{background:transparent;border:0;border-radius:0;padding:4px 0 0;box-shadow:none}
+.head h2{font-family:var(--letra-titulo);font-weight:700;font-size:28px;line-height:1.1;color:var(--botella)}
+.head h2 .ico{display:none}
+.head p{color:var(--suave)}
+.head-hoy{background:transparent;border:0}
+.head-hoy h2{color:var(--botella)}
+.head-hoy p{color:var(--suave)}
+.banner{background:#FFF8E1;border:2px solid var(--ojo);border-radius:12px;color:var(--tinta);box-shadow:none}
+.banner::before{background:var(--ojo)}
+.banner::after{background:var(--ojo-tinta)}
+.empty{border:2px dashed var(--linea-c);border-radius:12px;background:transparent}
+/* Botón principal de campo: verde acción, 60 px */
+.btn-hoy{min-height:60px;border-radius:12px;background:var(--accion);box-shadow:none;font-size:19px;font-weight:700}
+button{font-family:inherit}
+
+/* Tarjetas y avisos genéricos · registros: tarjeta blanca, borde crema, radio 16, sombra mínima */
+body.cara-registro section.card,
+body.cara-registro details.ap,
+body.cara-registro details.equipo,
+body.cara-registro details.lote-h{background:#fff;border:1px solid var(--linea-p);border-radius:16px;box-shadow:0 1px 3px rgba(30,30,27,.06)}
+body.cara-registro section.card section.card{border:0;box-shadow:none}
+body.cara-registro section.card.banda>h2{color:var(--tinta);font-family:var(--letra-titulo);font-weight:600;border-bottom:1px dashed var(--linea-p)}
+body.cara-registro .head h2{font-weight:600;font-size:26px}
+body.cara-registro .banner{background:#fff;border:1px solid var(--linea-p);border-radius:16px;color:#1E1E1B}
+body.cara-registro .empty{border:1px dashed #C9BDA3;border-radius:16px}
+/* Botón principal de registros: píldora botella */
+/* (solo los botones comunes, sin clase, y los .sec/.ghost/.danger: los botones propios de cada pantalla no se tocan) */
+body.cara-registro .view button:not([class]){background:var(--botella);border-color:var(--botella);color:var(--papel);border-radius:999px}
+body.cara-registro .view button.sec,body.cara-registro .view button.ghost,body.cara-registro .view button.danger{border-radius:999px}
+body.cara-registro .view button.sec{color:var(--botella);border-color:var(--botella);background:#fff}
+
+/* Ayudas compartidas para las pantallas (T2 a T6) */
+.m-serif{font-family:var(--letra-titulo)}
+.m-mono{font-family:var(--letra-mono)}
+.m-num{font-variant-numeric:tabular-nums}
+.m-sec{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.m-sec::after{content:"";flex:1;height:2px;background:var(--linea-c)}
+.m-sem{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 14px;font-weight:700}
+.m-sem.si{background:var(--si);color:#fff}
+.m-sem.ojo{background:var(--ojo);color:var(--ojo-tinta)}
+.m-sem.no{background:var(--no);color:#fff}
+.m-btn{min-height:60px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:700;width:100%}
+.m-btn.pri{background:var(--accion);border-color:var(--accion);color:#fff}
+.m-btn.borde{background:#fff;border:2px solid var(--tinta);color:var(--tinta)}
+.m-pill{min-height:38px;padding:0 14px;border:1px solid var(--botella);border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--botella);background:#fff}
+.m-sello{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid currentColor;border-radius:6px;padding:1px 6px}
+.m-sello.hoy{color:var(--ladrillo)}
+.m-sello.ok{color:var(--hoja)}
+.m-sello.acob{color:var(--trigo-osc)}
+
+/* v112 · Caldo (T2): renglones finos, resultado grande, tabla por mixer de líneas y barra con dos botones.
+   Todo va con #sec-caldo1.t2 (lo pone el JS al reacomodar) o #view-calculadora, para no tocar Hoy (que usa la misma tabla). */
+#view-calculadora{padding-bottom:16px}
+#sec-caldo1.t2{display:block;border:0;border-radius:0;background:transparent;padding:0;box-shadow:none;margin:0}
+#sec-caldo1.t2>.cu-ayuda{display:none}
+#sec-caldo1.t2 .t2-sec{margin:16px 0 2px}
+#sec-caldo1.t2>.t2-sec:first-of-type{margin-top:8px}
+/* Pasos: sin cajas. El 1 y el 3 siempre abiertos y sin su título (los reemplazan los rótulos); el 2 (Productos) es un renglón más */
+#sec-caldo1.t2 .paso{border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+#sec-caldo1.t2 .paso[data-paso="1"]>.paso-h,#sec-caldo1.t2 .paso[data-paso="3"]>.paso-h{display:none}
+#sec-caldo1.t2 .paso[data-paso="1"]>.paso-b,#sec-caldo1.t2 .paso[data-paso="3"]>.paso-b{display:block;padding:0}
+#sec-caldo1.t2 .paso[data-paso="1"] .paso-sig{display:none}
+#sec-caldo1.t2 .paso[data-paso="2"]{border-bottom:1px solid var(--linea-c)}
+#sec-caldo1.t2 .paso[data-paso="2"]>.paso-h{min-height:56px;padding:6px 0;gap:10px;background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--tinta)}
+#sec-caldo1.t2 .paso[data-paso="2"].abierto>.paso-h{background:transparent;border:0}
+#sec-caldo1.t2 .paso[data-paso="2"] .paso-n{display:none}
+#sec-caldo1.t2 .paso[data-paso="2"] .paso-t{font-size:14px;font-weight:400;color:var(--suave);gap:1px;line-height:1.2}
+#sec-caldo1.t2 .paso[data-paso="2"] .paso-r{font-size:19px;font-weight:700;color:var(--tinta);line-height:1.2}
+#sec-caldo1.t2 .paso[data-paso="2"] .paso-r::before{display:none}
+#sec-caldo1.t2 .paso[data-paso="2"]:not(.ok) .paso-r::before{display:inline-block;width:10px;height:10px;background:var(--ojo);vertical-align:2px}
+#sec-caldo1.t2 .paso[data-paso="2"].grave .paso-r{color:var(--no)}
+#sec-caldo1.t2 .paso[data-paso="2"] .paso-ch{width:22px;height:22px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--suave);transform:rotate(-90deg)}
+#sec-caldo1.t2 .paso[data-paso="2"].abierto .paso-ch{transform:none;background:transparent}
+#sec-caldo1.t2 .paso[data-paso="2"]>.paso-b{padding:4px 0 14px;gap:12px}
+/* Renglones de «Qué y dónde»: rótulo chico gris, valor grande y › */
+#sec-caldo1.t2 details.cq{border-bottom:1px solid var(--linea-c)}
+#sec-caldo1.t2 details.cq>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 0}
+#sec-caldo1.t2 details.cq>summary::-webkit-details-marker{display:none}
+#sec-caldo1.t2 .cq-t{display:grid;gap:1px;min-width:0}
+#sec-caldo1.t2 .cq-k{font-size:14px;color:var(--suave);line-height:1.2}
+#sec-caldo1.t2 .cq-v{font-size:19px;font-weight:700;color:var(--tinta);line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#sec-caldo1.t2 .cq-v.falta::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ojo);margin-right:7px;vertical-align:2px}
+#sec-caldo1.t2 .cq-ch{flex:none;font-size:24px;line-height:1;color:var(--suave)}
+#sec-caldo1.t2 details.cq[open] .cq-ch{transform:rotate(90deg)}
+#sec-caldo1.t2 .cq-b{display:grid;gap:12px;padding:2px 0 14px}
+#sec-caldo1.t2 .cq-b .cu-t{color:var(--suave)}
+#sec-caldo1.t2 details.cq[data-cq="receta"] .cu-l>.cu-t{display:none} /* el rótulo ya está en el renglón */
+#sec-caldo1.t2 .cu-margen .lt,#sec-caldo1.t2 .cu-ha .lt{color:var(--suave)}
+/* Botones de elegir (recetas, clientes, margen, mixer): líneas finas, el elegido en botella */
+#sec-caldo1.t2 .pk,#sec-caldo1.t2 .ch{border:1.5px solid var(--linea-c);border-radius:12px;background:#fff;color:var(--tinta);box-shadow:none}
+#sec-caldo1.t2 .pk.on,#sec-caldo1.t2 .pk[aria-checked="true"],#sec-caldo1.t2 .ch[aria-pressed="true"]{background:var(--botella);border-color:var(--botella);color:#fff}
+#sec-caldo1.t2 .pk.on small,#sec-caldo1.t2 .ch[aria-pressed="true"] small{color:#E4ECE6}
+/* Resultado: L/ha en 60 px y el total abajo */
+#sec-caldo1.t2 .cu-res{border-top:0;padding-top:0;display:grid;gap:10px}
+#sec-caldo1.t2 .cu-big{background:transparent;border:0;border-radius:0;padding:0}
+#sec-caldo1.t2 .cu-big b#caldo-ha{display:block;font-size:60px;font-weight:700;line-height:1;letter-spacing:0;color:var(--tinta);font-variant-numeric:tabular-nums}
+#sec-caldo1.t2 .cu-big b#caldo-ha small{font-size:28px}
+#sec-caldo1.t2 .cu-big #cu-tot{display:block;margin-top:4px;font-size:19px;font-weight:400;color:var(--tinta);font-variant-numeric:tabular-nums}
+#sec-caldo1.t2 .cu-big #cu-tot b{display:inline;font-size:inherit;font-weight:700;color:inherit;letter-spacing:0;line-height:inherit}
+#sec-caldo1.t2 .cu-res>.t2-sec{margin:8px 0 0}
+#sec-caldo1.t2 .cu-res .cu-mix{max-width:none}
+/* Tabla por mixer: solo CSS sobre lo que dibuja mixerHTML (el texto no cambia). Cada producto en un renglón:
+   nombre con la dosis chica abajo, y las cantidades a la derecha. */
+#sec-caldo1.t2 .mixbox{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;margin-top:4px}
+#sec-caldo1.t2 .mixbody{padding:0}
+#sec-caldo1.t2 #mixer-res .mx-res{display:none} /* mixers, ha y vuelos ya están en el rótulo, el encabezado y la nota de abajo */
+#sec-caldo1.t2 #mixer-res .mxt-w{border:0;border-radius:0;background:transparent;overflow:visible}
+#sec-caldo1.t2 #mixer-res .mxt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;table-layout:auto}
+#sec-caldo1.t2 #mixer-res .mxt thead,#sec-caldo1.t2 #mixer-res .mxt tbody,#sec-caldo1.t2 #mixer-res .mxt tfoot,#sec-caldo1.t2 #mixer-res .mxt tr{display:contents}
+#sec-caldo1.t2 #mixer-res .mxt th,#sec-caldo1.t2 #mixer-res .mxt td{display:block;background:transparent;border:0;border-bottom:1px solid var(--linea-c);padding:3px 0;color:var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mxt td.mp{grid-column:1}
+#sec-caldo1.t2 #mixer-res .mxt .mq{grid-column:2;padding-left:14px;text-align:right}
+#sec-caldo1.t2 #mixer-res .mxt .mq.ult{grid-column:3;border-left:0}
+#sec-caldo1.t2 #mixer-res .mxt thead tr::before{content:"Producto";grid-column:1;align-self:end;font-size:13px;font-weight:700;color:var(--suave);padding:3px 0;border-bottom:2px solid var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mxt thead th{grid-row:1;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:700;color:var(--suave);line-height:1.25;border-bottom:2px solid var(--tinta);white-space:nowrap}
+#sec-caldo1.t2 #mixer-res .mxt thead th small{font-size:12.5px;font-weight:400;color:var(--suave);margin-top:1px}
+#sec-caldo1.t2 #mixer-res .mxt thead th em{background:transparent;color:var(--tinta);padding:0;margin:0;font-size:13px;font-weight:700}
+#sec-caldo1.t2 #mixer-res .mxt tbody td{min-height:36px;display:flex;align-items:center}
+#sec-caldo1.t2 #mixer-res .mxt tbody td.mq{justify-content:flex-end}
+#sec-caldo1.t2 #mixer-res .mxt .mpi{gap:8px;align-items:center}
+#sec-caldo1.t2 #mixer-res .mxt .ord{width:auto;height:auto;min-width:14px;border-radius:0;background:transparent;color:var(--suave);font-size:12.5px;font-weight:400;place-items:start}
+#sec-caldo1.t2 #mixer-res .mxt .ord svg{width:13px;height:13px;fill:var(--suave)}
+#sec-caldo1.t2 #mixer-res .mxt .pn{display:block;line-height:1.15}
+#sec-caldo1.t2 #mixer-res .mxt .pn b{display:block;font-size:17px;font-weight:700;color:var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mxt .pn small{display:block;font-size:12.5px;color:var(--suave);line-height:1.25}
+#sec-caldo1.t2 #mixer-res .mxt td.mq b{font-size:17px;font-weight:700;letter-spacing:0;color:var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mxt td.mq i{font-size:17px;font-weight:700;margin-left:4px;color:var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mxt tr.agua td,#sec-caldo1.t2 #mixer-res .mxt tr.agua td.mq{background:transparent;color:var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mxt tr.agua td.mq i{color:var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mxt tfoot td{border-bottom:0;border-top:2px solid var(--tinta);padding:6px 0 2px;font-size:18px;font-weight:700;display:flex;align-items:center}
+#sec-caldo1.t2 #mixer-res .mxt tfoot td.mq{justify-content:flex-end;padding-left:14px}
+#sec-caldo1.t2 #mixer-res .mxt tfoot td.mq b,#sec-caldo1.t2 #mixer-res .mxt tfoot td.mq i{font-size:18px;color:var(--tinta)}
+#sec-caldo1.t2 #mixer-res .mx-pie{margin:8px 0 0;font-size:13.5px;color:var(--suave)}
+#sec-caldo1.t2 #mixer-res .mx-pie b{color:var(--tinta)}
+/* Aviso de la receta del ingeniero: mismo texto, chico y gris */
+#sec-caldo1.t2 .resp-dosis{display:block;margin:6px 0 0;padding:0;border:0;background:transparent;box-shadow:none;font-size:12.5px;line-height:1.3;color:var(--suave)}
+#sec-caldo1.t2 .resp-dosis svg{display:none}
+#sec-caldo1.t2 .resp-dosis b{color:var(--suave)}
+/* «Agregar a lo de hoy» de adentro queda escondido: el de la barra hace lo mismo (mismo onclick) */
+#sec-caldo1.t2 #btn-hoy{display:none}
+/* Plegables (escala, orden, stock, compartir, más opciones): renglones con línea fina, sin cajas */
+#sec-caldo1.t2 .stockbox,#sec-caldo1.t2 .compartir,#sec-caldo1.t2 details.mas.cu-mas{border:0;border-bottom:1px solid var(--linea-c);border-radius:0;background:transparent;box-shadow:none;padding:0;margin:0}
+#sec-caldo1.t2 .stockbox>summary,#sec-caldo1.t2 .compartir>summary{justify-content:flex-start;min-height:52px;padding:4px 0;color:var(--tinta);font-weight:700;font-size:16px}
+#sec-caldo1.t2 .stockbox>summary .ico{color:var(--suave)}
+#sec-caldo1.t2 .stockbox>summary::after,#sec-caldo1.t2 .compartir>summary::after{border-color:var(--suave);margin-left:auto}
+#sec-caldo1.t2 .sb-body,#sec-caldo1.t2 .comp-body{padding:0 0 12px}
+#sec-caldo1.t2 details.mas.cu-mas{margin-top:6px}
+#sec-caldo1.t2 details.mas.cu-mas>summary{min-height:56px;padding:6px 0;color:var(--tinta);font-size:16px;font-weight:700}
+#sec-caldo1.t2 details.mas.cu-mas>summary small{color:var(--suave);font-weight:400}
+#sec-caldo1.t2 details.mas.cu-mas>summary::after{border:0;background-color:transparent;box-shadow:none}
+#sec-caldo1.t2 details.mas.cu-mas[open]{border-color:var(--linea-c);padding-bottom:14px}
+/* Productos: renglones con línea fina en vez de tarjetas */
+#sec-caldo1.t2 #prods .it{border:0;border-bottom:1px solid var(--linea-c);border-radius:0;box-shadow:none;background:transparent;padding:6px 0}
+#sec-caldo1.t2 #prods .it.abierto{border-bottom:2px solid var(--tinta)}
+/* Barra de abajo: «Agregar a hoy» grande y «WhatsApp» con borde. Llega hasta el menú; la burbuja de Hoy cae en el aire de abajo y no tapa los botones.
+   z-index 1: el menú vive dentro del encabezado (que va en el piso 1); así la burbuja queda encima de la barra, como en el diseño */
+#view-calculadora .cu-barra{left:0!important;right:0!important;bottom:var(--navh,64px)!important;z-index:0;/* v112 (final): debajo de la burbuja de Hoy, como #t3-barra */max-width:none;margin:0;border:0;border-top:2px solid var(--linea-c);border-radius:0;background:#fff;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;animation:none;gap:10px;
+  padding:10px max(16px,calc((100% - 560px)/2)) calc(var(--burbuja-sube) + 10px)}
+#view-calculadora .cu-barra{flex-wrap:wrap}
+#view-calculadora .cu-barra .cb-t{display:none} /* el resultado ya está grande en la pantalla */
+/* v112 (ronda 1): si hay avisos graves, la barra lo dice con texto arriba de los botones (solo «⚠ N avisos graves») */
+#view-calculadora .cu-barra .cb-t:has(.cb-grave){display:block;flex:1 0 100%;order:-1;margin:-2px 0 0}
+#view-calculadora .cu-barra .cb-t:has(.cb-grave) #cb-lha{display:none}
+#view-calculadora .cu-barra .cb-t #cb-sub{font-size:0;line-height:0;white-space:normal}
+#view-calculadora .cu-barra .cb-t .cb-grave{display:block;font-size:15px;line-height:1.3;font-weight:700;color:var(--no);white-space:normal}
+/* v112 (ronda 1): con el teclado abierto (un casillero con el foco) la barra se esconde */
+body.t2-teclado #view-calculadora .cu-barra{display:none}
+#view-calculadora .cu-barra #cb-hoy{flex:1 1 auto;min-height:60px;justify-content:center;gap:10px;border-radius:12px;background:var(--accion);box-shadow:none;padding:0 14px;font-size:20px;font-weight:700}
+#view-calculadora .cu-barra #cb-hoy .ico{width:22px;height:22px;stroke-width:3}
+#view-calculadora .cu-barra #cb-hoy.ojo{box-shadow:none}
+#view-calculadora .cu-barra .cb-wa{flex:0 0 auto;min-height:60px;margin:0;padding:0 16px;border:2px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta);font-size:17px;font-weight:700;box-shadow:none}
+body:has(#view-calculadora .cu-barra:not([hidden])) #view-calculadora{padding-bottom:calc(60px + 20px + var(--burbuja-sube) + 46px)} /* v112 (ronda 1): +30 px por si aparece la línea de avisos graves */
+body:has(#view-calculadora:not([hidden]) .cu-barra:not([hidden])) #aviso{bottom:calc(var(--navh,64px) + var(--burbuja-sube) + 92px)}
+
+/* v112 · Hoy (T3): ficha con borde, semáforo «¿Se puede volar?», mixers en lista con un solo botón grande, prueba en la jarra
+   y barra fija con «Terminar y pasar al registro». Todo bajo #view-hoy; el reacomodo lo hace pintarHoyT3() (clase .t3 en la tarjeta activa). */
+/* Título «Lo de hoy» con la fecha a la derecha */
+#view-hoy>.head>div{width:100%}
+#view-hoy>.head p{display:none}
+#view-hoy>.head h2{display:block}
+#view-hoy>.head h2 .head-tx{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+#view-hoy>.head .head-fecha{display:inline;margin:0;font-family:var(--letra-campo);font-size:15px;font-weight:400;color:var(--suave)}
+/* Tarjeta activa: sin caja propia; la caja es la ficha de arriba */
+#view-hoy .hoy-card.activa.t3{display:block;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+#view-hoy .hoy-card.t3>.marca{display:inline-block;margin:0 0 6px}
+#view-hoy .t3-ficha{border:2px solid var(--tinta);border-radius:12px;padding:12px 14px;background:#fff}
+#view-hoy .t3-ficha .tit b{display:block;font-size:24px;font-weight:700;line-height:1.15;color:var(--tinta)}
+#view-hoy .t3-ficha .tit span{display:block;margin-top:2px;font-size:15.5px;color:var(--suave)}
+#view-hoy .t3-ficha .tit span b{display:inline;font-size:inherit;color:var(--tinta);white-space:nowrap}
+#view-hoy .t3-ficha .hoy-res{display:grid;grid-template-columns:.8fr 1.5fr 1fr;gap:0;margin-top:10px;padding:8px 0 0;border-top:1px solid var(--linea-c);text-align:left}
+#view-hoy .t3-ficha .hoy-res .hr-st{display:block;text-align:left;padding:0;border:0;border-radius:0;background:transparent;min-width:0}
+#view-hoy .t3-ficha .hoy-res .hr-st+.hr-st{border-left:1px solid var(--linea-c);padding-left:10px}
+#view-hoy .t3-ficha .hoy-res .hr-st .ico{display:none}
+#view-hoy .t3-ficha .hoy-res .hr-st>b,#view-hoy .t3-ficha .hoy-res .hr-st>small{width:auto;margin:0;justify-self:start;text-align:left}
+#view-hoy .t3-ficha .hoy-res .hr-st b{display:block;font-size:clamp(19px,6vw,24px);font-weight:700;color:var(--tinta);white-space:nowrap;letter-spacing:0}
+#view-hoy .t3-ficha .hoy-res .hr-st small{display:block;font-size:13px;font-weight:400;color:var(--suave)}
+#view-hoy .hoy-card.t3>.hoy-graves{margin-top:10px}
+/* ¿Se puede volar? */
+#view-hoy .t3-sem{width:100%;min-height:68px;margin:0;border:0;text-align:left;box-shadow:none;font-weight:700}
+#view-hoy .t3-sem.si{background:var(--si);color:#fff}
+#view-hoy .t3-sem.ojo{background:var(--ojo);color:var(--ojo-tinta)}
+#view-hoy .t3-sem.no{background:var(--no);color:#fff}
+#view-hoy .t3-ico{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+#view-hoy .t3-sem.ojo .t3-ico{background:rgba(0,0,0,.12)}
+#view-hoy .t3-ico svg{width:20px;height:20px}
+#view-hoy .t3-sem-t{flex:1;min-width:0;display:grid;gap:1px}
+#view-hoy .t3-sem-t b{font-size:21px;line-height:1.1}
+#view-hoy .t3-sem-t span{font-size:14.5px;font-weight:400}
+#view-hoy .t3-sem-t small{font-size:13.5px;font-weight:400;line-height:1.25}
+#view-hoy .t3-ch{flex:none;font-size:26px;line-height:1;font-weight:400}
+#view-hoy .t3-sinclima{width:100%;min-height:52px;border:2px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta);font-size:17px;font-weight:700;box-shadow:none}
+#view-hoy .t3-hint{margin:6px 0 0;font-size:13.5px;color:var(--suave)}
+#view-hoy .t3-ph{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--tinta)} /* v112 (ronda 1): aviso del pH, aparte del semáforo */
+/* Mixers en lista con línea fina: «✓ Cargado 09:40» o «Falta» */
+#view-hoy .t3-mix .mx-cargar{gap:0}
+#view-hoy .t3-mix .mx-cargar>h3{display:none}
+#view-hoy .t3-mix .mx-lista{gap:0}
+#view-hoy .t3-mix .mx-row,#view-hoy .t3-mix .mx-row.sig,#view-hoy .t3-mix .mx-row.on{min-height:60px;padding:6px 0;gap:10px;border:0;border-bottom:1px solid var(--linea-c);border-radius:0;background:transparent;color:var(--tinta);box-shadow:none}
+#view-hoy .t3-mix .mx-row:last-of-type{border-bottom:0}
+#view-hoy .t3-mix .mx-n{display:none}
+#view-hoy .t3-mix .mx-t b{font-size:19px;font-weight:700;line-height:1.2;color:var(--tinta)}
+#view-hoy .t3-mix .mx-row .mx-t small{font-size:14px;font-weight:400;color:var(--suave);font-variant-numeric:tabular-nums}
+#view-hoy .t3-mix .mx-row .mx-a{font-size:14px;font-weight:700;color:var(--suave);white-space:nowrap}
+#view-hoy .t3-mix .mx-row.on .mx-a{color:var(--si);font-weight:700}
+#view-hoy .t3-mix .mx-lista>.hint{margin:0;font-size:13px;color:var(--suave)}
+#view-hoy .t3-mix>.alert.ok{margin:4px 0 6px}
+#view-hoy .t3-cargar{margin-top:8px;border:0;box-shadow:none}
+#view-hoy .t3-cargar:disabled{opacity:.5}
+/* La tabla de cada mixer, plegada: el mismo mixerHTML, con líneas finas en vez del naranja */
+#view-hoy .t3-tabla{margin-top:8px;border-top:1px solid var(--linea-c);border-bottom:1px solid var(--linea-c)}
+#view-hoy .t3-tabla>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:16px;font-weight:700;color:var(--tinta)}
+#view-hoy .t3-tabla>summary::-webkit-details-marker{display:none}
+#view-hoy .t3-tabla>summary::after{content:"›";font-size:24px;color:var(--suave);font-weight:400}
+#view-hoy .t3-tabla[open]>summary::after{transform:rotate(90deg)}
+#view-hoy .t3-tabla .mixbox{margin:0 0 12px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+#view-hoy .t3-tabla .mixhead{display:none}
+#view-hoy .t3-tabla .mixbody{padding:0}
+#view-hoy .t3-tabla .mxt-w{border:1px solid var(--linea-c);border-radius:12px}
+#view-hoy .t3-tabla .mxt thead th{background:#fff;color:var(--tinta);border-bottom:2px solid var(--tinta)}
+#view-hoy .t3-tabla .mxt thead th small{color:var(--suave)}
+#view-hoy .t3-tabla .mxt thead th em{background:var(--botella)}
+#view-hoy .t3-tabla .mxt th.ult,#view-hoy .t3-tabla .mxt td.ult{border-left:1px solid var(--linea-c)}
+#view-hoy .t3-tabla .mxt tr.qq td{border-bottom-color:var(--linea-c)}
+#view-hoy .t3-tabla .mxt .ord{background:var(--botella)}
+#view-hoy .t3-tabla .mxt .pn b,#view-hoy .t3-tabla .mxt td.mq,#view-hoy .t3-tabla .mxt tr.agua td.mq{color:var(--tinta)}
+#view-hoy .t3-tabla .mxt .pn small,#view-hoy .t3-tabla .mxt td.mq i,#view-hoy .t3-tabla .mxt tr.agua td.mq i{color:var(--suave)}
+#view-hoy .t3-tabla .mxt tr.agua td{background:transparent}
+#view-hoy .t3-tabla .mxt tfoot td{background:transparent;color:var(--tinta);border-top:2px solid var(--tinta)}
+#view-hoy .t3-tabla .mxt tfoot td.mq i{color:var(--suave)}
+#view-hoy .t3-mix .tbl{margin-top:6px}
+/* Prueba en la jarra: dos botones lado a lado */
+#view-hoy .t3-jarra .jarra-q{padding:0;border:0;border-radius:0;background:transparent;gap:8px}
+#view-hoy .t3-jarra .jarra-q .lt{display:none}
+#view-hoy .t3-jarra .jarra-q .chs{display:flex;gap:10px}
+#view-hoy .t3-jarra .jarra-q .chs .ch{flex:1 1 0;min-height:52px;border-radius:12px;border:2px solid var(--tinta);background:#fff;color:var(--tinta);font-size:17px;font-weight:700;box-shadow:none}
+#view-hoy .t3-jarra .jarra-q .chs .ch[data-jarra="OK"]{border-color:var(--si);color:var(--si)}
+#view-hoy .t3-jarra .jarra-q .chs .ch[data-jarra="OK"][aria-pressed="true"]{background:var(--si);color:#fff}
+#view-hoy .t3-jarra .jarra-q .chs .ch.mal[aria-pressed="true"]{background:var(--no);border-color:var(--no);color:#fff}
+#view-hoy .t3-jarra .esc-q ul{border-color:var(--linea-c)}
+#view-hoy .t3-jarra .esc-q li+li{border-top-color:var(--linea-c)}
+#view-hoy .t3-jarra .esc-q li.agua{background:transparent}
+#view-hoy .t3-jarra .esc-q li em{color:var(--tinta)}
+#view-hoy .t3-jarra .esc-q>span b{color:var(--tinta)}
+#view-hoy .hoy-card.t3>.acciones{margin-top:14px!important} /* la fila trae margin-top:0 en línea */
+/* Otros trabajos del día y lo que quedó de otros días: líneas finas, sin sombra */
+#view-hoy .hoy-card.mini{border:2px solid var(--linea-c);border-radius:12px;box-shadow:none;background:#fff}
+#view-hoy .hoy-card.mini .tit b{font-size:19px;font-weight:700;color:var(--tinta)}
+#view-hoy .hoy-card.mini .tit span{font-size:14.5px;color:var(--suave)}
+#view-hoy .hoy-card.mini.vieja{border-color:var(--ojo);background:#fff}
+#view-hoy .hoy-card .marca{background:var(--botella);border-radius:8px}
+#view-hoy .hoy-card .marca.vieja{background:var(--ojo);color:var(--ojo-tinta)}
+#view-hoy .hoy-viejos{border:2px solid var(--ojo);border-radius:12px;background:#FFF8E1}
+#view-hoy .hoy-viejos>summary{color:var(--tinta);font-weight:700}
+#view-hoy .hoy-viejos[open]>summary{border-bottom-color:var(--ojo)}
+/* Barra fija: «Terminar y pasar al registro» en botella. Llega hasta el menú; la burbuja cae en el aire de abajo y no tapa el botón */
+#t3-barra{position:fixed;left:0;right:0;bottom:var(--navh,64px);z-index:0;background:#fff;border-top:2px solid var(--linea-c);
+  padding:10px max(16px,calc((100% - 560px)/2)) calc(var(--burbuja-sube) + 10px)}
+#t3-barra[hidden],body.t2-teclado #t3-barra{display:none}
+#t3-barra #btn-terminar{width:100%;min-height:60px;margin:0;border:0;border-radius:12px;background:var(--botella);color:#fff;box-shadow:none;font-size:20px;font-weight:700}
+#t3-barra #btn-terminar .ico{display:none}
+#view-hoy.t3-con-barra{padding-bottom:calc(60px + 22px + var(--burbuja-sube) + 16px)}
+body:has(#view-hoy:not([hidden]) #t3-barra:not([hidden])) #aviso{bottom:calc(var(--navh,64px) + var(--burbuja-sube) + 92px)}
+
+/* v112 · Vuelo (T4): título con el lote a la derecha, veredicto grande de la hora actual con 4 números, avisos del dron en amarillo sólido,
+   hora por hora en celdas sólidas, «Cuándo salgo» en renglones y el lote como renglón con ›. Todo bajo #view-vuelo. */
+#view-vuelo .head>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;min-width:0}
+#view-vuelo .head>div>p{display:none}
+#view-vuelo .t4-lote-tit{flex:0 1 auto;min-width:0;margin:0;padding:4px 0;min-height:0;border:0;background:none;box-shadow:none;font:inherit;font-size:15px;font-weight:400;color:var(--suave);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;cursor:pointer}
+#view-vuelo .m-sec{margin:14px 0 6px}
+/* Veredicto de ahora */
+#t4-ahora[hidden]{display:none}
+#t4-ahora .t4-sem{width:100%;min-height:0;margin:0;padding:14px;border:0;box-shadow:none;text-align:left;cursor:pointer;font:inherit}
+#t4-ahora .t4-sem:disabled{cursor:default;opacity:1}
+#t4-ahora .t4-ico{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+#t4-ahora .m-sem.ojo .t4-ico{background:rgba(0,0,0,.12)}
+#t4-ahora .t4-ico svg{width:20px;height:20px}
+#t4-ahora .t4-sem-t{flex:1;min-width:0;display:grid;gap:2px}
+#t4-ahora .t4-sem-t b{font-size:26px;line-height:1.1}
+#t4-ahora .t4-sem-t span{font-size:14.5px;font-weight:400;line-height:1.25}
+#t4-ahora .t4-nums{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;text-align:center}
+#t4-ahora .t4-nums>div+div{border-left:1px solid var(--linea-c)}
+#t4-ahora .t4-nums b{display:block;font-size:22px;font-weight:700;line-height:1.2}
+#t4-ahora .t4-nums span{display:block;font-size:12.5px;color:var(--suave)}
+#t4-ahora .t4-viejo{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#FFF4CC;font-size:14px;font-weight:700;color:var(--tinta)} /* v112 (T4, ronda 1): más visible */
+/* Tu dron: avisos de mantenimiento en amarillo sólido */
+#t4-dron[hidden]{display:none}
+#view-vuelo #v-mant{display:grid;gap:8px;margin:0}
+#view-vuelo #v-mant .alert{position:relative;display:block;margin:0;padding:12px 14px 12px 60px;border:0;border-radius:12px;background:var(--ojo);color:var(--ojo-tinta);
+  font-size:14.5px;line-height:1.3;box-shadow:none}
+#view-vuelo #v-mant .alert::before{content:"!";position:absolute;left:14px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.12);
+  display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--ojo-tinta)}
+#view-vuelo #v-mant .alert b{display:block;font-size:18px;line-height:1.2}
+#view-vuelo #v-mant .alert::after{content:none}
+/* La vista ya separa los bloques (12 px): los rótulos de arriba de cada bloque no suman más aire */
+#t4-ahora>.m-sec:first-child,#t4-dron>.m-sec:first-child,#view-vuelo #v-pron>.dia:first-child>b{margin-top:2px}
+/* El pronóstico deja de ser una caja: sin borde ni encabezado (el título ya dice Vuelo) */
+#view-vuelo #sec-pron{border:0;border-radius:0;padding:0;margin-top:0;background:none;box-shadow:none}
+#view-vuelo #sec-pron>h2,#view-vuelo #sec-pron>.que{display:none}
+#view-vuelo #v-pron{margin-top:0!important}
+/* Hora por hora */
+#view-vuelo .dia,#view-vuelo .dia-mas .dia{border:0;border-radius:0;padding:0;margin:0 0 4px;background:none;box-shadow:none}
+#view-vuelo .dia>b{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+#view-vuelo .dia>b::after{content:"";flex:1;height:2px;background:var(--linea-c)}
+#view-vuelo .dia>span{font-size:13px;color:var(--suave);margin:-2px 0 6px}
+#view-vuelo .horas{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#view-vuelo .horas button.hr{min-height:0;margin:0;padding:7px 0;border:0;border-radius:10px;box-shadow:none;font-size:18px;font-weight:700;line-height:1.15;white-space:nowrap}
+#view-vuelo .horas button.hr::before{content:none}
+#view-vuelo .horas button.hr small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;opacity:1;letter-spacing:-.01em}
+#view-vuelo .horas button.hr.ok{background:var(--si);color:#fff}
+#view-vuelo .horas button.hr.warn{background:var(--ojo);color:var(--ojo-tinta)}
+#view-vuelo .horas button.hr.bad{background:var(--no);color:#fff}
+#view-vuelo .horas button.hr.sel{transform:none;box-shadow:0 0 0 2px #fff,0 0 0 5px var(--tinta)}
+#view-vuelo .leyenda{margin:4px 0 0;font-size:12.5px;color:var(--suave)}
+#view-vuelo .leyenda .ly{font-weight:700;color:var(--tinta)}
+#view-vuelo .leyenda .ly::before{border-radius:3px}
+#view-vuelo .leyenda .ly.ok::before{background:var(--si)}#view-vuelo .leyenda .ly.warn::before{background:var(--ojo)}#view-vuelo .leyenda .ly.bad::before{background:var(--no)}
+#view-vuelo .dia-mas>summary{min-height:48px;color:var(--botella);border-bottom:1px solid var(--linea-c)}
+/* Ficha de una hora y semáforos de Vuelo: colores sólidos del diseño */
+#view-vuelo .semaforo{border-radius:12px;box-shadow:none;font-weight:700}
+#view-vuelo .semaforo.ok{background:var(--si);color:#fff}
+#view-vuelo .semaforo.warn{background:var(--ojo);color:var(--ojo-tinta)}
+#view-vuelo .semaforo.bad{background:var(--no);color:#fff}
+#view-vuelo .hora-ficha{border:2px solid var(--tinta);border-radius:12px;box-shadow:none}
+/* Cuándo salgo: renglones */
+#view-vuelo .t4-salgo .pron-top{box-shadow:none;border-radius:12px;font-weight:700}
+#view-vuelo .t4-salgo .pron-top.ok{background:var(--si);color:#fff}
+#view-vuelo .t4-salgo .pron-top.warn{background:var(--ojo);color:var(--ojo-tinta)}
+#view-vuelo .t4-salgo .pron-top.bad{background:var(--no);color:#fff}
+#view-vuelo .t4-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;margin:0;padding:8px 0;border:0;border-bottom:1px solid var(--linea-c);
+  border-radius:0;background:none;box-shadow:none;color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+#view-vuelo .t4-fila .v{display:block;font-size:19px;font-weight:700;line-height:1.2}
+#view-vuelo .t4-fila .k{display:block;font-size:14px;color:var(--suave);font-weight:400;line-height:1.25}
+#view-vuelo .t4-fila .chev{flex:none;font-size:22px;color:var(--suave)}
+#view-vuelo .t4-ya{flex:none;font-weight:700;font-size:15px;color:#fff;background:var(--si);border-radius:8px;padding:6px 12px}
+/* Lote: renglón con › que despliega la lista de siempre */
+#view-vuelo .t4-lotes{margin:6px 0 0}
+#view-vuelo .t4-lotes>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border-bottom:1px solid var(--linea-c);cursor:pointer}
+#view-vuelo .t4-lotes>summary::-webkit-details-marker{display:none}
+#view-vuelo .t4-lotes>summary small{display:block;font-size:14px;color:var(--suave)}
+#view-vuelo .t4-lotes>summary b{display:block;font-size:19px;line-height:1.2}
+#view-vuelo .t4-lotes>summary .chev{flex:none;font-size:22px;color:var(--suave);transition:transform .2s}
+#view-vuelo .t4-lotes[open]>summary .chev{transform:rotate(90deg)}
+#view-vuelo .t4-lotes label{display:block;margin:8px 0 0;font-size:0}
+#view-vuelo .t4-lotes label .picker{font-size:16px}
+
+/* v112 · Trabajos (T5): resumen del mes con «Excel», pendientes en una tarjeta con sello de fecha, «Aplicar» y menú ⋮,
+   y hechos con filtros píldora, fecha en mono, cliente en Fraunces e importe con sello. Mismos ids y botones de siempre. */
+#view-trabajos>.head{display:none}
+#view-trabajos .t5-mayor{padding:2px 2px 12px;border-bottom:1px solid var(--linea-p)}
+#view-trabajos .t5-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#view-trabajos .t5-top h2{margin:0;font-family:var(--letra-titulo);font-weight:600;font-size:26px;line-height:1.15;color:var(--botella);letter-spacing:0}
+#view-trabajos button.t5-pill{flex:none;min-height:40px;height:40px;margin:0;padding:0 14px;border:1px solid var(--botella);border-radius:999px;background:#fff;color:var(--botella);display:inline-flex;align-items:center;gap:6px;font-family:var(--letra-registro);font-weight:600;font-size:14px;box-shadow:none;width:auto}
+#view-trabajos button.t5-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+#view-trabajos button.t5-pill::before{content:none;display:none}
+#view-trabajos .t5-cifras{display:grid;grid-template-columns:.85fr 1.1fr 1.05fr;margin-top:8px}
+#view-trabajos .t5-cifras>div{padding-right:6px;min-width:0}
+#view-trabajos .t5-cifras>div+div{border-left:1px dashed #C9BDA3;padding-left:10px}
+#view-trabajos .t5-cifras b{display:block;font-family:var(--letra-mono);font-weight:600;font-size:20px;line-height:1.3;white-space:nowrap;letter-spacing:-.02em;color:var(--tinta);font-variant-numeric:tabular-nums}
+#view-trabajos .t5-cifras b.media{font-size:17px}
+#view-trabajos .t5-cifras b.chica{font-size:14px;line-height:1.35}
+#view-trabajos .t5-cifras span{display:block;font-size:12px;color:var(--suave)}
+#view-trabajos .t5-cifras .cob b{color:var(--trigo-osc)}
+/* Las dos secciones: sin caja propia; el título afuera y la lista en una tarjeta blanca */
+body.cara-registro #view-trabajos #sec-pend,body.cara-registro #view-trabajos #sec-hechos{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin-top:0;overflow:visible}
+body.cara-registro #view-trabajos #sec-pend>h2,body.cara-registro #view-trabajos #sec-hechos>h2{margin:0 0 6px;padding:4px 2px;min-height:40px;background:transparent;border:0;display:flex;align-items:center;gap:8px;font-family:var(--letra-titulo);font-weight:600;font-size:17px;letter-spacing:0;text-transform:none;color:var(--tinta)}
+#view-trabajos #sec-pend>h2 .ico,#view-trabajos #sec-hechos>h2 .ico,#view-trabajos #sec-pend>h2 .n,#view-trabajos #sec-hechos>h2 .n{display:none}
+#view-trabajos #sec-pend>h2 .t small.res,#view-trabajos #sec-hechos>h2 .t small.res{display:none!important}
+#view-trabajos .t5-res{margin-left:auto;font-family:var(--letra-registro);font-size:12.5px;font-weight:500;color:var(--suave);white-space:nowrap}
+#view-trabajos .t5-res.falta{color:var(--trigo-osc);font-weight:600}
+#view-trabajos #sec-pend>h2::after,#view-trabajos #sec-hechos>h2::after{width:28px;height:28px;margin:0 0 0 4px;background-color:#fff;background-size:16px;border:1px solid var(--linea-p)}
+#view-trabajos #sec-pend>.que,#view-trabajos #sec-hechos>.que,#view-trabajos #ped-res{display:none}
+#view-trabajos #ped-list,#view-trabajos #reg-list{display:block;background:#fff;border:1px solid var(--linea-p);border-radius:16px;box-shadow:0 1px 3px rgba(30,30,27,.06)}
+#view-trabajos #ped-list>.empty,#view-trabajos #reg-list>.empty{border:0;background:transparent;padding:16px 14px;font-size:14px;color:var(--suave)}
+#view-trabajos #ped-list>.empty::before,#view-trabajos #reg-list>.empty::before{display:none}
+#view-trabajos #ped-list>.empty b,#view-trabajos #reg-list>.empty b{font-family:var(--letra-titulo);font-weight:600;color:var(--tinta)}
+/* Renglón de un pendiente */
+#view-trabajos .ped.t5{position:relative;display:flex;align-items:center;gap:8px;padding:10px 6px 10px 12px;background:transparent;border:0;border-bottom:1px dashed var(--linea-p);border-radius:0;box-shadow:none}
+#view-trabajos .ped.t5:last-child{border-bottom:0}
+#view-trabajos .ped.t5 .t5-info{flex:1;min-width:0}
+#view-trabajos .ped.t5 .t5-c{font-family:var(--letra-titulo);font-weight:600;font-size:16.5px;line-height:1.2;color:var(--tinta);overflow-wrap:anywhere}
+#view-trabajos .ped.t5 .t5-d{margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--suave)}
+#view-trabajos .ped.t5 .t5-d .m-sello{margin-right:6px;vertical-align:1px}
+#view-trabajos .m-sello.atr{background:var(--ladrillo);border-color:var(--ladrillo);color:#fff}
+#view-trabajos .m-sello:not(.hoy):not(.ok):not(.acob):not(.atr){color:var(--suave)}
+#view-trabajos .ped.t5 .t5-r{font-size:12.5px;color:var(--suave)}
+#view-trabajos .ped.t5 .nota{margin-top:3px;padding:0;background:none;border:0;border-radius:0;font-size:12.5px;color:var(--suave)}
+#view-trabajos .ped.t5 .nota::before{font-size:12px}
+#view-trabajos .ped.t5 button.t5-apl{flex:none;width:auto;min-height:44px;height:44px;margin:0;padding:0 16px;border:0;border-radius:999px;background:var(--botella);color:var(--papel);font-family:var(--letra-registro);font-weight:600;font-size:15px;box-shadow:none}
+#view-trabajos .ped.t5 button.t5-mas{flex:none;width:34px;min-width:34px;min-height:44px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;color:var(--suave);font-size:20px;font-weight:700;line-height:1;box-shadow:none}
+#view-trabajos .ped.t5 button.t5-mas[aria-expanded="true"]{background:#F1ECE0;color:var(--tinta)}
+#view-trabajos .ped.t5 .t5-menu{position:absolute;right:6px;top:calc(100% - 8px);z-index:30;display:grid;gap:6px;min-width:200px;padding:8px;background:#fff;border:1px solid var(--linea-p);border-radius:14px;box-shadow:0 8px 24px rgba(30,30,27,.16)}
+#view-trabajos .ped.t5 .t5-menu[hidden]{display:none}
+#view-trabajos .ped.t5 .t5-menu button{width:100%;min-height:44px;margin:0;border-radius:999px;background:#fff;border:1px solid var(--linea-p);color:var(--tinta);font-weight:600;font-size:15px;box-shadow:none}
+#view-trabajos .ped.t5 .t5-menu button.danger{color:var(--ladrillo);border-color:#E3C2BC}
+#view-trabajos .ped.t5 .t5-menu button.armed{background:var(--ladrillo);border-color:var(--ladrillo);color:#fff}
+#view-trabajos .ped.t5 .t5-menu button[data-act="hecho"].armed{background:var(--botella);border-color:var(--botella)}
+/* Nuevo pedido y «Hechos últimamente» */
+body.cara-registro #view-trabajos details.nuevo{margin-top:10px;border:1px dashed #C9BDA3;border-radius:16px;background:transparent}
+body.cara-registro #view-trabajos details.nuevo>summary{color:var(--botella);font-weight:600;font-size:15px;min-height:48px}
+body.cara-registro #view-trabajos details.nuevo[open]{border:1px solid var(--linea-p);background:#fff;box-shadow:0 1px 3px rgba(30,30,27,.06)}
+body.cara-registro #view-trabajos details.mini{margin-top:10px;background:transparent;border:1px solid var(--linea-p);border-radius:16px}
+body.cara-registro #view-trabajos details.mini>summary{color:var(--suave);font-weight:600;font-size:14px;min-height:46px}
+body.cara-registro #view-trabajos details.mini .fila{border-top:1px dashed var(--linea-p)}
+/* Filtros píldora */
+#view-trabajos #reg-filtros{gap:6px;padding:2px 0 8px;margin:0}
+#view-trabajos #reg-filtros button{min-height:36px;margin:0;padding:6px 12px;border:1px solid var(--linea-p);border-radius:999px;background:#fff;color:var(--suave);font-family:var(--letra-registro);font-weight:600;font-size:13px;box-shadow:none}
+#view-trabajos #reg-filtros button b{margin-left:4px;font-weight:600;color:inherit}
+#view-trabajos #reg-filtros button[aria-pressed="true"]{background:var(--botella);border-color:var(--botella);color:var(--papel)}
+#view-trabajos #reg-filtros button[aria-pressed="true"] b{color:var(--papel)}
+/* Renglón de un trabajo hecho (tocar lo abre, como siempre) */
+body.cara-registro #view-trabajos #reg-list details.ap.t5,body.cara-registro #view-trabajos #reg-list details.ap.t5[open]{background:transparent;border:0;border-bottom:1px dashed var(--linea-p);border-radius:0;box-shadow:none;overflow:visible}
+body.cara-registro #view-trabajos #reg-list details.ap.t5:last-child{border-bottom:0}
+#view-trabajos #reg-list details.ap.t5>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:56px}
+#view-trabajos #reg-list details.ap.t5>summary::after{display:none}
+#view-trabajos #reg-list details.ap.t5[open]>summary{background:#FBF8F1;border-radius:16px 16px 0 0}
+#view-trabajos #reg-list details.ap.t5 .fecha{flex:none;width:38px;min-width:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;text-align:center;line-height:1.05}
+#view-trabajos #reg-list details.ap.t5 .fecha b{font-family:var(--letra-mono);font-size:18px;font-weight:600;color:var(--tinta)}
+#view-trabajos #reg-list details.ap.t5 .fecha span{font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--suave)}
+#view-trabajos #reg-list details.ap.t5 .ap-t{flex:1;min-width:0}
+#view-trabajos #reg-list details.ap.t5 .ap-t>b{font-family:var(--letra-titulo);font-weight:600;font-size:16.5px;line-height:1.2;color:var(--tinta);overflow-wrap:anywhere}
+#view-trabajos #reg-list details.ap.t5 .ap-t>span:not(.chips){display:block;font-size:12.5px;color:var(--suave)}
+#view-trabajos #reg-list details.ap.t5 .ap-t>.chips{display:block;max-width:none;margin-top:1px;font-size:11.5px;line-height:1.35}
+#view-trabajos #reg-list .t5-falta{margin-right:8px;color:var(--trigo-osc);font-weight:600}
+#view-trabajos #reg-list .t5-listo{margin-right:8px;color:var(--hoja);font-weight:600}
+#view-trabajos #reg-list .t5-m{flex:none;text-align:right}
+#view-trabajos #reg-list .t5-m b{display:block;margin-bottom:3px;font-family:var(--letra-mono);font-weight:600;font-size:15.5px;white-space:nowrap;color:var(--tinta);font-variant-numeric:tabular-nums}
+/* El trabajo abierto: estilo de registros (mismo contenido y mismos botones) */
+#view-trabajos #reg-list details.ap.t5 .ap-body{border-top:1px dashed var(--linea-p);padding:6px 12px 16px;background:#fff}
+#view-trabajos #reg-list .ap-body h3,#view-trabajos #reg-list details.sub>summary h3{background:#fff;border:1px solid var(--linea-p);border-radius:12px;color:var(--tinta);font-family:var(--letra-titulo);font-weight:600;font-size:15.5px;box-shadow:none}
+#view-trabajos #reg-list .ap-body h3.hecho,#view-trabajos #reg-list details.sub>summary h3.hecho{background:#F1F6EF;border-color:#CFE0C9;color:var(--hoja)}
+#view-trabajos #reg-list .ap-body h3.falta,#view-trabajos #reg-list details.sub>summary h3.falta{background:#FBF5E6;border-color:#E8D7AE;color:var(--trigo-osc)}
+#view-trabajos #reg-list .ap-body h3 small{font-family:var(--letra-registro);background:#fff;color:inherit;border:1px solid currentColor}
+#view-trabajos #reg-list .ap-body h3.hecho small{background:var(--hoja);border-color:var(--hoja);color:#fff}
+#view-trabajos #reg-list .ap-body .kpi{background:#FBF8F1;border:1px solid var(--linea-p);box-shadow:none}
+#view-trabajos #reg-list .ap-body .kpi b{font-family:var(--letra-mono);color:var(--tinta)}
+#view-trabajos #reg-list button.btn-const{background:var(--botella);border-color:var(--botella);color:var(--papel);border-radius:999px;box-shadow:none}
+#view-trabajos .excel-pie{margin-top:10px;padding-top:10px;border-top:1px dashed var(--linea-p)}
+#view-trabajos .excel-pie .hint{font-size:12.5px;color:var(--suave)}
+
+/* v112 · Clientes (T6): «Te deben» con «+ Nuevo» y cifras punteadas (como el resumen de Trabajos), «Con deuda» y «Al día»
+   en tarjetas blancas con renglones (nombre en Fraunces, monto en mono y sello). Tocar abre el cliente como siempre. */
+#view-clientes>.head{display:none}
+#view-clientes .t6-mayor{padding:2px 2px 12px;border-bottom:1px solid var(--linea-p)}
+#view-clientes .t6-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#view-clientes .t6-top h2{margin:0;font-family:var(--letra-titulo);font-weight:600;font-size:26px;line-height:1.15;color:var(--botella);letter-spacing:0}
+#view-clientes button.t6-pill{flex:none;width:auto;min-height:40px;height:40px;margin:0;padding:0 14px;border:1px solid var(--botella);border-radius:999px;background:#fff;color:var(--botella);font-family:var(--letra-registro);font-weight:600;font-size:14px;box-shadow:none}
+#view-clientes button.t6-pill[aria-expanded="true"]{background:var(--botella);color:var(--papel)}
+#view-clientes .t6-cifras{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin-top:8px}
+#view-clientes .t6-cifras>div{padding-right:6px;min-width:0}
+#view-clientes .t6-cifras>div+div{border-left:1px dashed #C9BDA3;padding-left:10px}
+#view-clientes .t6-cifras b{display:block;font-family:var(--letra-mono);font-weight:600;font-size:20px;line-height:1.3;white-space:nowrap;letter-spacing:-.02em;color:var(--tinta);font-variant-numeric:tabular-nums}
+#view-clientes .t6-cifras b.media{font-size:17px}
+#view-clientes .t6-cifras b.chica{font-size:14px;line-height:1.35}
+#view-clientes .t6-cifras span{display:block;font-size:12px;color:var(--suave)}
+#view-clientes .t6-cifras .cob b{color:var(--trigo-osc)}
+/* v112 (ronda final): importes muy largos (ARS de 8 cifras) en letra más chica y, si hace falta, en dos renglones; nota de la cifra; filtros que no se cortan; «Nuevo cliente» sin flecha */
+#view-clientes .t6-cifras b.mini,#view-trabajos .t5-cifras b.mini{font-size:12.5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.03em}
+#view-clientes .t6-nota{margin:6px 0 0;font-size:11.5px;color:var(--suave)}
+#view-trabajos #reg-filtros{flex-wrap:wrap;overflow:visible}
+#view-clientes #sec-nuevo-cli>h2{cursor:default;pointer-events:none}
+#view-clientes #sec-nuevo-cli>h2::after{display:none}
+#view-clientes .m-sello.sin{color:var(--suave)}
+#view-clientes #sec-nuevo-cli[hidden]{display:none!important}
+#view-clientes #sec-nuevo-cli{margin-top:12px}
+#view-clientes #sec-nuevo-cli .acciones{display:flex;gap:8px;flex-wrap:wrap}
+#view-clientes #cli-list{display:block;margin-top:0}
+#view-clientes .t6-h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 2px 6px;font-family:var(--letra-titulo);font-weight:600;font-size:17px;color:var(--tinta)}
+#view-clientes .t6-h3 small{font-family:var(--letra-registro);font-size:12.5px;font-weight:500;color:var(--suave)}
+#view-clientes .t6-card{background:#fff;border:1px solid var(--linea-p);border-radius:16px;box-shadow:0 1px 3px rgba(30,30,27,.06)}
+#view-clientes #cli-list>.empty{margin-top:12px;padding:16px 14px;font-size:14px;color:var(--suave);background:transparent}
+#view-clientes #cli-list>.empty::before{display:none}
+/* Renglón de un cliente */
+body.cara-registro #view-clientes #cli-list details.ap.t6,body.cara-registro #view-clientes #cli-list details.ap.t6[open]{background:transparent;border:0;border-bottom:1px dashed var(--linea-p);border-radius:0;box-shadow:none;overflow:visible;margin:0}
+body.cara-registro #view-clientes #cli-list details.ap.t6:last-child{border-bottom:0}
+#view-clientes #cli-list details.ap.t6>summary{display:flex;align-items:center;gap:10px;padding:12px;min-height:64px}
+#view-clientes #cli-list details.ap.t6>summary::after{display:none}
+#view-clientes #cli-list details.ap.t6[open]>summary{background:#FBF8F1}
+#view-clientes #cli-list .t6-card>details.ap.t6:first-child>summary{border-radius:16px 16px 0 0}
+#view-clientes #cli-list .t6-info{flex:1;min-width:0}
+#view-clientes #cli-list .t6-c{display:block;font-family:var(--letra-titulo);font-weight:600;font-size:16.5px;line-height:1.2;color:var(--tinta);overflow-wrap:anywhere}
+#view-clientes #cli-list .t6-d{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:var(--suave)}
+#view-clientes #cli-list .t6-m{flex:none;text-align:right}
+#view-clientes #cli-list .t6-m b{display:block;margin-bottom:3px;font-family:var(--letra-mono);font-weight:600;font-size:15.5px;white-space:nowrap;color:var(--tinta);font-variant-numeric:tabular-nums}
+#view-clientes .t6-pie{margin:2px 2px 0;font-size:12.5px;color:var(--suave)}
+#view-clientes .t6-pie[hidden]{display:none}
+#view-clientes #cli-list>.t6-h3:first-child{margin-top:0}
+/* El cliente abierto: estilo de registros (mismo contenido y mismos botones) */
+#view-clientes #cli-list details.ap.t6 .ap-body{border-top:1px dashed var(--linea-p);padding:6px 12px 16px;background:#fff}
+#view-clientes #cli-list .ap-body h3,#view-clientes #cli-list details.sub>summary h3{background:#fff;border:1px solid var(--linea-p);border-radius:12px;color:var(--tinta);font-family:var(--letra-titulo);font-weight:600;font-size:15.5px;box-shadow:none}
+#view-clientes #cli-list .ap-body h3 small{font-family:var(--letra-registro);background:#fff;color:inherit;border:1px solid currentColor}
+#view-clientes #cli-list .ap-body .kpi{background:#FBF8F1;border:1px solid var(--linea-p);box-shadow:none}
+#view-clientes #cli-list .ap-body .kpi b{font-family:var(--letra-mono);color:var(--tinta)}
+#view-clientes #cli-list details.ap:has(.cobrar-acc) .ap-body .kpi:nth-child(3){background:#FBF5E6;border-color:#E8D7AE}
+#view-clientes #cli-list details.ap:has(.cobrar-acc) .ap-body .kpi:nth-child(3) b{color:var(--trigo-osc)}
+#view-clientes #cli-list .cobrar-acc button{border-radius:999px;font-weight:600}
+#view-clientes #cli-list .btn-resumen{border-radius:999px;background:#fff;border:1px solid var(--botella);color:var(--botella);font-weight:600}
+#view-clientes #cli-list .ap-body .fila{border-radius:0;border:0;border-top:1px dashed var(--linea-p);background:transparent}
+#view-clientes #cli-list .chip-b.bad{color:var(--trigo-osc);border-color:currentColor;background:#fff}
+#view-clientes #cli-list .chip-b.done{color:var(--hoja);border-color:currentColor;background:#fff}
+#view-clientes #cli-list .mon .ch[aria-pressed="true"]{background:var(--botella);border-color:var(--botella);color:var(--papel)}
+/* Números del mes: cifras en mono */
+#view-clientes #mes-kpis .kpi b{font-family:var(--letra-mono);font-weight:600}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -1518,13 +2149,13 @@ nav.tabs a.tab-hoy.viejos .burbuja::after{content:"";position:absolute;top:-2px;
   <div class="wrap">
     <button type="button" class="btn-mio" id="btn-mio" aria-label="Tus datos: nombre, equipo y copia de seguridad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
     <div class="marca-fila">
-      <span class="marca-logo" aria-hidden="true"><svg viewBox="0 0 40 40"><g fill="none" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"><path d="M13 13l14 14M27 13 13 27"/></g><g fill="#A5D6A7" stroke="#2E7D32" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><circle cx="30" cy="10" r="6.5"/><circle cx="10" cy="30" r="6.5"/><circle cx="30" cy="30" r="6.5"/></g><g fill="#1B5E20"><rect class="hel" x="5" y="9" width="10" height="2" rx="1"/><rect class="hel" x="25" y="9" width="10" height="2" rx="1"/><rect class="hel" x="5" y="29" width="10" height="2" rx="1"/><rect class="hel" x="25" y="29" width="10" height="2" rx="1"/></g><rect x="14.5" y="14.5" width="11" height="11" rx="3.5" fill="#2E7D32"/><circle cx="20" cy="20" r="2.2" fill="#FFB300"/></svg></span>
-      <h1 class="marca">Tirada</h1>
+      <span class="marca-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#F7F3EA" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 8l8 8M16 8l-8 8"/></svg></span>
+      <div class="marca-txt"><h1 class="marca" id="marca-tit">Tirada</h1>
+      <div class="eyebrow">Caldos, vuelos y registros para droneros<span id="marca-nom"></span></div></div>
     </div>
-    <div class="eyebrow">Caldos, vuelos y registros para droneros<span id="marca-nom"></span></div>
     <nav class="tabs" aria-label="Secciones">
       <a href="#trabajos" id="tab-trabajos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></svg>Trabajos<span class="cnt" id="ag-cnt" hidden>0</span></a>
-      <a href="#calculadora" id="tab-calculadora"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.4 8.5 7.2 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg><span class="l">Calculadora</span><span class="s">Caldo</span></a>
+      <a href="#calculadora" id="tab-calculadora"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.4 8.5 7.2 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg><span class="l">Caldo</span><span class="s">Caldo</span></a>
       <a href="#hoy" id="tab-hoy" class="tab-hoy"><span class="burbuja"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M8 3v4l-4 11a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L16 7V3"/><path d="M6.5 14h11"/></svg></span>Hoy<span class="cnt" id="hoy-cnt" hidden>0</span></a>
       
       <a href="#vuelo" id="tab-vuelo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></svg>Vuelo</a>
@@ -1640,7 +2271,7 @@ nav.tabs a.tab-hoy.viejos .burbuja::after{content:"";position:absolute;top:-2px;
   <div class="head head-hoy">
     <div>
       <h2 style="margin:0">Lo de hoy</h2>
-      <p>Lo que vas a hacer hoy: los mixers para ir tildando, la logística, los avisos de la mezcla y el registro. En Caldo armá la mezcla y tocá «Agregar a lo de hoy».</p>
+      <p>Lo que vas a hacer hoy: los mixers para ir tildando, la logística, los avisos de la mezcla y el registro. En Caldo armá la mezcla y tocá «Agregar a hoy».</p>
     </div>
   </div>
   <div class="reg-list" id="hoy-list"></div>
@@ -1809,10 +2440,15 @@ nav.tabs a.tab-hoy.viejos .burbuja::after{content:"";position:absolute;top:-2px;
       <p>Arriba lo que te pidieron, ordenado por fecha. Abajo lo que ya hiciste, con lo que falta de cada uno: cobro, receta, limpieza y resultado.</p>
     </div>
   </div>
+  <!-- v112 (T5): resumen del mes (de las aplicaciones guardadas) y el botón Excel de siempre (#btn-excel, mismo onclick) -->
+  <div class="t5-mayor" id="t5-mes">
+    <div class="t5-top"><h2 id="t5-mes-tit">Este mes</h2><button class="t5-pill" id="btn-excel" type="button" aria-label="Descargar todo en Excel" title="Descargar todo en Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>Excel</button></div>
+    <div class="t5-cifras" id="t5-cifras"></div>
+  </div>
 
 
   <section data-pliega="abierta" id="sec-pend" class="card banda">
-    <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 15l2.5 2.5L16 12"/></svg><span class="t">Trabajos pendientes<small class="res" id="res-pend"></small></span><span class="n">1</span></h2>
+    <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 15l2.5 2.5L16 12"/></svg><span class="t">Pendientes<small class="res" id="res-pend"></small></span><span class="n">1</span><small class="t5-res" id="t5-pend-res"></small></h2><!-- v112 (T5): «Pendientes» (antes «Trabajos pendientes») y su resumen siempre a la vista -->
     <p class="que">Cuando un cliente te llama, cargalo acá. Rojo: atrasado. Naranja: hoy. Azul: esta semana. Al guardar la aplicación en el registro, el pedido se marca hecho solo.</p>
     <div id="ped-res"></div>
     <div class="reg-list" id="ped-list"></div>
@@ -1834,14 +2470,13 @@ nav.tabs a.tab-hoy.viejos .burbuja::after{content:"";position:absolute;top:-2px;
     <div id="ped-hechos"></div>
   </section>
 
-  <section data-pliega class="card banda" id="sec-hechos">
-    <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></svg><span class="t">Hechos<small class="res" id="res-hechos"></small></span><span class="n" id="reg-cnt">0</span></h2>
+  <section data-pliega="abierta" class="card banda" id="sec-hechos"><!-- v112 (T5): «Hechos» arranca abierto, como el diseño -->
+    <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></svg><span class="t">Hechos<small class="res" id="res-hechos"></small></span><span class="n" id="reg-cnt">0</span><small class="t5-res" id="t5-hech-res"></small></h2>
     <p class="que">Cada aplicación guardada, con su planilla, cobro, receta agronómica, limpieza, lluvia y resultado. ○ Por hacer · ✓ Hecho. Arriba, los botones filtran lo que te falta.</p>
     <div class="filtros" id="reg-filtros" role="group" aria-label="Filtrar trabajos hechos"></div>
     <div class="reg-list" id="reg-list"></div>
     <div class="excel-pie">
-      <div class="acciones" style="margin-top:0;margin-bottom:6px"><button class="ghost" id="btn-excel" type="button">Descargar todo en Excel</button></div>
-      <p class="hint" style="margin:0">Te pide confirmar y va a Descargas. En iPhone elegí «Guardar en Archivos». <span class="status" id="store-status">Conectando…</span></p>
+      <p class="hint" style="margin:0">«Excel», arriba, baja todo: te pide confirmar y va a Descargas. En iPhone elegí «Guardar en Archivos». <span class="status" id="store-status">Conectando…</span></p>
     </div>
   </section>
 </div>
@@ -1854,18 +2489,26 @@ nav.tabs a.tab-hoy.viejos .burbuja::after{content:"";position:absolute;top:-2px;
       <p>Cada cliente con sus lotes (cargados una vez, con el KML) y su cuenta: hectáreas aplicadas, lo cobrado y lo que falta cobrar.</p>
     </div>
   </div>
+  <!-- v112 (T6): «Te deben» con «+ Nuevo» (abre #sec-nuevo-cli) y las cifras: a cobrar (todos los meses), cuántos deben y cuántos clientes -->
+  <div class="t6-mayor" id="t6-top">
+    <div class="t6-top"><h2>Te deben</h2><button class="t6-pill" id="t6-nuevo" type="button" aria-controls="sec-nuevo-cli" aria-expanded="false">+ Nuevo</button></div>
+    <div class="t6-cifras" id="t6-cifras"></div>
+    <p class="t6-nota">No entran los trabajos sin cliente.</p><!-- v112 (ronda final): para que no se confunda con el «a cobrar» de Trabajos -->
+  </div>
   <div class="kpis" id="cli-kpis" style="margin:0" hidden></div>
-  <div class="reg-list" id="cli-list"></div>
-  <section data-pliega class="card banda" id="sec-nuevo-cli">
+  <!-- v112 (T6): el formulario de nuevo cliente pasa arriba de la lista y se ve solo al tocar «+ Nuevo» (o si todavía no hay clientes) -->
+  <section data-pliega="abierta" class="card banda" id="sec-nuevo-cli" hidden>
     <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c1-4 4-6 7-6 1.5 0 3 .5 4.2 1.4M18 14v6M15 17h6"/></svg><span class="t">Nuevo cliente</span></h2>
     <div class="grid g4">
       <label class="span2 req" for="c-nombre"><span class="lt">Nombre <b class="rq">obligatorio</b></span><input id="c-nombre" type="text" placeholder="Ej.: Estancia La Paz"></label>
       <label for="c-tel">Teléfono<input id="c-tel" type="tel"></label>
       <label for="c-precio">Precio por ha<input id="c-precio" type="text" min="0" step="any" inputmode="decimal" autocomplete="off"></label>
     </div>
-    <div class="acciones"><button id="btn-cli-add" type="button">Agregar cliente</button></div>
+    <div class="acciones"><button id="btn-cli-add" type="button">Agregar cliente</button><button class="ghost" id="t6-nuevo-x" type="button">Cancelar</button></div>
   </section>
-  <section data-pliega class="card banda">
+  <div class="reg-list" id="cli-list"></div>
+  <p class="t6-pie" id="t6-pie">Tocá un cliente para ver sus lotes, sus trabajos y mandarle el resumen por WhatsApp.</p>
+  <section data-pliega class="card banda" id="sec-mes-cli">
     <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="t">Números del mes</span></h2>
     <p class="que">Sale solo de lo guardado: hectáreas, facturado, cobrado y lo que falta. Mes por mes.</p>
     <div class="kpis" id="mes-kpis" style="margin-bottom:12px"></div>
@@ -2950,12 +3593,19 @@ const abiertosCli=new Set();
 function renderClientes(){
   let pendTot=0, haTot=0, factTot=0; CLIENTES.forEach(c=>{const k=cuentaCliente(c.id);pendTot+=k.pend;haTot+=k.ha;factTot+=k.fact});
   $("cli-kpis").innerHTML=[[CLIENTES.length,"Clientes"],[nf(haTot,0)+" ha","Aplicadas"],[nf(factTot,0),"Facturado"],[nf(pendTot,0),"Falta cobrar"]].map(([v,t])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
-  if(!CLIENTES.length){$("cli-list").innerHTML=`<div class="empty">Todavía no hay clientes. Agregá el primero abajo.</div>`;return}
-  const K=Object.fromEntries(CLIENTES.map(c=>[c.id,cuentaCliente(c.id)]));
+  // v112 (T6): las cifras de «Te deben» y el formulario nuevo (visible si no hay clientes)
+  const K=Object.fromEntries(CLIENTES.map(c=>[c.id,cuentaCliente(c.id)])); try{pintarCifrasT6(K); nuevoCliT6()}catch(_){}
+  if(!CLIENTES.length){$("cli-list").innerHTML=`<div class="empty">Todavía no hay clientes. Cargá el primero acá arriba.</div>`;return}
   // Los que deben, arriba (el que debe hace más tiempo primero); después, por nombre
   const orden=[...CLIENTES].sort((a,b)=>{const x=K[a.id],y=K[b.id],dx=x.pend>0.5,dy=y.pend>0.5; if(dx!==dy) return dx?-1:1; if(dx&&x.dias!==y.dias) return (y.dias||0)-(x.dias||0); return (a.nombre||"").localeCompare(b.nombre||"")});
-  $("cli-list").innerHTML=orden.map(c=>{
+  // v112 (T6): dos tarjetas, «Con deuda» (la más vieja primero, el mismo orden de siempre) y «Al día»
+  const nDeb=orden.filter(c=>K[c.id].pend>0.5).length;
+  $("cli-list").innerHTML=orden.map((c,i)=>{
     const k=K[c.id], m=c.moneda||"USD", ab=abiertosCli.has(c.id), wa=telWa(c.telefono);
+    const deb=k.pend>0.5, cab=i===0&&deb?`<div class="t6-h3">Con deuda <small>la más vieja primero</small></div><div class="t6-card">`:(i===nDeb?`${nDeb?"</div>":""}<div class="t6-h3">Al día</div><div class="t6-card">`:"");
+    const lsn=(c.lotes||[]).map(l=>l.nombre||"Lote"), lts=!lsn.length?"Sin lotes":lsn.length===1?lsn[0]:lsn.length===2?lsn.join(" y "):`${lsn.length} lotes`;
+    const sinP=!deb&&k.ap.length>0&&!(k.fact>0); // v112 (ronda final): trabajos sin precio → «Sin precio», como en Trabajos
+    const sello=sinP?`<span class="m-sello sin">Sin precio</span>`:!deb?`<span class="m-sello ok">Al día</span>`:k.dias==null?`<span class="m-sello acob">A cobrar</span>`:`<span class="m-sello ${k.dias>5?"hoy":"acob"}">${k.dias<=0?"Hoy":`Hace ${k.dias} día${k.dias===1?"":"s"}`}</span>`;
     const chips=k.pend>0.5?`<span class="chip pend">Debe ${plata(k.pend,m)}</span>${k.dias!=null?`<span class="chip ${k.dias>30?"bad":"pend"}">hace ${k.dias} día${k.dias===1?"":"s"}</span>`:""}`:`<span class="chip done">Al día</span>`;
     const lotes=(c.lotes||[]).map(l=>{const A=apsLote(c,l), u=A[0], car=A.find(e=>e.carenciaHasta&&diasHasta(e.carenciaHasta)>=0);
       const g0=A[0]?modosAp(A[0]):[], g1=A[1]?modosAp(A[1]):[], rep=g0.filter(g=>g1.includes(g));
@@ -2971,10 +3621,10 @@ function renderClientes(){
         </div>
         <button class="ghost danger" type="button" data-act="del-lote" data-lote="${esc(l.id)}">Quitar lote</button>
       </div></details>`}).join("");
-    return `<details class="ap" data-cli="${esc(c.id)}"${ab?" open":""}><summary>
-      <div class="fecha"><b>${(c.lotes||[]).length}</b><span>lotes</span></div>
-      <div class="ap-t"><b>${esc(c.nombre)}</b><span>${nf(k.ha,1)} ha aplicadas · ${k.ap.length} aplicaci${k.ap.length===1?"ón":"ones"}</span></div>
-      <div class="chips">${chips}</div></summary>
+    // v112 (T6): renglón del diseño: nombre en Fraunces, lotes · ha aplicadas · trabajos, y a la derecha lo que debe (k.pend, la misma cuenta de siempre) con su sello
+    return cab+`<details class="ap t6" data-cli="${esc(c.id)}"${ab?" open":""}><summary>
+      <div class="t6-info"><b class="t6-c">${esc(c.nombre)}</b><span class="t6-d">${esc(lts)} · ${nf(k.ha,1)} ha · ${k.ap.length} trabajo${k.ap.length===1?"":"s"}</span></div>
+      <div class="t6-m"><b>${sinP?"–":plata(deb?k.pend:0,m)}</b>${sello}</div></summary>
       <div class="ap-body">
         <div class="cli-contacto">
           ${wa?`<a class="btn-c" href="tel:+${wa}">Llamar</a><a class="btn-c" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>${telDudoso(c.telefono)?`<p class="hint" style="margin:0">Revisá el teléfono (en Datos): escribilo con la característica, sin el 0 y sin el 15. Ej.: 2244 456789.</p>`:""}`:`<p class="hint" style="margin:0">Cargá el teléfono (en Datos) para llamarlo o escribirle desde acá.</p>`}
@@ -3006,7 +3656,7 @@ function renderClientes(){
         </div>
         <p class="hint" style="margin:6px 0 0">Se guarda solo al salir de cada casillero.</p>
         <div class="acciones"><button class="ghost danger" type="button" data-act="del-cli">Borrar cliente</button></div>
-      </div></details>`}).join("");
+      </div></details>`}).join("")+"</div>"; // v112 (T6): cierra la última tarjeta
   document.querySelectorAll("#cli-list details.ap").forEach(d=>{plegarH3(d.querySelector(".ap-body"),"cli|"+d.dataset.cli);
     const id=d.dataset.cli; if(K[id].pend>0.5&&![...subAbiertos].some(x=>x.startsWith("cli|"+id+"|"))){const cu=d.querySelector('details.sub[data-k="cli|'+id+'|Cuenta"]');if(cu)cu.open=true}});
 }
@@ -3073,7 +3723,7 @@ $("cli-rap-n").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefau
 $("btn-cli-add").onclick=async()=>{
   const nombre=$("c-nombre").value.trim(); if(!nombre){avisar("Poné el nombre del cliente.",true);return}
   const id=nuevoId("cli");
-  try{await guardar("clientes",id,{nombre,telefono:$("c-tel").value,precioHa:$("c-precio").value,moneda:"USD",notas:"",lotes:[]});abiertosCli.add(id);$("c-nombre").value="";$("c-tel").value="";$("c-precio").value="";avisar(`Cliente «${nombre}» agregado ✓`)}catch(_){avisar("No se pudo agregar.",true)}
+  try{await guardar("clientes",id,{nombre,telefono:$("c-tel").value,precioHa:$("c-precio").value,moneda:"USD",notas:"",lotes:[]});abiertosCli.add(id);$("c-nombre").value="";$("c-tel").value="";$("c-precio").value="";avisar(`Cliente «${nombre}» agregado ✓`);try{nuevoCliT6(false); const d=document.querySelector(`#cli-list details.ap[data-cli="${id}"]`); if(d){d.open=true; d.scrollIntoView({block:"nearest",behavior:"smooth"})}}catch(_){} /* v112 (T6): se cierra el formulario y el cliente nuevo queda abierto en la lista, para cargarle los lotes */}catch(_){avisar("No se pudo agregar.",true)}
 };
 
 // ================= Agenda: pedidos y números del mes =================
@@ -3096,13 +3746,19 @@ function renderAgenda(){
   const pend=pendientes(), urg=pend.filter(p=>{const d=diasHasta(p.fecha);return d!=null&&d<=0}).length, atr=pend.filter(p=>{const d=diasHasta(p.fecha);return d!=null&&d<0}).length, haP=pend.reduce((a,p)=>a+num(p.ha),0);
   $("ag-cnt").textContent=urg; $("ag-cnt").hidden=!urg;
   $("ped-res").innerHTML=pend.length?`<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><b>${pend.length}</b><span>Pendientes</span></div><div class="kpi"><b>${nf(haP,0)} ha</b><span>Por hacer</span></div><div class="kpi"${atr?' style="background:var(--err-bg);color:var(--err-fg)"':urg?' style="background:var(--warn-bg);color:var(--warn-fg)"':""}><b>${urg}</b><span>Hoy o atrasados</span></div></div>`:"";
+  // v112 (T5): renglón del diseño: cliente, sello de la fecha, lote · ha, «Aplicar» y el menú ⋮ con «Ya está» y «Borrar»
+  // (mismos data-act: el mismo manejador de siempre, con el doble toque y el deshacer)
   $("ped-list").innerHTML=pend.length?pend.map(p=>{
-    const q=cuandoPed(p.fecha), [,m,d]=(p.fecha||"--").split("-");
-    return `<div class="ped ${q.cls}" data-ped="${esc(p.id)}">
-      <div class="top"><div class="cuando"><b>${esc(d||"–")}</b>${MES3[+m-1]||""}</div>
-      <div class="pt"><b>${esc(nombreCorto(p.recetaNombre)||"Aplicación")}</b><span>${esc([p.clienteNombre,p.loteNombre,has(p.ha)?nf(num(p.ha),1)+" ha":""].filter(Boolean).join(" · "))}</span><em>${esc(q.txt)}</em></div></div>
-      ${has(p.nota)?`<div class="nota">${esc(p.nota)}</div>`:""}
-      <div class="acc"><button class="go" type="button" data-act="aplicar">Aplicar</button><button class="ghost" type="button" data-act="hecho">Ya está</button><button class="ghost danger" type="button" data-act="borrar">Borrar</button></div>
+    const q=cuandoPed(p.fecha), [,m,d]=(p.fecha||"--").split("-"), dd=diasHasta(p.fecha), rec=nombreCorto(p.recetaNombre);
+    const sel=dd==null?["","Sin fecha"]:dd<0?["atr",q.txt]:dd===0?["hoy","Hoy"]:dd===1?["ok","Mañana"]:["ok",`${(DIAS[new Date(p.fecha+"T12:00:00").getDay()]||"").slice(0,3)} ${d}`];
+    return `<div class="ped t5 ${q.cls}" data-ped="${esc(p.id)}">
+      <div class="t5-info"><div class="t5-c">${esc(p.clienteNombre||rec||"Aplicación")}</div>
+      <div class="t5-d"><span class="m-sello ${sel[0]}" title="${esc(q.txt)}">${esc(sel[1])}</span>${esc([p.loteNombre,has(p.ha)?nf(num(p.ha),1)+" ha":""].filter(Boolean).join(" · "))}</div>
+      ${p.clienteNombre&&rec?`<div class="t5-r">${esc(rec)}</div>`:""}
+      ${has(p.nota)?`<div class="nota">${esc(p.nota)}</div>`:""}</div>
+      <button class="go t5-apl" type="button" data-act="aplicar">Aplicar</button>
+      <button class="t5-mas" type="button" data-mas aria-haspopup="true" aria-expanded="false" aria-label="Más: ya está o borrar">⋮</button>
+      <div class="t5-menu" hidden><button class="ghost" type="button" data-act="hecho">Ya está</button><button class="ghost danger" type="button" data-act="borrar">Borrar</button></div>
     </div>`}).join("")
     :`<div class="empty"><b>No hay trabajos pendientes.</b><br>Cuando te pidan una aplicación, tocá «+ Nuevo pedido».</div>`;
   const hechos=PEDIDOS.filter(p=>p.estado==="hecho").sort((a,b)=>(b.hechoFecha||"").localeCompare(a.hechoFecha||"")).slice(0,15);
@@ -3622,7 +4278,8 @@ function refrescarTarjeta(id,en){
   const b=card.querySelector('[data-act="cobrar"]'), cob=co.estado==="cobrado";
   if(b){b.textContent=cob?"Marcar pendiente":"Marcar cobrado"; b.className=cob?"ghost":"sec";
     const g=b.closest(".grid"), stx=g&&g.querySelector("small.status"); if(stx){stx.textContent=cob?"Cobrado":"Pendiente"; const tb=stx.parentElement.querySelector("b"); if(tb) tb.textContent=plata(num(co.precioHa)*calcular(normalizar(en.st||{})).ha,co.moneda||"USD")}}
-  const ch=card.querySelector("summary .chips"); if(ch) ch.innerHTML=chipsAp(en);
+  const ch=card.querySelector("summary .chips"); if(ch) ch.innerHTML=faltaT5(en); // v112 (T5): el renglón muestra lo que falta y, aparte, el importe con su sello
+  const mt=card.querySelector("summary .t5-m"); if(mt) mt.innerHTML=montoT5(en);
 }
 let regEspera=false, regOcupa=0, regDedo=false;
 function regQuieto(){
@@ -3642,10 +4299,12 @@ function renderRegistro(){
   if(!lista.length){filtroH="todas";return renderRegistro()}
   $("reg-list").innerHTML=lista.map(e=>{
     const s=e.st||{}, [y,m,d]=(s.fecha||"--").split("-"), mes=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+m-1]||"";
-    return `<details class="ap" data-id="${esc(e.id)}"${abiertos.has(e.id)?" open":""}><summary>
-      <div class="fecha"><b>${esc(d||"")}</b><span>${mes} ${esc((y||"").slice(2))}</span></div>
-      <div class="ap-t"><b>${esc(nombreCorto(s.nombre)||"Aplicación")}</b><span>${esc([(e.cliente&&e.cliente.nombre)||s.lote,nf(num(s.ha),1)+" ha"].filter(Boolean).join(" · "))}</span></div>
-      <div class="chips">${chipsAp(e)}</div></summary>
+    // v112 (T5): renglón del diseño: fecha (el año solo si no es el actual), cliente, lote · receta · ha, lo que falta y, a la derecha, el importe con su sello
+    const cli=e.cliente&&e.cliente.nombre, rec=nombreCorto(s.nombre);
+    return `<details class="ap t5" data-id="${esc(e.id)}"${abiertos.has(e.id)?" open":""}><summary>
+      <div class="fecha"><b>${esc(d||"")}</b><span>${mes}${y&&y!==hoy().slice(0,4)?" "+esc(y.slice(2)):""}</span></div>
+      <div class="ap-t"><b>${esc(cli||rec||"Aplicación")}</b><span>${esc([s.lote,cli?rec:"",nf(num(s.ha),1)+" ha"].filter(Boolean).join(" · "))}</span><span class="chips">${faltaT5(e)}</span></div>
+      <div class="t5-m">${montoT5(e)}</div></summary>
       <div class="ap-body">${abiertos.has(e.id)?detalle(e):""}</div></details>`}).join("");
 }
 $("reg-filtros").addEventListener("click",e=>{const b=e.target.closest("[data-filtro]");if(!b||b.disabled)return;filtroH=filtroH===b.dataset.filtro?"todas":b.dataset.filtro;renderRegistro()});
@@ -3754,16 +4413,17 @@ function verEnHoy(id){
   location.hash="#hoy";
   setTimeout(()=>{const c=[...document.querySelectorAll("#hoy-list .hoy-card")].find(x=>x.dataset.hoy===id); if(c){const d=c.closest("details"); if(d) d.open=true; c.scrollIntoView({block:"center"})}},80);
 }
-function activarHoy(h){hoyActivo=h.id; sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),fecha:fechaHoyDe(h)}; cargarCamposHoy(); renderHoy(); renderPanel()} // v111: un trabajo de otro día conserva su fecha
+// v112 (T4, ronda 2): sh también suma climaVuelo (ráfagas, Kp y lluvia del pronóstico), así al reabrir la app queda igual que antes de cerrarla
+function activarHoy(h){hoyActivo=h.id; sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),...(h.climaVuelo||{}),fecha:fechaHoyDe(h)}; cargarCamposHoy(); renderHoy(); renderPanel()} // v111: un trabajo de otro día conserva su fecha
 function renderHoy(){
   const L=deHoy();
   // v111 (ronda 1): el número cuenta solo lo de hoy; si quedó algo sin guardar de otro día, va un puntito aparte
   {const nH=L.filter(x=>!hoyViejo(x)).length, nV=L.length-nH; $("hoy-cnt").textContent=nH; $("hoy-cnt").hidden=!nH;
    $("tab-hoy").classList.toggle("viejos",nV>0); $("tab-hoy").title=nV?`Quedaron ${nV} sin guardar de otros días`:""}
   // v111: al elegir con cuál trabajar, primero lo de hoy sin guardar; lo que quedó de otro día va después
-  if(!L.find(h=>h.id===hoyActivo)){const h=L.find(x=>!x.registrado&&!hoyViejo(x))||L.find(x=>!x.registrado)||L[0]; if(h){hoyActivo=h.id;sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),fecha:fechaHoyDe(h)};cargarCamposHoy()} else {hoyActivo=null;sh=null}}
+  if(!L.find(h=>h.id===hoyActivo)){const h=L.find(x=>!x.registrado&&!hoyViejo(x))||L.find(x=>!x.registrado)||L[0]; if(h){hoyActivo=h.id;sh={...clone(VACIA),...clone(h.st||{}),...(h.campo||{}),...(h.climaVuelo||{}),fecha:fechaHoyDe(h)};cargarCamposHoy()} else {hoyActivo=null;sh=null}}
   try{renderPanel()}catch(_){}
-  if(!L.length){$("hoy-list").innerHTML=`<div class="empty"><b>Todavía no agregaste nada para hoy.</b><br>En Caldo armá la mezcla y tocá «Agregar a lo de hoy».<br><button type="button" class="sec" style="margin-top:12px" onclick="location.hash='#calculadora'">Ir a Caldo</button></div>`;return}
+  if(!L.length){$("hoy-list").innerHTML=`<div class="empty"><b>Todavía no agregaste nada para hoy.</b><br>En Caldo armá la mezcla y tocá «Agregar a hoy».<br><button type="button" class="sec" style="margin-top:12px" onclick="location.hash='#calculadora'">Ir a Caldo</button></div>`;return}
   const tarjeta=h=>{
     const s=h.st||{}, r=calcular(s), M=r.mixer, n=M&&M.n?M.n:0, hechos=new Set(h.hechos||[]), listo=n>0&&hechos.size>=n, act=h.id===hoyActivo;
     const sub=esc([h.cliente,s.lote,nf(r.ha,1)+" ha",nf(r.caldoHa,1)+" L/ha"].filter(Boolean).join(" · "));
@@ -3859,7 +4519,8 @@ async function mixerListo(){
   const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
   const cg=CG; setTimeout(()=>{if(CG===cg)cerrarCarga()},red?700:1300); // v111: no cierra otro mixer que se haya abierto mientras tanto
   if(!h) return; const set=new Set(h.hechos||[]); set.add(i);
-  try{await parchear("hoy",hid,{hechos:[...set].sort((a,b)=>a-b)})}catch(_){avisar("No se pudo guardar.",true)}
+  const hh={...(h.hechosHora||{}),[i]:horaAhora()}; // v112 (T3): se anota la hora de cada mixer para mostrar «✓ Cargado 09:40»
+  try{await parchear("hoy",hid,{hechos:[...set].sort((a,b)=>a-b),hechosHora:hh})}catch(_){avisar("No se pudo guardar.",true)}
 }
 // ---- Voz: lee cada paso (producto y cantidad) para no tener que mirar el celu
 let cgVoz=(()=>{try{return localStorage.getItem("tirada_voz")!=="0"}catch(_){return true}})();
@@ -4088,14 +4749,14 @@ async function renderPron(){
     const viejo=PRON_GUARD; PRON_OK=!viejo; $("btn-traer").hidden=false; // v111: si es el guardado, queda como «sin señal» para reintentar al volver internet (G4)
     vueloManual(!!viejo);
     // v111 (ronda 1): si el guardado ya no tiene horas por delante, no se dice «no hay horas buenas»
-    if(viejo&&!hs.length){box.innerHTML=`<div class="alert info pron-viejo"><b>Sin pronóstico (sin señal)</b>El último que se bajó (${horaPron(viejo)}) ya no tiene horas por delante. Cuando vuelva internet, tocá «Probar de nuevo». Mientras, poné lo que marca el dron en «En el lote ahora», acá abajo.<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`; return}
+    if(viejo&&!hs.length){box.innerHTML=`<div class="alert info pron-viejo"><b>Sin pronóstico (sin señal)</b>El último que se bajó (${horaPron(viejo)}) ya no tiene horas por delante. Cuando vuelva internet, tocá «Probar de nuevo». Mientras, poné lo que marca el dron en «Lo que marca tu dron», acá abajo.<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`; return}
     const dias=[...new Set(hs.map(h=>h.fecha))];
     const rango=v=>`${nomDia(v[0].fecha).toLowerCase()} de ${v[0].hora} a ${v[1].hora+1} h`;
     const buenas=dias.flatMap(f=>ventanas(hs.filter(h=>h.fecha===f),"ok")).filter(v=>v[1].hora-v[0].hora>=1);
     const regular=dias.flatMap(f=>ventanas(hs.filter(h=>h.fecha===f&&h.hora<20),"warn"));
     const top=buenas.length?["ok","✓ Mejor ventana: "+rango(buenas[0]),buenas.length>1?"También: "+buenas.slice(1,3).map(rango).join(" · "):""]
       :regular.length?["warn","⚠ Sin horas ideales. Con cuidado: "+rango(regular[0]),"Mirá en qué falla cada hora tocándola."]:["bad","✕ No hay horas buenas para volar en los próximos días",""];
-    box.innerHTML=(viejo?`<div class="alert info pron-viejo"><b>Pronóstico ${horaPron(viejo)} (sin señal)</b>Es el último que se bajó. Si el dron marca otra cosa, ponelo en «En el lote ahora», acá abajo.<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`:"")+`<div class="pron-top ${top[0]}">${esc(top[1])}${top[2]?`<small>${esc(top[2])}</small>`:""}</div>`+dias.map(f=>{const hd=hs.filter(h=>h.fecha===f), vb=ventanas(hd,"ok").filter(v=>v[1].hora-v[0].hora>=1);
+    box.innerHTML=(viejo?`<div class="alert info pron-viejo"><b>Pronóstico ${horaPron(viejo)} (sin señal)</b>Es el último que se bajó. Si el dron marca otra cosa, ponelo en «Lo que marca tu dron», acá abajo.<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`:"")+`<div class="pron-top ${top[0]}">${esc(top[1])}${top[2]?`<small>${esc(top[2])}</small>`:""}</div>`+dias.map(f=>{const hd=hs.filter(h=>h.fecha===f), vb=ventanas(hd,"ok").filter(v=>v[1].hora-v[0].hora>=1);
       return `<div class="dia"><b>${nomDia(f)}</b><span>${vb.length?"Buenas: "+vb.map(v=>v[0].hora+" a "+(v[1].hora+1)+" h").join(", "):"Sin horas ideales"}</span><div class="horas">${hd.map(h=>`<button type="button" class="hr ${h.sev}${horaSel===h.t?" sel":""}" data-t="${h.t}">${h.hora} h<small>💨 ${Math.round(num(h.s.viento))}/${Math.round(num(h.s.rafagas))}</small></button>`).join("")}</div></div>`}).join("")
       +'<p class="leyenda"><span class="ly ok">Se puede</span><span class="ly warn">Con cuidado</span><span class="ly bad">No volar</span><span>💨 viento / ráfagas en km/h · Open-Meteo y NOAA (Kp)</span></p>';
     box.dataset.k=lat+","+lon;
@@ -4105,7 +4766,7 @@ async function renderPron(){
 function vueloManual(on){const s2=$("v-res").closest("section"); if(!s2) return;
   if(!on&&s2.contains(document.activeElement)) return; // no se esconde mientras se está escribiendo
   s2.hidden=!on; const eq=document.querySelector("#equipo summary .n"); if(eq) eq.textContent=on?"3":"2"}
-const sinPronHTML=()=>`<div class="alert info"><b>${navigator.onLine===false?"Sin señal: no se pudo traer el pronóstico":"No se pudo traer el pronóstico"}</b>${navigator.onLine===false?"Cuando vuelva internet, tocá «Probar de nuevo».":"Puede ser la señal, o que esta página no tenga permiso para salir a internet."} Mientras, poné lo que marca el dron en «En el lote ahora», acá abajo.${navigator.onLine===false?"":" O abrilo en «Ver en otras páginas»."}<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`; // v111: el aviso manda a «En el lote ahora», que ahora se muestra (G4)
+const sinPronHTML=()=>`<div class="alert info"><b>${navigator.onLine===false?"Sin señal: no se pudo traer el pronóstico":"No se pudo traer el pronóstico"}</b>${navigator.onLine===false?"Cuando vuelva internet, tocá «Probar de nuevo».":"Puede ser la señal, o que esta página no tenga permiso para salir a internet."} Mientras, poné lo que marca el dron en «Lo que marca tu dron», acá abajo.${navigator.onLine===false?"":" O abrilo en «Ver en otras páginas»."}<button type="button" class="sec" data-reint="1" style="margin-top:10px;width:100%">Probar de nuevo</button></div>`; // v111: el aviso manda a «En el lote ahora», que ahora se muestra (G4)
 window.addEventListener("online",()=>{if(PRON_OK===false&&vistaAct==="vuelo") renderPron()});
 $("v-pron").addEventListener("click",e=>{
   if(e.target.closest("[data-reint]")){PRON_OK=null; renderPron(); return}
@@ -4323,6 +4984,9 @@ function ruta(){
   VISTAS.forEach(n=>{$("view-"+n).hidden=n!==v;$("tab-"+n).removeAttribute("aria-current")});
   if(v==="vuelo"){try{loteHoyVuelo()}catch(_){} const {lat,lon}=coordsVuelo();if($("v-pron").dataset.k!==lat+","+lon||!PRON[lat.toFixed(3)+","+lon.toFixed(3)])renderPron()}
   $("tab-"+v).setAttribute("aria-current","page");
+  // v112: dos caras del diseño (campo: blanco y Atkinson; registros: papel y Fraunces) y título de la sección en registros
+  {const reg=v==="trabajos"||v==="clientes"; document.body.classList.toggle("cara-campo",!reg); document.body.classList.toggle("cara-registro",reg);
+   const t=$("marca-tit"); if(t) t.textContent=reg?(v==="trabajos"?"Trabajos":"Clientes"):"Tirada"}
   if(porTab&&vistaAct!==v) scrollTo(0,SCROLL[v]||0);
   if(v==="calculadora"&&vistaAct!==v) setTimeout(()=>{resumenes();abrirFalta()},60);
   porTab=false; SCROLL._y=undefined; vistaAct=v; pantallaPrendida();
@@ -4634,7 +5298,7 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v111"; // v111 (ronda 1): tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v112"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -4744,11 +5408,13 @@ $("v-pron").addEventListener("click",e=>{
   try{renderCal()}catch(_){}
 })();
 // Misma regla que el pronóstico: de 20 h en adelante (o antes de las 6) nunca es "verde"
+// v112 (T3, ronda 2): la cuenta de la regla nocturna, aparte para que Hoy use la misma. Mismos umbrales (20 y 6) y mismo texto; devuelve el motivo o ""
+function vueloNocheHr(hr){return hr>=20||hr<6?`${hr>=20?"Cae el sol":"De noche"}: riesgo de inversión térmica y deriva`:""}
 function vueloNoche(){
-  const hr=horaSel?+horaSel.slice(11,13):new Date().getHours(), sem=$("v-res").querySelector(".semaforo.ok");
-  if(!sem||(hr<20&&hr>=6)) return;
+  const hr=horaSel?+horaSel.slice(11,13):new Date().getHours(), sem=$("v-res").querySelector(".semaforo.ok"), m=vueloNocheHr(hr); // v112 (T3, ronda 2): usa vueloNocheHr
+  if(!sem||!m) return;
   sem.className="semaforo warn"; sem.textContent="⚠ Se puede, con precaución";
-  const dt=$("v-res").querySelector(".dt"); if(dt) dt.insertAdjacentHTML("afterbegin",`<span class="pill warn">${hr>=20?"Cae el sol":"De noche"}: riesgo de inversión térmica y deriva</span>`);
+  const dt=$("v-res").querySelector(".dt"); if(dt) dt.insertAdjacentHTML("afterbegin",`<span class="pill warn">${m}</span>`);
 }
 {const _rv=renderVuelo; renderVuelo=function(){_rv.apply(this,arguments); try{vueloNoche()}catch(_){}}}
 V_CAMPOS.forEach(k=>$("v-"+k).addEventListener("input",()=>{try{vueloNoche()}catch(_){}}));
@@ -4963,13 +5629,356 @@ try{const h=document.querySelector("#view-hoy .head h2"); if(h){const t=[...h.ch
   // v111: de días anteriores solo se limpia lo que ya pasó al registro; lo demás queda en Hoy como «sin guardar»
   listen("hoy",a=>{HOY=a;renderHoy();if(!yaAbrio){yaAbrio=true;if(!location.hash&&vistaAct==="calculadora"&&deHoy().length)ruta()}a.filter(h=>h.fecha&&h.fecha<hoy()&&h.registrado).forEach(h=>borrar("hoy",h.id).catch(()=>{}))}); // v111: de días anteriores solo se limpia lo ya pasado al registro
   listen("config",a=>{const z=a.find(x=>x.id==="zona"); ZONA=z&&has(z.lat)?z:null; try{llenarVueloLotes();pintarZona()}catch(_){}
-    const m=a.find(x=>x.id==="marca"), n=(m&&m.nombre||"").trim(); MARCA=n; $("marca-nom").textContent=n?" · "+n:""; if(document.activeElement!==$("cfg-nombre")) $("cfg-nombre").value=n;
+    const m=a.find(x=>x.id==="marca"), n=(m&&m.nombre||"").trim(); MARCA=n; $("marca-nom").textContent=n; if(document.activeElement!==$("cfg-nombre")) $("cfg-nombre").value=n; // v112 (ronda 1): el nombre de la empresa va solo, chico, debajo del título del encabezado
     const nz=a.find(x=>x.id==="nafta"); NAFTA_PRECIO=nz&&num(nz.precio)>0?num(nz.precio):0; if(document.activeElement!==$("cfg-nafta")) $("cfg-nafta").value=NAFTA_PRECIO?nf(NAFTA_PRECIO,2).replace(/\./g,""):""; try{renderPanel()}catch(_){}});
   listen("drones",a=>{const primero=!DRONES.length&&a.length;DRONES=a;renderDrones();if(primero){const d=dronSel();if(d){st.dronId=d.id;datosDron(d)}}render()});
 })();
 // v107: el aviso de dosis va pegado a «Agregar producto» (Caldo se reacomoda en pasos al arrancar)
 try{const a=$("btn-add").closest(".acciones"), p=document.querySelector(".resp-dosis"); if(a&&p) a.before(p)}catch(_){}
+// v112 (T2): Caldo como el diseño «mezcla elegida». Solo reacomoda: mismos ids, mismos onclick, mismas cuentas.
+// «Qué y dónde» en renglones que se despliegan (son <details>: irA() los abre solo), resultado y mixer siempre a la vista,
+// barra de abajo con «Agregar a hoy» y «WhatsApp».
+(()=>{
+  const sec=$("sec-caldo1"); if(!sec) return;
+  const p1=sec.querySelector('.paso[data-paso="1"]'), p3=sec.querySelector('.paso[data-paso="3"]'); if(!p1||!p3) return;
+  sec.classList.add("t2");
+  const rot=(t,id)=>{const d=document.createElement("div");d.className="m-sec t2-sec";if(id)d.id=id;d.textContent=t;return d};
+  // v112: los tres renglones de «Qué y dónde», con los casilleros de siempre adentro
+  const fila=(k,id)=>{const d=document.createElement("details");d.className="cq";d.dataset.cq=id;
+    d.innerHTML=`<summary><span class="cq-t"><span class="cq-k">${k}</span><b class="cq-v" id="cq-${id}"></b></span><span class="cq-ch" aria-hidden="true">›</span></summary><div class="cq-b"></div>`;return d};
+  const F={receta:fila("Receta","receta"),cli:fila("Cliente y lote","cli"),ha:fila("Hectáreas y margen","ha")}, B=k=>F[k].querySelector(".cq-b");
+  const b1=p1.querySelector(".paso-b"), cuf=b1.querySelector(".cu-fila");
+  const lr=$("sel-receta").closest("label"); if(lr) B("receta").appendChild(lr);
+  [$("f-clienteId").closest("label"),sec.querySelector(".cli-rap"),$("f-loteId").closest("label"),$("cu-forma")].forEach(e=>e&&B("cli").appendChild(e));
+  [$("f-ha").closest("label"),sec.querySelector(".cu-margen")].forEach(e=>e&&B("ha").appendChild(e));
+  b1.prepend(F.receta,F.cli,F.ha);
+  if(cuf&&!cuf.children.length) cuf.hidden=true;
+  // v112: un renglón abierto a la vez, como un acordeón (los demás se cierran)
+  Object.values(F).forEach(d=>d.addEventListener("toggle",()=>{if(d.open) Object.values(F).forEach(o=>{if(o!==d) o.open=false})}));
+  p1.before(rot("Qué y dónde"));
+  // v112: rótulos «Resultado» y «Por mixer»
+  p3.before(rot("Resultado"));
+  const mix=$("f-mixer").closest("label"); if(mix) mix.before(rot("Por mixer","cq-mix-t"));
+  // v112: el aviso de la receta del ingeniero va debajo de la tabla, chico y gris (mismo texto)
+  const rd=sec.querySelector(".resp-dosis"), mb=sec.querySelector(".mixbox"); if(rd&&mb) mb.after(rd);
+  // v112: en la barra de abajo, «WhatsApp» abre las dos opciones de siempre (para el cliente y para el que arma el mixer)
+  const bar=$("cu-barra"), cmp=sec.querySelector("details.compartir");
+  if(bar&&cmp){const w=document.createElement("button");w.type="button";w.id="cb-wa";w.className="cb-wa";w.textContent="WhatsApp";
+    w.onclick=()=>{cmp.open=true;cmp.scrollIntoView({block:"center",behavior:"smooth"})}; bar.appendChild(w)}
+  // v112: si falta algo de «Qué y dónde» (hoy solo pasa con las hectáreas), se abre ese renglón
+  {const _ap=abrirPaso; abrirPaso=function(n,abrir=true){_ap.apply(this,arguments); if(n===1&&abrir&&!(num(st.ha)>0)) F.ha.open=true}}
+})();
+// v112 (T2): lo que dicen los renglones, el número grande y el total. No toca ninguna cuenta: lee calcular(st).
+function pintarCaldoT2(){
+  const sec=$("sec-caldo1"); if(!sec||!sec.classList.contains("t2")) return;
+  const r=calcular(st), sel=$("sel-receta"), c=CLIENTES.find(x=>x.id===st.clienteId), ha=num(st.ha), mg=num(st.margen);
+  const op=sel&&sel.selectedIndex>=0?sel.options[sel.selectedIndex]:null;
+  const rn=op&&op.value!=="__nueva"?nombreCorto(op.textContent):(has(st.nombre)?nombreCorto(st.nombre):"Receta nueva");
+  const pon=(id,t,falta)=>{const e=$("cq-"+id); if(e){e.textContent=t; e.classList.toggle("falta",!!falta)}};
+  pon("receta",rn);
+  pon("cli",[c?c.nombre:"Sin cliente",st.lote].filter(Boolean).join(" · "));
+  pon("ha",(ha>0?nf(ha,1)+" ha":"Faltan las hectáreas")+" · "+(mg?"+"+mg+" %":"sin margen"),!(ha>0));
+  // v112: «8,5 L/ha» con la unidad más chica; el texto queda igual
+  {const e=$("caldo-ha"), m=e.textContent.match(/^(.*\S)\s+(L\/ha)$/); if(m) e.innerHTML=`${esc(m[1])} <small>${m[2]}</small>`}
+  // v112: «X L en total · N vuelos de Y L», como el diseño (antes decía «N cargas del dron · incluye +5 % para bordes»; el margen ya se ve arriba)
+  // v112 (ronda 1): si hay margen, se dice junto al total (el total lo incluye)
+  $("cu-tot").innerHTML=r.ha?`<b>${nf(r.total,0)} L</b> en total${r.margen?` (con +${r.margen} % de margen)`:""} · `+(r.nT&&r.tq>0?`<b>${r.nT} vuelo${r.nT===1?"":"s"}</b> de ${nf(r.tq,0)} L`:`<b>${r.nT||"–"}</b> carga${r.nT===1?"":"s"} del dron`):"Poné las hectáreas para ver el total";
+  const M=r.mixer, t=$("cq-mix-t"); if(t) t.textContent="Por mixer"+(M&&M.n&&num(st.mixer)>0?` · ${M.n} mixer${M.n>1?"s":""} de ${nf(num(st.mixer),0)} L`:"");
+}
+{const _r=render; render=function(){_r.apply(this,arguments);try{pintarCaldoT2()}catch(_){}}}
+try{pintarCaldoT2()}catch(_){}
+// v112 (ronda 1): con un casillero enfocado en Caldo se esconde la barra fija, para que el teclado no tape lo que se escribe
+(()=>{const VS=[$("view-calculadora"),$("view-hoy")].filter(Boolean); if(!VS.length) return; const esCampo=e=>e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|button|submit|file)$/.test(e.type||"");
+  // v112 (ronda 2): con visualViewport, el teclado cuenta como abierto solo si achicó la pantalla; si se cierra con «Atrás» y el casillero sigue con foco, la barra vuelve
+  const vv=window.visualViewport; let alto=vv?vv.height:0;
+  const teclado=()=>{if(!vv) return true; if(vv.height>alto) alto=vv.height; return vv.height<alto*0.85};
+  // v112 (T3): lo mismo en Hoy (su barra «Terminar y pasar al registro» también se esconde con el teclado)
+  const ver=()=>document.body.classList.toggle("t2-teclado",esCampo(document.activeElement)&&VS.some(v=>v.contains(document.activeElement))&&teclado());
+  VS.forEach(v=>{v.addEventListener("focusin",ver); v.addEventListener("focusout",()=>setTimeout(ver,0))});
+  if(vv){vv.addEventListener("resize",ver); addEventListener("orientationchange",()=>{alto=0;setTimeout(()=>{alto=vv.height;ver()},400)})}})();
+// v112 (T3): Hoy como el diseño «mezcla elegida». Solo reacomoda lo que dibuja renderHoy: mismos botones, mismos data-act,
+// mismas cuentas. Ficha del trabajo con borde, «¿Se puede volar?» con semáforo, mixers en lista con un solo botón grande,
+// prueba en la jarra y, abajo, una barra fija con «Terminar y pasar al registro» (es el mismo #btn-terminar).
+let t3TablaAbierta=false;
+function pintarHoyT3(){
+  const card=document.querySelector("#hoy-list .hoy-card.activa"); if(!card||card.classList.contains("t3")) return;
+  const h=HOY.find(x=>x.id===card.dataset.hoy); if(!h) return;
+  card.classList.add("t3");
+  // v112 (T4, ronda 1): s suma ráfagas, Kp y lluvia del pronóstico (climaVuelo), como en Vuelo
+  const s={...((h.id===hoyActivo&&sh)?sh:{...(h.st||{}),...(h.campo||{})}),...(h.climaVuelo||{})}, r=calcular(h.st||{}), M=r.mixer, n=M&&M.n?M.n:0;
+  const hechos=new Set(h.hechos||[]), HH=h.hechosHora||{}, jv=h.id===hoyActivo&&sh?(sh.jarra||""):"";
+  const sig=n?Array.from({length:n},(_,i)=>i).find(i=>!hechos.has(i)):undefined;
+  const el=(tag,cls,html)=>{const d=document.createElement(tag); if(cls) d.className=cls; if(html!=null) d.innerHTML=html; return d};
+  const rot=t=>el("div","m-sec t3-sec",esc(t));
+  const acc=card.querySelector(":scope>.acciones"), poner=x=>x&&card.insertBefore(x,acc);
+  // v112: ficha con borde: nombre, «cliente · lote · ha · L/ha» (el L/ha en negrita; el texto no cambia) y los tres números
+  const tit=card.querySelector(":scope>.tit"), res=card.querySelector(":scope>.hoy-res"), vu=res&&res.querySelector(".hr-vuelo");
+  const ficha=el("div","t3-ficha"); poner(ficha); if(tit) ficha.appendChild(tit); if(res) ficha.appendChild(res);
+  {const sp=tit&&tit.querySelector("span"), m=sp&&sp.textContent.match(/^(.*· )([^·]*L\/ha)$/); if(m) sp.innerHTML=esc(m[1])+"<b>"+esc(m[2])+"</b>"}
+  poner(card.querySelector(":scope>.hoy-graves"));
+  // v112: ¿Se puede volar? Semáforo con evalClima y evalVuelo de este trabajo, sin cambiar las reglas. Si no hay clima, el botón de siempre (va a Vuelo)
+  if(!h.registrado&&!hoyViejo(h)){ // un trabajo de otro día no lleva el «ahora»
+    // v112 (T3, ronda 1): el mismo veredicto que Vuelo con clasificar() (evalVuelo + evalClima + la regla de calor de Vuelo). El pH no cuenta en Vuelo: va aparte
+    const cl=evalClima(s), C=clasificar({...s,ph:""}), box=el("div","t3-vuelo"); let P=C.pills, kN=C.sev;
+    // v112 (T3, ronda 2): la regla nocturna de Vuelo (solo si da verde), con la hora del clima del trabajo o, si no se sabe, la de ahora
+    if(P.length&&kN==="ok"){const m=vueloNocheHr(h.climaHora?+String(h.climaHora).slice(0,2):new Date().getHours()); if(m){kN="warn"; P=[["warn",m],...P]}}
+    // v112 (T3, ronda 1): no dice «ahora»: dice de qué hora es el clima cargado en el trabajo, si se sabe
+    box.appendChild(rot("¿Se puede volar?"+(P.length?" · "+(h.climaHora?"clima de las "+h.climaHora:"clima cargado"):""))); // v112 (final): sin clima no dice «clima cargado»
+    const ph=cl.pills.find(p=>/^pH /.test(p[1])&&p[0]!=="ok");
+    if(P.length){
+      const k=kN, c={ok:"si",warn:"ojo",bad:"no"}[k], t={ok:"Se puede",warn:"Con cuidado",bad:"No volar"}[k];
+      const ico={ok:'<path d="M5 12l5 5 9-10"/>',warn:'<path d="M12 5v9M12 19v.5"/>',bad:'<path d="M7 7l10 10M17 7 7 17"/>'}[k];
+      const dat=[cl.dt!=null&&`Delta T ${nf(cl.dt,1)}`,has(s.viento)&&`viento ${nf(num(s.viento),0)} km/h`,has(s.temp)&&`${nf(num(s.temp),0)} °C`].filter(Boolean).join(" · ");
+      const por=k==="ok"?"":P.filter(p=>p[0]===k).map(p=>p[1]).join(" · ");
+      const b=el("button",`m-sem ${c} t3-sem`,`<span class="t3-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">${ico}</svg></span><span class="t3-sem-t"><b>${t}</b>${dat?`<span class="m-num">${esc(dat)}</span>`:""}${por?`<small>${esc(por)}</small>`:""}</span><span class="t3-ch" aria-hidden="true">›</span>`);
+      b.type="button"; b.dataset.hvuelo="1"; b.setAttribute("aria-label",`${t}. ${[dat,por].filter(Boolean).join(". ")}. Tocá para ver el pronóstico.`); box.appendChild(b);
+    } else {
+      const b=vu||el("button","sec hr-vuelo"); b.type="button"; b.dataset.hvuelo="1"; b.classList.add("t3-sinclima"); b.textContent="Ver el pronóstico del lote";
+      box.appendChild(b); box.appendChild(el("p","hint t3-hint","Todavía no cargaste el clima. En Vuelo tocá «Usar en lo de hoy»."));
+    }
+    if(ph) box.appendChild(el("p","t3-ph","⚠ "+esc(ph[1])));
+    // v112 (T4, ronda 1): si al trabajo le faltan ráfagas, Kp o lluvia, el semáforo puede no coincidir con Vuelo: se avisa
+    {const nom={rafagas:"ráfagas",kp:"Kp",lluviaProb:"lluvia"}, f=Object.keys(nom).filter(k=>!has(s[k])).map(k=>nom[k]);
+     if(P.length&&f.length) box.appendChild(el("p","t3-ph t4-falta",esc("Sin datos de "+(f.length>1?f.slice(0,-1).join(", ")+" ni "+f[f.length-1]:f[0])+": mirá Vuelo")))} // v112 (T3, ronda 1): el pH del agua avisa aparte, sin cambiar el color
+    poner(box);
+  }
+  if(vu&&!vu.classList.contains("t3-sinclima")) vu.hidden=true; // el semáforo ya lleva a Vuelo (y Vuelo está en el menú)
+  // v112: mixers en lista (✓ Cargado y la hora, o Falta) y un solo botón grande para el siguiente
+  const mix=el("div","t3-mix"), mc=card.querySelector(":scope>.mx-cargar");
+  if(mc){
+    mix.appendChild(rot(`Mixers · ${n} de ${nf(M.mix,0)} L`));
+    const ok=card.querySelector(":scope>.alert.ok"); if(ok) mix.appendChild(ok);
+    mc.querySelectorAll(".mx-row").forEach(row=>{const i=+row.dataset.mx, on=hechos.has(i), b=row.querySelector(".mx-t b"), a=row.querySelector(".mx-a");
+      if(b&&n>1&&!/último/.test(b.textContent)) b.textContent+=" · lleno";
+      if(a) a.textContent=on?"✓ Cargado"+(HH[i]?" "+HH[i]:""):"Falta";
+      row.setAttribute("aria-label",`Mixer ${i+1}: ${on?"cargado. Tocá para destildarlo":"falta. Tocá para cargarlo"}`)});
+    mix.appendChild(mc);
+    if(!h.registrado&&sig!=null){const b=el("button","m-btn pri t3-cargar",`Cargar mixer ${sig+1}`); b.type="button"; b.dataset.act="cargar"; b.dataset.i=sig; if(jv==="Problema") b.disabled=true; mc.after(b)}
+  }
+  // v112: la tabla de cada mixer (mixerHTML, sin cambios) queda plegada debajo
+  const mb=card.querySelector(":scope>.mixbox");
+  if(mb){const d=el("details","t3-tabla","<summary>Qué lleva cada mixer</summary>"); d.open=t3TablaAbierta; d.addEventListener("toggle",()=>{t3TablaAbierta=d.open}); d.appendChild(mb); mix.appendChild(d)}
+  else{const tb=card.querySelector(":scope>.tbl"); if(tb){mix.appendChild(tb); const hi=tb.nextElementSibling; if(hi&&hi.classList.contains("hint")) mix.appendChild(hi)}}
+  // v112: prueba en la jarra. Va antes de los mixers mientras no se hizo y no se cargó ninguno; después, abajo como en el diseño
+  const jq=card.querySelector(":scope>.jarra-q"), jar=jq?el("div","t3-jarra"):null;
+  if(jar){jar.appendChild(rot("Prueba en la jarra")); jar.appendChild(jq)}
+  const antes=jar&&!jv&&!hechos.size;
+  if(antes) poner(jar); if(mix.children.length) poner(mix); if(jar&&!antes) poner(jar);
+}
+{const _rh=renderHoy; renderHoy=function(){const x=_rh.apply(this,arguments); try{pintarHoyT3()}catch(_){} return x}}
+// v112 (T3, ronda 1): se anota de qué hora es el clima del trabajo (para el rótulo del semáforo de Hoy). Las reglas y los valores no cambian
+(()=>{
+  let t=null; const anotar=(hr,id=hoyActivo)=>{if(!id||hr==null) return; parchear("hoy",id,{climaHora:hr}).catch(()=>{})}; // v112 (T3, ronda 2): con el id del trabajo; "" borra la hora
+  const hh=()=>String(new Date().getHours()).padStart(2,"0")+":00";
+  {const _u=$("btn-v-usar").onclick; $("btn-v-usar").onclick=function(){const ok=!!sh&&["viento","temp","hr"].some(k=>has($("v-"+k).value)); const x=_u.apply(this,arguments); if(ok) anotar(horaSel?String(horaSel).slice(11,16):horaAhora()); return x}}
+  {const _t=$("btn-traer").onclick; $("btn-traer").onclick=async function(){const id=hoyActivo, a=sh&&[sh.temp,sh.hr,sh.viento].join("|"); const x=await _t.apply(this,arguments); if(sh&&hoyActivo===id&&[sh.temp,sh.hr,sh.viento].join("|")!==a) anotar(hh(),id); return x}} // v112 (T3, ronda 2): el id se guarda antes de esperar
+  // v112 (T3, ronda 2): a mano: si el casillero quedó vacío no se anota; si no queda ningún dato de clima, se borra la hora
+  ["temp","hr","viento"].forEach(k=>$("f-"+k).addEventListener("input",()=>{const id=hoyActivo; clearTimeout(t); t=setTimeout(()=>{if(!sh||hoyActivo!==id) return;
+    if(!["temp","hr","viento"].some(x=>has(sh[x]))) anotar("",id); else if(has(sh[k])) anotar(horaAhora(),id)},800)}));
+})();
+// v112 (T3): barra fija de Hoy con el botón de terminar de siempre (#btn-terminar, mismo onclick); se ve solo cuando el botón se ve
+(()=>{
+  const bt=$("btn-terminar"), hp=$("hoy-panel"); if(!bt||!hp) return;
+  const bar=document.createElement("div"); bar.id="t3-barra"; bar.className="t3-barra"; hp.appendChild(bar); bar.appendChild(bt);
+  bt.lastChild.textContent="Terminar y pasar al registro"; bt.style.marginTop="";
+  const ver=()=>{const on=!hp.hidden&&!bt.hidden; bar.hidden=!on; $("view-hoy").classList.toggle("t3-con-barra",on)};
+  {const _rp=renderPanel; renderPanel=function(){const x=_rp.apply(this,arguments); try{ver()}catch(_){} return x}}
+  {const _rh=renderHoy; renderHoy=function(){const x=_rh.apply(this,arguments); try{ver()}catch(_){} return x}}
+  // la fecha a la derecha del título, sin la coma («Lunes 7 de diciembre»)
+  const f=document.querySelector("#view-hoy .head-fecha"); if(f) f.textContent=f.textContent.replace(/^(\S+),\s*/,"$1 ");
+  try{renderHoy()}catch(_){}
+})();
+// v112 (T4): Vuelo como en el diseño. Solo reacomoda y agrega vistas sobre lo de siempre: mismas reglas (clasificar, vueloNocheHr),
+// mismos ids, mismo toque en cada hora (button.hr) y mismo pronóstico guardado sin señal. No toca evalClima, evalVuelo ni deltaT.
+(()=>{
+  const vv=$("view-vuelo"), sp=$("sec-pron"); if(!vv||!sp) return;
+  const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e};
+  const rot=(t,id)=>{const d=el("div","m-sec t4-sec"); d.textContent=t; if(id) d.id=id; return d};
+  const pronK=()=>{const {lat,lon}=coordsVuelo(); return lat.toFixed(3)+","+lon.toFixed(3)};
+  // Título: «Vuelo» y el lote elegido a la derecha (tocarlo abre la lista de lotes)
+  const hd=vv.querySelector(".head>div"), tl=el("button","t4-lote-tit"); tl.type="button"; tl.id="t4-lote-tit"; hd.appendChild(tl);
+  // Veredicto de ahora y avisos del dron, arriba
+  const ah=el("div","t4-ahora"); ah.id="t4-ahora"; ah.hidden=true;
+  const dr=el("div","t4-dron"); dr.id="t4-dron"; dr.appendChild(rot("Tu dron")); dr.appendChild($("v-mant"));
+  vv.querySelector(".head").after(ah); ah.after(dr);
+  // El pronóstico queda siempre abierto (su encabezado plegable se esconde)
+  sp.classList.add("abierta");
+  // Lote: renglón con › que despliega el selector de siempre (mismo #v-lote y mismo picker)
+  const lab=$("v-lote").closest("label"), dl=el("details","t4-lotes"); dl.id="t4-lotes";
+  dl.innerHTML='<summary><span><small>Lote</small><b id="t4-lote-nom"></b></span><span class="chev" aria-hidden="true">›</span></summary>';
+  dl.appendChild(lab); $("v-pron").after(dl);
+  const loteTxt=()=>{const o=$("v-lote").selectedOptions[0]; if(!o) return ""; const L=loteSel(); return (o.dataset.t||o.text)+(L&&L.c.nombre?" · "+L.c.nombre:"")};
+  const pintarLote=()=>{const t=loteTxt(); tl.textContent=t; tl.hidden=!t; $("t4-lote-nom").textContent=t||"Elegí un lote"};
+  tl.onclick=()=>{dl.open=true; dl.scrollIntoView({block:"center",behavior:"smooth"})};
+  $("v-lote").addEventListener("change",()=>{pintarLote(); dl.open=false; vv.scrollIntoView({block:"start",behavior:"smooth"})});
+  {const _ll=llenarVueloLotes; llenarVueloLotes=function(){const x=_ll.apply(this,arguments); try{pintarLote()}catch(_){} return x}}
+  // Avisos del dron: el rótulo «Tu dron» se ve solo si hay alguno
+  const verDron=()=>{dr.hidden=!$("v-mant").innerHTML.trim()};
+  {const _rd=renderDrones; renderDrones=function(){const x=_rd.apply(this,arguments); try{verDron()}catch(_){} return x}}
+  // Veredicto: la hora actual del pronóstico del lote, con clasificar() y la regla nocturna (vueloNocheHr), igual que Hoy
+  function pintarAhora(){
+    const c=PRON[pronK()], ya=ahoraAR(), h=c&&c.d&&c.d.find(x=>x.t.slice(0,13)===ya);
+    if(!h||!$("v-pron").querySelector(".dia")){ah.hidden=true; ah.innerHTML=""; return}
+    const k=clasificar(h.s); let sev=k.sev, P=k.pills;
+    if(sev==="ok"){const m=vueloNocheHr(h.hora); if(m){sev="warn"; P=[["warn",m],...P]}}
+    const [cls,tit,ico]=sev==="bad"?["no","No volar",'<path d="M6 6l12 12M18 6L6 18"/>']:sev==="warn"?["ojo","Con cuidado",'<path d="M12 6v8M12 18v.01"/>']:["si","Se puede volar",'<path d="M5 12l5 5 9-10"/>'];
+    const mal=P.filter(p=>p[0]!=="ok").map(p=>p[1]), sub=sev==="ok"?"Todo en verde":mal.slice(0,2).join(" · ");
+    const s=h.s, T=has(s.temp)?num(s.temp):NaN, H=has(s.hr)?num(s.hr):NaN, dt=deltaT(T,H);
+    const n=(v,d)=>has(v)?nf(num(v),d):"–";
+    const bt=$("v-pron").querySelector(`button.hr[data-t="${h.t}"]`);
+    ah.innerHTML="";
+    ah.appendChild(rot("Pronóstico ahora · "+horaAhora())); // v112 (T4, ronda 1): antes «Ahora en el lote»
+    const b=el("button",`m-sem ${cls} t4-sem`,`<span class="t4-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">${ico}</svg></span><span class="t4-sem-t"><b>${tit}</b><span>${esc(sub)}</span></span>`);
+    b.type="button"; if(bt){b.onclick=()=>{const d=bt.closest("details"); if(d) d.open=true; if(!bt.classList.contains("sel")) bt.click(); else bt.scrollIntoView({block:"center",behavior:"smooth"})}} else b.disabled=true;
+    ah.appendChild(b);
+    ah.appendChild(el("div","t4-nums m-num",`<div><b>${dt!=null?nf(dt,1):"–"}</b><span>Delta T</span></div><div><b>${n(s.viento,0)}</b><span>viento km/h</span></div><div><b>${n(s.rafagas,0)}</b><span>ráfagas</span></div><div><b>${n(s.kp,1)}</b><span>Kp (GPS)</span></div>`));
+    if(PRON_GUARD) ah.appendChild(el("p","t4-viejo",esc("Pronóstico "+horaPron(PRON_GUARD)+" (sin señal)")));
+    ah.hidden=false;
+  }
+  // Hora por hora y «Cuándo salgo», sobre lo que dibujó renderPron (mismos botones button.hr con su data-t)
+  function decorar(){
+    const box=$("v-pron"), c=PRON[pronK()], dias=[...box.querySelectorAll(".dia")];
+    if(c&&c.d&&dias.length){
+      const ya=ahoraAR(), hs=c.d.filter(h=>h.hora>=6&&h.hora<=21&&h.t.slice(0,13)>=ya); // el mismo filtro que renderPron
+      // celdas: hora en negrita y «temperatura° · viento» debajo
+      box.querySelectorAll("button.hr").forEach(b=>{const h=c.d.find(x=>x.t===b.dataset.t); if(!h) return;
+        b.innerHTML=`${h.hora} h<small>${has(h.s.temp)?Math.round(num(h.s.temp))+"°":"–"} · ${has(h.s.viento)?Math.round(num(h.s.viento)):"–"}</small>`;
+        b.setAttribute("aria-label",`${h.hora} h: ${h.sev==="ok"?"se puede":h.sev==="warn"?"con cuidado":"no volar"}`)});
+      const b0=dias[0].querySelector(":scope>b"); if(b0&&b0.textContent==="Hoy") b0.textContent="Hoy, hora por hora";
+      const ley=box.querySelector(".leyenda"); if(ley){const u=ley.querySelector("span:last-child"); if(u) u.textContent="Temperatura · viento en km/h. Tocá una hora para ver qué falla. Open-Meteo y NOAA (Kp)."; dias[0].after(ley)}
+      // Cuándo salgo: las mismas ventanas que ya calcula la app (ventanas «ok» de 2 h o más, las 3 primeras)
+      const fs=[...new Set(hs.map(h=>h.fecha))];
+      const buenas=fs.flatMap(f=>ventanas(hs.filter(h=>h.fecha===f),"ok")).filter(v=>v[1].hora-v[0].hora>=1).slice(0,3);
+      const sal=el("div","t4-salgo"); sal.appendChild(rot("Cuándo salgo"));
+      const top=box.querySelector(".pron-top");
+      // v112 (T4, ronda 1): si la hora actual es verde pero su ventana dura 1 sola hora (no entra en el filtro de 2 h), igual va un renglón «Ya». Las futuras siguen con 2 h o más
+      const vAhora=hs.length&&hs[0].t.slice(0,13)===ya?ventanas(hs.filter(h=>h.fecha===hs[0].fecha),"ok").find(v=>v[0].t.slice(0,13)===ya):null;
+      const lista=vAhora&&!(buenas[0]&&buenas[0][0].t===vAhora[0].t)?[vAhora,...buenas]:buenas;
+      lista.forEach((v,i)=>{
+        const ahora=v[0].t.slice(0,13)===ya, n=v[1].hora-v[0].hora+1, vs=hs.filter(h=>h.t>=v[0].t&&h.t<=v[1].t&&has(h.s.viento)).map(h=>Math.round(num(h.s.viento)));
+        let k=[];
+        if(ahora){const sig=hs.find(h=>h.t>v[1].t&&h.fecha===v[1].fecha), m=sig&&sig.pills.find(p=>p[0]!=="ok"); k.push(m?"Después: "+m[1]:`Ahora: ${n} h en verde`)}
+        else{if(i===(lista===buenas?0:1)) k.push("La mejor ventana"); k.push(`${n} h en verde`)}
+        if(vs.length&&!ahora) k.push(`viento ${Math.min(...vs)===Math.max(...vs)?Math.min(...vs):Math.min(...vs)+" a "+Math.max(...vs)} km/h`);
+        const t=ahora?`Ahora, hasta las ${v[1].hora+1} h`:`${nomDia(v[0].fecha)} de ${v[0].hora} a ${v[1].hora+1} h`;
+        const f=el("button","t4-fila",`<span><span class="v">${esc(t)}</span><span class="k">${esc(k.join(" · "))}</span></span>${ahora?'<span class="t4-ya">Ya</span>':'<span class="chev" aria-hidden="true">›</span>'}`);
+        f.type="button"; f.dataset.t4t=v[0].t; sal.appendChild(f);
+      });
+      // sin ventanas de 2 h queda el cartel de siempre; si es el rojo «No hay horas buenas» y ahora está en verde, no se muestra (se contradiría con «Ya»)
+      if(top){const ver=!buenas.length&&!(lista.length&&top.classList.contains("bad")); top.hidden=!ver; if(ver) sal.appendChild(top)}
+      (ley||dias[0]).after(sal);
+      box.dataset.h=ya; // v112 (T4, ronda 1): de qué hora es este dibujo, para redibujar cuando cambia la hora
+    }
+    pintarLote(); pintarAhora();
+  }
+  // Tocar un renglón de «Cuándo salgo» = tocar la primera hora de esa ventana (abre su ficha, como siempre)
+  $("v-pron").addEventListener("click",e=>{const f=e.target.closest("[data-t4t]"); if(!f) return;
+    const b=$("v-pron").querySelector(`button.hr[data-t="${f.dataset.t4t}"]`); if(!b) return; const d=b.closest("details"); if(d) d.open=true;
+    if(!b.classList.contains("sel")) b.click(); else b.scrollIntoView({block:"center",behavior:"smooth"})});
+  {const _p=renderPron; renderPron=async function(){const x=await _p.apply(this,arguments); try{decorar()}catch(_){} return x}}
+  // v112 (T4, ronda 1): redibujar con el pronóstico que ya está en memoria (PRON), sin pedirlo a internet
+  let soloMemoria=false;
+  {const _tp=traerPron; traerPron=async function(lat,lon){if(soloMemoria){const c=PRON[lat.toFixed(3)+","+lon.toFixed(3)]; if(c&&c.d) return c.d} return _tp.apply(this,arguments)}}
+  // Al volver a Vuelo, al volver al celular y cada minuto: si cambió la hora, se redibuja todo lo que depende de ella
+  // (celdas, «Cuándo salgo» con «Ya» y veredicto); si no, solo el veredicto y el lote
+  let redib=false;
+  const alDia=async()=>{if(vistaAct!=="vuelo"||document.hidden||redib) return;
+    const box=$("v-pron");
+    try{if(box.dataset.h&&box.dataset.h!==ahoraAR()&&PRON[pronK()]){redib=true; soloMemoria=true; try{await renderPron()}finally{soloMemoria=false; redib=false}}
+        else{pintarLote(); pintarAhora()}}catch(_){}};
+  window.addEventListener("hashchange",()=>setTimeout(alDia,0)); document.addEventListener("visibilitychange",alDia); setInterval(()=>{if(vistaAct==="vuelo"&&!document.hidden) alDia()},60e3); // v112 (T4, ronda 2): solo con Vuelo a la vista
+  // v112 (T4, ronda 1): nombres que no se confunden: arriba «Pronóstico ahora», el bloque para cargar a mano «Lo que marca tu dron»
+  {const t=$("v-rapido").closest("section").querySelector("h2 .t"); if(t) t.textContent="Lo que marca tu dron"}
+  try{verDron(); pintarLote()}catch(_){}
+  // v112 (T4, ronda 1): si la app abrió directo en Vuelo, el primer pedido ya está en camino: se espera ese dibujo en vez de pedir otra vez
+  if(vistaAct==="vuelo"){const box=$("v-pron");
+    if(box.querySelector(".dia,.alert")) decorar();
+    else{const mo=new MutationObserver(()=>{mo.disconnect(); setTimeout(()=>{try{decorar()}catch(_){}},0)}); mo.observe(box,{childList:true})}}
+})();
+// v112 (T4, ronda 1): coherencia con Vuelo. Cuando Hoy toma el clima del pronóstico, también guarda ráfagas, Kp y lluvia de esa hora
+// (en el trabajo, aparte: climaVuelo), que son los datos que ya lee evalVuelo. No cambia ninguna regla
+(()=>{
+  const V3=["rafagas","kp","lluviaProb"], fmt=v=>has(v)?String(Math.round(num(v)*10)/10).replace(".",","):"";
+  const guardar=(id,o)=>{if(id) parchear("hoy",id,{climaVuelo:o}).catch(()=>{})};
+  {const _t=$("btn-traer").onclick; $("btn-traer").onclick=async function(){const id=hoyActivo, ya=ahoraAR(); const x=await _t.apply(this,arguments);
+    try{if(sh&&hoyActivo===id){const lat=has(sh.lat)?num(sh.lat):zonaLL().lat, lon=has(sh.lon)?num(sh.lon):zonaLL().lon, c=PRON[lat.toFixed(3)+","+lon.toFixed(3)], h=c&&c.d&&c.d.find(x=>x.t.slice(0,13)===ya);
+      if(h){const o={}; V3.forEach(k=>{o[k]=fmt(h.s[k]); sh[k]=o[k]}); guardar(id,o)}}}catch(_){}
+    return x}}
+  {const _u=$("btn-v-usar").onclick; $("btn-v-usar").onclick=function(){const id=hoyActivo, o={}; V3.forEach(k=>{o[k]=$("v-"+k).value||""}); const x=_u.apply(this,arguments);
+    if(sh&&hoyActivo===id) guardar(id,o); return x}}
+  // v112 (T4, ronda 2): si se escribe a mano temperatura, humedad o viento, se borran ráfagas, Kp y lluvia del pronóstico (no se mezclan horas);
+  // Hoy avisa «Sin datos de ráfagas, Kp ni lluvia: mirá Vuelo». «Traer» y «Usar» llenan los casilleros sin este evento
+  let t=null; ["temp","hr","viento"].forEach(k=>$("f-"+k).addEventListener("input",()=>{const id=hoyActivo; if(sh&&hoyActivo===id) V3.forEach(k=>{sh[k]=""}); clearTimeout(t); t=setTimeout(()=>{if(!sh||hoyActivo!==id) return;
+    V3.forEach(k=>{sh[k]=""}); guardar(id,null)},800)}));
+})();
 // v108: al tocar un número se selecciona entero, así lo que escribís lo reemplaza
 document.addEventListener("focusin",e=>{const t=e.target; if(t&&t.tagName==="INPUT"&&/decimal|numeric/.test(t.inputMode||"")&&t.value) setTimeout(()=>{try{t.select()}catch(_){}},0)});
 try{$("f-hora").addEventListener("input",()=>{$("hora-auto").hidden=true})}catch(_){}
+// v112 (T5): Trabajos como el diseño «mezcla elegida». Solo reacomoda: mismos ids, mismos data-act y onclick, mismas cuentas.
+// Lo que falta de un trabajo hecho (receta, limpieza, evaluar), en una línea; sale de estadoAp, igual que los chips de antes
+function faltaT5(e){
+  const k=estadoAp(e), f=[!k.receta&&"receta",!k.limpieza&&"limpieza",!k.resultado&&"evaluar"].filter(Boolean), inf=e.informe&&INF_EST[e.informe.estado];
+  return (f.length?`<span class="t5-falta">Falta: ${f.join(" · ")}</span>`:`<span class="t5-listo">✓ Receta, limpieza y evaluación</span>`)+(inf?`<span class="t5-falta">${e.informe.estado==="listo"?"📄 Informe":"📡 Informe "+inf[0].toLowerCase()}</span>`:"");
+}
+// El importe guardado (cobro.importe, sin recalcular) con el sello «A cobrar» o «Cobrado»; sin precio, lo dice
+function montoT5(e){
+  const co=e.cobro||{}, imp=num(co.importe), c=estadoAp(e).cobro;
+  return c==null?`<b>–</b><span class="m-sello sin">Sin precio</span>`:`<b>${plata(imp,co.moneda||"USD")}</b><span class="m-sello ${c?"ok":"acob"}">${c?"Cobrado":"A cobrar"}</span>`;
+}
+// Resumen del mes actual (fecha local, fechaAp): ha aplicadas, facturado y a cobrar. Suma los mismos importes que «Números del mes»
+// (cobro.importe y pagadoDe); con varias monedas, un renglón por moneda
+function pintarMesT5(){
+  const box=$("t5-cifras"); if(!box) return;
+  const k=hoy().slice(0,7), o={ha:0,ap:0,m:{}};
+  REG.forEach(e=>{const f=fechaAp(e); if(!f||f.slice(0,7)!==k) return; o.ap++; o.ha+=num(e.st&&e.st.ha);
+    const co=e.cobro||{}, imp=num(co.importe); if(imp>0){const x=o.m[co.moneda||"USD"]||(o.m[co.moneda||"USD"]={f:0,c:0}); x.f+=imp; x.c+=pagadoDe(e)}});
+  const n=MESES[+k.slice(5)-1]||""; $("t5-mes-tit").textContent=n.charAt(0).toUpperCase()+n.slice(1)+" "+k.slice(0,4);
+  const ms=ordMonV112(Object.keys(o.m)), lin=fn=>ms.length?ms.map(mm=>plata(fn(o.m[mm]),mm)):["–"];
+  const fac=lin(x=>x.f), cob=lin(x=>x.f-x.c), tam=tamCifraV112;
+  const celda=(a,t,cl)=>`<div class="${cl||""}"><b class="${tam(a)}">${a.join("<br>")}</b><span>${t}</span></div>`;
+  box.innerHTML=celda([nf(o.ha,1)],o.ap===1?"ha · 1 trabajo":`ha · ${o.ap} trabajos`)+celda(fac,"facturado")+celda(cob,"a cobrar este mes","cob"); // v112 (ronda final): dice que es solo del mes
+}
+{const _rm=renderMes; renderMes=function(){_rm.apply(this,arguments); try{pintarMesT5()}catch(_){}}}
+// Resúmenes cortos al lado de «Pendientes» y «Hechos» (se ven siempre, abierto o cerrado)
+function resT5(){
+  try{const p=pendientes(), ha=p.reduce((a,x)=>a+num(x.ha),0); $("t5-pend-res").textContent=p.length?`${p.length} pedido${p.length>1?"s":""} · ${nf(ha,1)} ha`:"";}catch(_){}
+  try{const sc=REG.filter(e=>estadoAp(e).cobro===false).length, h=$("t5-hech-res"); h.textContent=REG.length?`todos los meses${sc?` · ${sc} a cobrar`:""}`:""; /* v112 (ronda final): la lista y sus filtros son de todos los meses */ h.classList.toggle("falta",!!sc)}catch(_){}
+}
+{const _r=resumenes; resumenes=function(){_r.apply(this,arguments); resT5()}}
+// Menú ⋮ de cada pendiente: abre y cierra; «Ya está» y «Borrar» adentro los maneja el clic de siempre de #ped-list
+function cerrarMenusT5(salvo){document.querySelectorAll("#ped-list .t5-menu:not([hidden])").forEach(m=>{if(m!==salvo){m.hidden=true; const b=m.parentElement.querySelector("[data-mas]"); if(b) b.setAttribute("aria-expanded","false")}})}
+$("ped-list").addEventListener("click",e=>{const b=e.target.closest("[data-mas]"); if(!b) return; const m=b.parentElement.querySelector(".t5-menu"); if(!m) return;
+  cerrarMenusT5(m); m.hidden=!m.hidden; b.setAttribute("aria-expanded",String(!m.hidden)); vibrar()});
+document.addEventListener("click",e=>{if(!e.target.closest("#ped-list .t5-menu,#ped-list [data-mas]")) cerrarMenusT5()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape") cerrarMenusT5()});
+try{pintarMesT5(); resT5()}catch(_){}
+// v112 (T6): Clientes como el diseño «mezcla elegida». Solo reacomoda: mismos ids y data-act, mismas cuentas (cuentaCliente).
+// Cifras de «Te deben»: suma lo que ya debe cada cliente (k.pend, todos los meses), una por moneda del cliente
+function pintarCifrasT6(K){
+  const box=$("t6-cifras"); if(!box) return;
+  const tot={}; let n=0; CLIENTES.forEach(c=>{const k=K[c.id]; if(!k||!(k.pend>0.5)) return; n++; const m=c.moneda||"USD"; tot[m]=(tot[m]||0)+k.pend});
+  const a=Object.keys(tot).length?ordMonV112(Object.keys(tot)).map(m=>plata(tot[m],m)):["–"], tam=tamCifraV112(a); // v112 (ronda final): orden fijo de monedas
+  box.innerHTML=`<div class="cob"><b class="${tam}">${a.join("<br>")}</b><span>te deben, de todos los meses</span></div><div><b>${n}</b><span>con deuda</span></div><div><b>${CLIENTES.length}</b><span>cliente${CLIENTES.length===1?"":"s"}</span></div>`;
+}
+// «+ Nuevo» muestra el formulario de siempre (#sec-nuevo-cli); sin clientes se ve siempre
+var t6Nuevo=false; // var: renderClientes puede correr antes de esta línea
+function nuevoCliT6(v){
+  if(v!==undefined) t6Nuevo=!!v; const s=$("sec-nuevo-cli"), ver=t6Nuevo||!CLIENTES.length; if(!s) return;
+  s.hidden=!ver; if(ver){s.classList.add("abierta"); const h=s.querySelector(":scope>h2"); if(h) h.setAttribute("aria-expanded","true")}
+  $("t6-nuevo").setAttribute("aria-expanded",String(ver)); $("t6-nuevo-x").hidden=!CLIENTES.length; $("t6-pie").hidden=!CLIENTES.length;
+}
+$("t6-nuevo").addEventListener("click",()=>{nuevoCliT6(!t6Nuevo||!CLIENTES.length); vibrar(); if(!$("sec-nuevo-cli").hidden){$("sec-nuevo-cli").scrollIntoView({block:"nearest",behavior:"smooth"}); setTimeout(()=>{try{$("c-nombre").focus()}catch(_){}},60)}});
+$("t6-nuevo-x").addEventListener("click",()=>nuevoCliT6(false));
+try{nuevoCliT6()}catch(_){}
+// v112 (ronda final): «Nuevo cliente» no se pliega con su título (lo abre y cierra «+ Nuevo»): sin flecha ni toque en el título
+try{const h=$("sec-nuevo-cli").querySelector(":scope>h2"); h.removeAttribute("role"); h.removeAttribute("tabindex"); h.removeAttribute("aria-expanded")}catch(_){}
+// v112 (ronda final): monedas siempre en el mismo orden: USD, después pesos ($ / ARS), después las demás por nombre
+function ordMonV112(ms){const r=m=>m==="USD"?0:(m==="$"||m==="ARS")?1:2; return [...ms].sort((a,b)=>r(a)-r(b)||(r(a)===1?(a==="$"?-1:1):a.localeCompare(b)))}
+// Tamaño de una cifra de plata: más chica con varias monedas o importes largos; muy larga, puede partirse en dos renglones
+function tamCifraV112(a){const l=Math.max(...a.map(t=>String(t).length)); return l>13?"mini":a.length>1||l>11?"chica":l>9?"media":""}
+// v112 (ronda final): si cambió el mes con la app abierta, el resumen se rehace al volver a la app o a Trabajos/Clientes (solo redibuja)
+var mesV112=hoy().slice(0,7);
+function mesAlDiaV112(){try{const k=hoy().slice(0,7); if(k!==mesV112){mesV112=k; renderMes()}}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) mesAlDiaV112()});
+addEventListener("hashchange",mesAlDiaV112); addEventListener("focus",mesAlDiaV112);
 </script>
