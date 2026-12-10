@@ -1701,39 +1701,8 @@ body.cara-registro .view button.sec{color:var(--botella);border-color:var(--bote
 #sec-caldo1.t2 .cu-big #cu-tot b{display:inline;font-size:inherit;font-weight:700;color:inherit;letter-spacing:0;line-height:inherit}
 #sec-caldo1.t2 .cu-res>.t2-sec{margin:8px 0 0}
 #sec-caldo1.t2 .cu-res .cu-mix{max-width:none}
-/* Tabla por mixer: solo CSS sobre lo que dibuja mixerHTML (el texto no cambia). Cada producto en un renglón:
-   nombre con la dosis chica abajo, y las cantidades a la derecha. */
-#sec-caldo1.t2 .mixbox{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;margin-top:4px}
-#sec-caldo1.t2 .mixbody{padding:0}
-#sec-caldo1.t2 #mixer-res .mx-res{display:none} /* mixers, ha y vuelos ya están en el rótulo, el encabezado y la nota de abajo */
-#sec-caldo1.t2 #mixer-res .mxt-w{border:0;border-radius:0;background:transparent;overflow:visible}
-#sec-caldo1.t2 #mixer-res .mxt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;table-layout:auto}
-#sec-caldo1.t2 #mixer-res .mxt thead,#sec-caldo1.t2 #mixer-res .mxt tbody,#sec-caldo1.t2 #mixer-res .mxt tfoot,#sec-caldo1.t2 #mixer-res .mxt tr{display:contents}
-#sec-caldo1.t2 #mixer-res .mxt th,#sec-caldo1.t2 #mixer-res .mxt td{display:block;background:transparent;border:0;border-bottom:1px solid var(--linea-c);padding:3px 0;color:var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mxt td.mp{grid-column:1}
-#sec-caldo1.t2 #mixer-res .mxt .mq{grid-column:2;padding-left:14px;text-align:right}
-#sec-caldo1.t2 #mixer-res .mxt .mq.ult{grid-column:3;border-left:0}
-#sec-caldo1.t2 #mixer-res .mxt thead tr::before{content:"Producto";grid-column:1;align-self:end;font-size:13px;font-weight:700;color:var(--suave);padding:3px 0;border-bottom:2px solid var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mxt thead th{grid-row:1;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:700;color:var(--suave);line-height:1.25;border-bottom:2px solid var(--tinta);white-space:nowrap}
-#sec-caldo1.t2 #mixer-res .mxt thead th small{font-size:12.5px;font-weight:400;color:var(--suave);margin-top:1px}
-#sec-caldo1.t2 #mixer-res .mxt thead th em{background:transparent;color:var(--tinta);padding:0;margin:0;font-size:13px;font-weight:700}
-#sec-caldo1.t2 #mixer-res .mxt tbody td{min-height:36px;display:flex;align-items:center}
-#sec-caldo1.t2 #mixer-res .mxt tbody td.mq{justify-content:flex-end}
-#sec-caldo1.t2 #mixer-res .mxt .mpi{gap:8px;align-items:center}
-#sec-caldo1.t2 #mixer-res .mxt .ord{width:auto;height:auto;min-width:14px;border-radius:0;background:transparent;color:var(--suave);font-size:12.5px;font-weight:400;place-items:start}
-#sec-caldo1.t2 #mixer-res .mxt .ord svg{width:13px;height:13px;fill:var(--suave)}
-#sec-caldo1.t2 #mixer-res .mxt .pn{display:block;line-height:1.15}
-#sec-caldo1.t2 #mixer-res .mxt .pn b{display:block;font-size:17px;font-weight:700;color:var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mxt .pn small{display:block;font-size:12.5px;color:var(--suave);line-height:1.25}
-#sec-caldo1.t2 #mixer-res .mxt td.mq b{font-size:17px;font-weight:700;letter-spacing:0;color:var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mxt td.mq i{font-size:17px;font-weight:700;margin-left:4px;color:var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mxt tr.agua td,#sec-caldo1.t2 #mixer-res .mxt tr.agua td.mq{background:transparent;color:var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mxt tr.agua td.mq i{color:var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mxt tfoot td{border-bottom:0;border-top:2px solid var(--tinta);padding:6px 0 2px;font-size:18px;font-weight:700;display:flex;align-items:center}
-#sec-caldo1.t2 #mixer-res .mxt tfoot td.mq{justify-content:flex-end;padding-left:14px}
-#sec-caldo1.t2 #mixer-res .mxt tfoot td.mq b,#sec-caldo1.t2 #mixer-res .mxt tfoot td.mq i{font-size:18px;color:var(--tinta)}
-#sec-caldo1.t2 #mixer-res .mx-pie{margin:8px 0 0;font-size:13.5px;color:var(--suave)}
-#sec-caldo1.t2 #mixer-res .mx-pie b{color:var(--tinta)}
+/* v113: la tabla del mixer vuelve a los colores de la v111 (agua celeste, números naranja, total en franja naranja, 3 cifras arriba) */
+#sec-caldo1.t2 .mixbox{margin-top:8px}
 /* Aviso de la receta del ingeniero: mismo texto, chico y gris */
 #sec-caldo1.t2 .resp-dosis{display:block;margin:6px 0 0;padding:0;border:0;background:transparent;box-shadow:none;font-size:12.5px;line-height:1.3;color:var(--suave)}
 #sec-caldo1.t2 .resp-dosis svg{display:none}
@@ -1835,21 +1804,8 @@ body:has(#view-calculadora:not([hidden]) .cu-barra:not([hidden])) #aviso{bottom:
 #view-hoy .t3-tabla>summary::-webkit-details-marker{display:none}
 #view-hoy .t3-tabla>summary::after{content:"›";font-size:24px;color:var(--suave);font-weight:400}
 #view-hoy .t3-tabla[open]>summary::after{transform:rotate(90deg)}
-#view-hoy .t3-tabla .mixbox{margin:0 0 12px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
-#view-hoy .t3-tabla .mixhead{display:none}
-#view-hoy .t3-tabla .mixbody{padding:0}
-#view-hoy .t3-tabla .mxt-w{border:1px solid var(--linea-c);border-radius:12px}
-#view-hoy .t3-tabla .mxt thead th{background:#fff;color:var(--tinta);border-bottom:2px solid var(--tinta)}
-#view-hoy .t3-tabla .mxt thead th small{color:var(--suave)}
-#view-hoy .t3-tabla .mxt thead th em{background:var(--botella)}
-#view-hoy .t3-tabla .mxt th.ult,#view-hoy .t3-tabla .mxt td.ult{border-left:1px solid var(--linea-c)}
-#view-hoy .t3-tabla .mxt tr.qq td{border-bottom-color:var(--linea-c)}
-#view-hoy .t3-tabla .mxt .ord{background:var(--botella)}
-#view-hoy .t3-tabla .mxt .pn b,#view-hoy .t3-tabla .mxt td.mq,#view-hoy .t3-tabla .mxt tr.agua td.mq{color:var(--tinta)}
-#view-hoy .t3-tabla .mxt .pn small,#view-hoy .t3-tabla .mxt td.mq i,#view-hoy .t3-tabla .mxt tr.agua td.mq i{color:var(--suave)}
-#view-hoy .t3-tabla .mxt tr.agua td{background:transparent}
-#view-hoy .t3-tabla .mxt tfoot td{background:transparent;color:var(--tinta);border-top:2px solid var(--tinta)}
-#view-hoy .t3-tabla .mxt tfoot td.mq i{color:var(--suave)}
+#view-hoy .t3-tabla .mixhead{display:none} /* v113: tabla con los colores de la v111; el rótulo ya lo da el plegable */
+#view-hoy .t3-tabla .mixbox{margin:0 0 12px}
 #view-hoy .t3-mix .tbl{margin-top:6px}
 /* Prueba en la jarra: dos botones lado a lado */
 #view-hoy .t3-jarra .jarra-q{padding:0;border:0;border-radius:0;background:transparent;gap:8px}
@@ -2124,6 +2080,109 @@ body.cara-registro #view-clientes #cli-list details.ap.t6:last-child{border-bott
 #view-clientes #cli-list .mon .ch[aria-pressed="true"]{background:var(--botella);border-color:var(--botella);color:var(--papel)}
 /* Números del mes: cifras en mono */
 #view-clientes #mes-kpis .kpi b{font-family:var(--letra-mono);font-weight:600}
+
+/* v113: la tarjeta del trabajo en Hoy vuelve a ser verde como en la v111 (pedido de Mateo, 10/12) */
+#view-hoy .t3-ficha{position:relative;overflow:hidden;border:0;border-radius:20px;padding:18px 16px 14px;background:radial-gradient(120% 140% at 50% -30%,#4CAF50 0%,#2E7D32 45%,#1B5E20 100%);box-shadow:0 0 0 3px #E3F2E4,0 8px 24px rgba(23,63,29,.15);text-align:center}
+#view-hoy .t3-ficha::after{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:45%;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 10px,transparent 10px 28px);transform:perspective(220px) rotateX(58deg);transform-origin:bottom}
+#view-hoy .t3-ficha>*{position:relative;z-index:1}
+#view-hoy .t3-ficha .tit b{color:#fff;font-size:25px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+#view-hoy .t3-ficha .tit span{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);color:#fff}
+#view-hoy .t3-ficha .tit span b{color:#fff;font-size:inherit;text-shadow:none}
+#view-hoy .t3-ficha .hoy-res{grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr) minmax(0,.85fr);gap:6px;margin-top:14px;padding:0;border-top:0;text-align:center}
+#view-hoy .t3-ficha .hoy-res .hr-st,#view-hoy .t3-ficha .hoy-res .hr-st+.hr-st{padding:8px 4px;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:rgba(255,255,255,.12);text-align:center}
+#view-hoy .t3-ficha .hoy-res .hr-st>b,#view-hoy .t3-ficha .hoy-res .hr-st>small{justify-self:center;text-align:center}
+#view-hoy .t3-ficha .hoy-res .hr-st b{color:#fff;font-size:clamp(17px,5vw,21px)}
+#view-hoy .t3-ficha .hoy-res .hr-st small{color:#DDEFDD}
+/* v114: color por pantalla (pedido de Mateo, 10/12/2026). Solo CSS.
+   - Cada pantalla tiene su color de acento: Hoy verde botella, Caldo agua (petróleo), Vuelo azul cielo, Trabajos trigo, Clientes uva.
+     Se usa en el encabezado, los rótulos, la solapa activa y los detalles. Se sabe dónde estás sin leer.
+   - Variables: --ac-osc (texto y rellenos con letra blanca), --ac (íconos y líneas fuertes), --ac-suave (fondos), --ac-linea (líneas suaves).
+   - Verde, amarillo y rojo SÓLIDOS quedan solo para seguridad (semáforo, avisos de mezcla, riesgos): ningún adorno los usa.
+   - Contraste medido (ver docs/superpowers/sdd/v114/informe.md): todo texto en --ac-osc da 6,8:1 o más sobre blanco, papel o --ac-suave. */
+body{--ac-osc:#14452F;--ac:#1E6B35;--ac-suave:#E6F2E8;--ac-linea:#B9D8BF}
+body:has(#view-calculadora:not([hidden])){--ac-osc:#0B4F63;--ac:#08718A;--ac-suave:#E0F3F7;--ac-linea:#A8D9E4}
+body:has(#view-vuelo:not([hidden])){--ac-osc:#173F7A;--ac:#2763B8;--ac-suave:#E5EEFA;--ac-linea:#B3CBEE}
+body:has(#view-trabajos:not([hidden])){--ac-osc:#6B4A0E;--ac:#8C6214;--ac-suave:#F6EBD3;--ac-linea:#E2CB97}
+body:has(#view-clientes:not([hidden])){--ac-osc:#4E2A6B;--ac:#7A4BA3;--ac-suave:#EFE7F6;--ac-linea:#D3C1E6}
+
+/* Encabezado: fondo suave del color de la pantalla y línea fuerte abajo */
+html body header{background:var(--ac-suave)!important;border-bottom:3px solid var(--ac)!important}
+html body header h1.marca{color:var(--ac-osc)}
+html body header .btn-mio{background:#fff;border:2px solid var(--ac-osc)}
+html body header .btn-mio svg{stroke:var(--ac-osc);stroke-width:2}
+
+/* Menú de abajo: cada solapa con el ícono de su color; la activa con píldora de su color, texto en negrita y una raya arriba */
+#tab-trabajos{--t:#8C6214;--t-osc:#6B4A0E;--t-s:#F6EBD3}
+#tab-calculadora{--t:#08718A;--t-osc:#0B4F63;--t-s:#E0F3F7}
+#tab-vuelo{--t:#2763B8;--t-osc:#173F7A;--t-s:#E5EEFA}
+#tab-clientes{--t:#7A4BA3;--t-osc:#4E2A6B;--t-s:#EFE7F6}
+nav.tabs a:not(.tab-hoy)>.ico{color:var(--t)}
+nav.tabs a:not(.tab-hoy)[aria-current="page"]{color:var(--t-osc)}
+nav.tabs a:not(.tab-hoy)[aria-current="page"]>.ico{background:var(--t-s);color:var(--t-osc);box-shadow:inset 0 0 0 1.5px var(--t)}
+nav.tabs a:not(.tab-hoy)[aria-current="page"]::before{content:"";position:absolute;top:-2px;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--t)}
+nav.tabs a.tab-hoy[aria-current="page"]{color:var(--botella)}
+
+/* Rótulos de sección: letra del color de la pantalla, raya de color adelante y línea suave */
+.m-sec,#view-vuelo .dia>b{color:var(--ac-osc)}
+.m-sec::before,#view-vuelo .dia>b::before{content:"";flex:none;width:4px;height:16px;border-radius:2px;background:var(--ac-osc)}
+.m-sec::after,#view-vuelo .dia>b::after{background:var(--ac-linea)}
+.head h2,#view-trabajos .t5-top h2,#view-clientes .t6-top h2{color:var(--ac-osc)}
+
+/* Botones secundarios de las pantallas: fondo suave en vez de blanco */
+.m-pill,#view-trabajos button.t5-pill,#view-clientes button.t6-pill{background:var(--ac-suave);border-color:var(--ac-osc);color:var(--ac-osc)}
+#view-clientes button.t6-pill[aria-expanded="true"]{background:var(--ac-osc);color:#fff}
+
+/* --- Caldo --- */
+/* Resultado en una tarjeta agua: lo primero que se ve */
+#sec-caldo1.t2 .cu-big{background:var(--ac-suave);border:0;border-left:6px solid var(--ac);border-radius:14px;padding:14px 16px}
+#sec-caldo1.t2 .cu-big b#caldo-ha{color:var(--ac-osc)}
+#sec-caldo1.t2 .cq-ch,#sec-caldo1.t2 .paso[data-paso="2"] .paso-ch{color:var(--ac)}
+/* El elegido (receta, cliente, margen, mixer) en el color de Caldo */
+#sec-caldo1.t2 .pk.on,#sec-caldo1.t2 .pk[aria-checked="true"],#sec-caldo1.t2 .ch[aria-pressed="true"]{background:var(--ac-osc);border-color:var(--ac-osc);color:#fff}
+#sec-caldo1.t2 .stockbox>summary .ico{color:var(--ac)}
+#view-calculadora .cu-barra{border-top-color:var(--ac-linea)}
+#view-calculadora .cu-barra .cb-wa{background:var(--ac-suave);border-color:var(--ac-osc);color:var(--ac-osc)}
+
+/* --- Hoy --- */
+#view-hoy>.head .head-fecha{color:var(--ac-osc);font-weight:700}
+/* «Ver el pronóstico» lleva a Vuelo: va en el azul de Vuelo */
+#view-hoy .t3-sinclima{background:#E5EEFA;border-color:#2763B8;color:#173F7A}
+#view-hoy .t3-tabla>summary{color:var(--ac-osc)}
+#view-hoy .t3-tabla>summary::after{color:var(--ac)}
+/* Prueba en la jarra: agua celeste y productos con su número naranja, como la tabla del mixer */
+#view-hoy .t3-jarra .esc-q ul{border-color:#F3C98B}
+#view-hoy .t3-jarra .esc-q li.agua{background:#EAF4FD}
+#view-hoy .t3-jarra .esc-q li.agua em{color:#0D47A1}
+#view-hoy .t3-jarra .esc-q li:not(.agua) i{background:#B05200;border-radius:50%}
+#view-hoy .t3-jarra .esc-q li:not(.agua) em{color:#7A3E00}
+#view-hoy .t3-jarra .esc-q li+li{border-top-color:#F6DDBA}
+#view-hoy .hoy-card.mini{border-color:var(--ac-linea)}
+
+/* --- Vuelo --- */
+#view-vuelo .t4-lote-tit{color:var(--ac-osc);font-weight:700}
+#t4-ahora .t4-nums{gap:6px}
+#t4-ahora .t4-nums>div{background:var(--ac-suave);border-radius:12px;padding:8px 2px}
+#t4-ahora .t4-nums>div+div{border-left:0}
+#t4-ahora .t4-nums b{color:var(--ac-osc)}
+#view-vuelo .t4-fila .chev,#view-vuelo .t4-lotes>summary .chev{color:var(--ac)}
+#view-vuelo .dia-mas>summary{color:var(--ac-osc);border-bottom-color:var(--ac-linea)}
+
+/* --- Trabajos y Clientes: el resumen de arriba en una tarjeta del color de la pantalla --- */
+#view-trabajos .t5-mayor,#view-clientes .t6-mayor{background:var(--ac-suave);border:0;border-radius:16px;padding:12px 14px 14px}
+#view-trabajos .t5-cifras>div+div,#view-clientes .t6-cifras>div+div{border-left-color:var(--ac-linea)}
+#view-trabajos .t5-cifras span,#view-clientes .t6-cifras span,#view-clientes .t6-nota{color:#3E453D}
+body.cara-registro #view-trabajos #sec-pend>h2,body.cara-registro #view-trabajos #sec-hechos>h2,#view-clientes .t6-h3{color:var(--ac-osc)}
+#view-trabajos #sec-pend>h2::after,#view-trabajos #sec-hechos>h2::after{background-color:var(--ac-suave);border-color:var(--ac-linea)}
+#view-trabajos #reg-filtros button[aria-pressed="true"]{background:var(--ac-osc);border-color:var(--ac-osc);color:#fff}
+#view-trabajos #reg-filtros button[aria-pressed="true"] b{color:#fff}
+body.cara-registro #view-trabajos details.nuevo{border-color:var(--ac);background:#FFFCF5}
+body.cara-registro #view-trabajos details.nuevo>summary{color:var(--ac-osc)}
+#view-trabajos #reg-list .t5-falta{color:var(--ac-osc)}
+/* v114: arreglos de especificidad (títulos de cada vista y botón «Tus datos» en registros) */
+.view>.head h2,.view>.head.head-hoy h2{color:var(--ac-osc)}
+html body.cara-registro header .btn-mio{background:#fff;border:2px solid var(--ac-osc)}
+html body.cara-registro header .btn-mio svg{stroke:var(--ac-osc);stroke-width:2}
+section.card.banda>h2 .ico,body.cara-registro section.card.banda>h2 .ico{color:var(--ac)}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -5298,7 +5357,7 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v112"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v114"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -5699,7 +5758,7 @@ try{pintarCaldoT2()}catch(_){}
 // v112 (T3): Hoy como el diseño «mezcla elegida». Solo reacomoda lo que dibuja renderHoy: mismos botones, mismos data-act,
 // mismas cuentas. Ficha del trabajo con borde, «¿Se puede volar?» con semáforo, mixers en lista con un solo botón grande,
 // prueba en la jarra y, abajo, una barra fija con «Terminar y pasar al registro» (es el mismo #btn-terminar).
-let t3TablaAbierta=false;
+let t3TablaAbierta=true; // v113: la tabla del mixer arranca abierta en Hoy
 function pintarHoyT3(){
   const card=document.querySelector("#hoy-list .hoy-card.activa"); if(!card||card.classList.contains("t3")) return;
   const h=HOY.find(x=>x.id===card.dataset.hoy); if(!h) return;

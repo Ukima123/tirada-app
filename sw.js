@@ -15,7 +15,7 @@
 //   - Los archivos de letra (fonts.gstatic.com): primero los guardados; si no están, de internet con tope de 3 s.
 //     Si se pasa el tiempo se sigue sin esa letra, pero la descarga termina y queda guardada para la próxima.
 //   Nunca se guarda una respuesta con error.
-const VERSION = "v112";
+const VERSION = "v114";
 const CACHE = "tirada-" + VERSION;
 const LIBS_CACHE = "tirada-libs-v1"; // aparte: no se vuelven a bajar en cada versión (la dirección ya trae el número de versión)
 const FUENTES_CACHE = "tirada-fuentes-v1"; // v112: letras de Google Fonts, aparte para que no se bajen en cada versión
