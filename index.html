@@ -2183,6 +2183,208 @@ body.cara-registro #view-trabajos details.nuevo>summary{color:var(--ac-osc)}
 html body.cara-registro header .btn-mio{background:#fff;border:2px solid var(--ac-osc)}
 html body.cara-registro header .btn-mio svg{stroke:var(--ac-osc);stroke-width:2}
 section.card.banda>h2 .ico,body.cara-registro section.card.banda>h2 .ico{color:var(--ac)}
+/* v115: presentación, las 3 preguntas de inicio y «Tus datos» con la letra y la paleta de la v114 (pedido de Mateo, 10/12/2026). Solo CSS.
+   - Presentación: cielo azul que aclara hacia el horizonte, campo verde con surcos, dron con tanque agua y gotas celestes. Mismo dron y misma animación.
+   - Preguntas de inicio: cada paso con el color de la pantalla que usa ese dato: 1 dron = Caldo (agua), 2 zona = Vuelo (azul), 3 cliente = Clientes (uva).
+     Barra de progreso con los tres colores. «Listo, empezar» en el verde de acción.
+   - Tus datos: cada parte con su color: Vos y tu empresa = verde botella, la copia de seguridad = agua, Mi equipo = azul, Preferencias = trigo.
+   - Verde, amarillo y rojo sólidos siguen reservados para seguridad. Textos con contraste AA (ver docs/superpowers/sdd/v115/informe.md). */
+
+/* --- Presentación --- */
+#splash{background:
+  radial-gradient(55% 22% at 50% 76%,rgba(255,221,150,.42),transparent 70%),
+  linear-gradient(180deg,#0E2C57 0%,#173F7A 24%,#2763B8 50%,#4F92DB 70%,#8CC0EC 75.6%,#2F6B3F 76%,#1E6B35 84%,#14452F 100%)}
+.sp-surcos{height:24vh;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 14px,transparent 14px 40px)}
+.sp-dron .brazo{stroke:#F7F3EA}
+.sp-dron .disco{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.7)}
+.sp-dron .eje{fill:#14452F}
+.sp-dron .tanque{fill:#5EC4DB}
+.sp-gotas i{background:#A6E6F4}
+.sp-sombra{background:radial-gradient(closest-side,rgba(14,44,87,.45),transparent)}
+.sp-txt b{font-family:var(--letra-titulo);font-weight:700;letter-spacing:0;color:#fff;text-shadow:0 3px 14px rgba(14,44,87,.45)}
+.sp-txt small{font-family:var(--letra-registro);background:rgba(14,44,87,.62);border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:600;font-size:14px}
+.sp-barra{background:rgba(255,255,255,.28)}
+.sp-barra i{background:linear-gradient(90deg,#E8C26A,#A6E6F4 55%,#fff)}
+
+/* --- Las 3 preguntas de inicio --- */
+#bienv{--bv:#08718A;--bv-osc:#0B4F63;--bv-suave:#E0F3F7;--bv-linea:#A8D9E4;--tinte:#fff;background:#fff;font-family:var(--letra-campo)}
+#bienv:has(#bv-main[data-k="1"]){--bv:#2763B8;--bv-osc:#173F7A;--bv-suave:#E5EEFA;--bv-linea:#B3CBEE}
+#bienv:has(#bv-main[data-k="2"]){--bv:#7A4BA3;--bv-osc:#4E2A6B;--bv-suave:#EFE7F6;--bv-linea:#D3C1E6}
+#bienv .cg-top{background:var(--bv-osc);border-radius:0 0 22px 22px;box-shadow:none;border-bottom:4px solid var(--bv)}
+#bienv .cg-top b{font-family:var(--letra-titulo);font-weight:700;font-size:22px;text-shadow:none}
+#bienv .cg-top b::before{border:0}
+#bv-saltar{min-height:44px;background:transparent;border:2px solid #fff;color:#fff}
+/* Barra de progreso: cada tramo con el color de su paso */
+#bienv .cg-prog i{height:10px;border-radius:5px;background:#E4E8E4}
+#bienv .cg-prog i.on:nth-child(1){background:#08718A}
+#bienv .cg-prog i.on:nth-child(2){background:#2763B8}
+#bienv .cg-prog i.on:nth-child(3){background:#7A4BA3}
+/* Ícono del paso en una ficha de su color */
+#bienv .bv-main::before{width:64px;height:64px;border-radius:20px;border:0;box-shadow:none;background:var(--bv-suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%230B4F63' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M13 13l14 14M27 13 13 27'/%3E%3C/g%3E%3Cg fill='%23A8D9E4' stroke='%230B4F63' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='6.5'/%3E%3Ccircle cx='30' cy='10' r='6.5'/%3E%3Ccircle cx='10' cy='30' r='6.5'/%3E%3Ccircle cx='30' cy='30' r='6.5'/%3E%3C/g%3E%3Crect x='14.5' y='14.5' width='11' height='11' rx='3.5' fill='%230B4F63'/%3E%3Ccircle cx='20' cy='20' r='2.2' fill='%235EC4DB'/%3E%3C/svg%3E") center/44px no-repeat}
+#bienv .bv-main[data-k="1"]::before{background:var(--bv-suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173F7A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z' fill='%23B3CBEE'/%3E%3Ccircle cx='12' cy='10' r='2.2' fill='%23fff'/%3E%3C/svg%3E") center/36px no-repeat}
+#bienv .bv-main[data-k="2"]::before{background:var(--bv-suave) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234E2A6B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4' fill='%23D3C1E6'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6' fill='%23D3C1E6'/%3E%3C/svg%3E") center/36px no-repeat}
+#bienv .bv-paso{background:var(--bv-suave);color:var(--bv-osc);font-weight:700;font-size:14px}
+#bienv .bv-main h3{font-family:var(--letra-titulo);font-weight:700;font-size:28px;color:var(--bv-osc)}
+#bienv .bv-que{color:var(--suave)}
+#bienv .bv-main .lt,#bienv .bv-main label{color:var(--tinta)}
+/* Opciones grandes: borde de color; la elegida llena del color del paso */
+#bienv .bv-main .vr .ch,#bienv .bv-res .ch{background:#fff;border:2px solid var(--bv-linea);color:var(--tinta);box-shadow:none;font-size:18px}
+#bienv .bv-main .vr .ch[aria-pressed="true"],#bienv .bv-res .ch[aria-pressed="true"]{background:var(--bv-osc);border-color:var(--bv-osc);color:#fff;box-shadow:none}
+#bienv .bv-res .ch small{color:var(--suave)}
+#bienv .bv-res .ch[aria-pressed="true"] small{color:#fff}
+#bienv .bv-main input{border:2px solid var(--bv-linea);background:#fff;color:var(--tinta);font-size:18px}
+#bienv .bv-main input:focus{outline:3px solid var(--bv);outline-offset:1px;border-color:var(--bv)}
+#bienv .bv-gps,#bienv .bv-busca .sec{background:var(--bv-suave);border:2px solid var(--bv-osc);color:var(--bv-osc);font-weight:700}
+#bienv .bv-gps::before{filter:hue-rotate(0)}
+#bienv .bv-ok-z{background:var(--bv-suave);border:0;border-left:6px solid var(--bv);color:var(--bv-osc)}
+/* Abajo: Atrás con fondo suave y Siguiente lleno del color del paso; el último, «Listo, empezar», en verde de acción */
+#bienv #bv-atras{background:var(--bv-suave);border:2px solid var(--bv-osc);color:var(--bv-osc);box-shadow:none;font-size:17px}
+#bienv #bv-atras:disabled{opacity:1;background:#fff;border-color:#E4E8E4;color:#8A928A}
+#bienv #bv-ok{min-height:60px;background:var(--bv-osc);box-shadow:none;font-size:19px;font-weight:700}
+#bienv:has(#bv-main[data-k="2"]) #bv-ok{background:var(--accion)}
+
+/* --- Tus datos --- */
+#perfil{background:#fff;font-family:var(--letra-campo)}
+#perfil .pf-top{background:#E6F2E8;border-radius:0;box-shadow:none;border-bottom:3px solid #1E6B35}
+#perfil .pf-top b{font-family:var(--letra-titulo);font-weight:700;font-size:26px;color:#14452F}
+#perfil .pf-top b::before{background-color:#14452F;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F7F3EA' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E");background-size:26px;background-position:center;background-repeat:no-repeat;border-radius:50%;box-shadow:none}
+#perfil #pf-cerrar{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#14452F;color:#fff;font-weight:700;font-size:17px;box-shadow:none}
+#perfil .pf-que{font-size:15px;color:var(--suave)}
+/* Cada parte con su color */
+#perfil details.equipo{--c:#1E6B35;--c-osc:#14452F;--c-suave:#E6F2E8;--c-linea:#B9D8BF;background:#fff;border:2px solid var(--c-linea);border-radius:18px;box-shadow:none;overflow:hidden}
+#perfil details#equipo{--c:#2763B8;--c-osc:#173F7A;--c-suave:#E5EEFA;--c-linea:#B3CBEE}
+#perfil details#pf-pref{--c:#8C6214;--c-osc:#6B4A0E;--c-suave:#F6EBD3;--c-linea:#E2CB97}
+#perfil details.equipo>summary{min-height:72px;padding:12px 14px;gap:12px;background:#fff;color:var(--c-osc);font-family:var(--letra-campo)}
+#perfil details.equipo[open]>summary{background:var(--c-suave);border-bottom:2px solid var(--c-linea)}
+#perfil details.equipo>summary .ico{flex:none;width:44px;height:44px;padding:10px;box-sizing:border-box;border-radius:14px;background:var(--c-osc);color:#fff}
+#perfil details.equipo>summary .t{font-size:19px;font-weight:700;color:var(--c-osc)}
+#perfil details.equipo>summary .t small{font-size:14px;font-weight:400;opacity:1;color:var(--suave)}
+#perfil details.equipo>summary::after{border:2px solid var(--c-linea);background-color:#fff}
+#perfil details.equipo[open]>summary::after{background-color:#fff}
+#perfil .equipo-body{padding:14px}
+#perfil .td-bloque{border-top:1px solid var(--c-linea)}
+#perfil .td-bloque>b{font-family:var(--letra-titulo);font-weight:700;font-size:18px;color:var(--c-osc)}
+#perfil label{color:var(--tinta)}
+#perfil input[type="text"]{border:2px solid var(--c-linea);border-radius:12px;min-height:52px;font-size:17px}
+#perfil input[type="text"]:focus{outline:3px solid var(--c);outline-offset:1px;border-color:var(--c)}
+#perfil button.sec{min-height:52px;border-radius:12px;background:var(--c-suave);border:2px solid var(--c-osc);color:var(--c-osc);font-weight:700;font-size:16px;box-shadow:none}
+/* La copia de seguridad, en agua: es lo que no hay que olvidarse */
+#perfil #tus-datos .td-bloque:has(#btn-bk-bajar){--c:#08718A;--c-osc:#0B4F63;--c-suave:#E0F3F7;--c-linea:#A8D9E4;margin-top:14px;padding:14px;border:0;border-radius:14px;background:#E0F3F7}
+#perfil #tus-datos .td-bloque:has(#btn-bk-bajar) .hint{color:#29343A}
+#perfil #tus-datos .td-bloque:has(#btn-bk-bajar) button.sec{background:#fff}
+#perfil #tus-datos .td-bloque:has(#btn-bk-bajar)+.td-bloque{border-top:0}
+/* Sobre las dosis: gris neutro, no parece aviso */
+#perfil #tus-datos .td-bloque:has(+#btn-bienv)>b{color:var(--tinta)}
+#perfil #btn-bienv{min-height:52px;margin-top:14px;border-radius:12px;background:#fff;border:2px solid var(--c-linea);color:var(--c-osc);font-weight:700}
+#perfil .check{min-height:52px;align-items:center;font-size:16px;color:var(--tinta)}
+#perfil .check input{accent-color:var(--c-osc);width:22px;height:22px}
+/* Mi equipo: la lista de drones con borde azul */
+#perfil #dron-list>*{border-color:var(--c-linea)}
+#perfil #equipo .que{color:var(--suave)}
+
+/* v115: arreglo · el cartel de «Listo / Guardado» salía estirado a toda la pantalla cuando había una pantalla encima (Tus datos, carga) y la barra de Caldo o de Hoy estaba visible:
+   la regla de la barra le ponía «bottom» y la de la pantalla encima «top». Con una pantalla encima, el cartel va solo arriba. */
+html body.carga-on #aviso{bottom:auto!important}
+/* v115: detalles · flecha de cada parte de Tus datos en su color, ícono de «Usar mi ubicación» en azul y título de la bienvenida más chico */
+#perfil details.equipo>summary::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314452F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+#perfil details#equipo>summary::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173F7A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+#perfil details#pf-pref>summary::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B4A0E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+#bienv .bv-gps::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173F7A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3C/svg%3E") center/contain no-repeat}
+#bienv .cg-top b{font-size:19px;line-height:1.15}
+/* v116 · Tanda A de Caldo: que sea fácil de usar (pedido de Mateo, 10/12/2026). No cambia cuentas, dosis, orden ni avisos.
+   - Con el teclado abierto se esconden la barra, el menú y la burbuja de Hoy (body.t2-teclado).
+   - Productos y agua siempre a la vista; la carga de productos es una hoja que sube desde abajo (.hp), pegada arriba del teclado (--kb, con visualViewport).
+   - Colores de Caldo (agua). El verde de acción solo en el botón principal; verde, amarillo y rojo sólidos siguen reservados para seguridad. Contraste AA. */
+body.t2-teclado nav.tabs{display:none!important}
+body.hp-on{overflow:hidden}
+body.hp-on nav.tabs,body.hp-on #view-calculadora .cu-barra{display:none!important}
+body.hp-on #aviso{z-index:45}
+/* Productos: siempre a la vista, sin el renglón plegable ni el título repetido */
+#sec-caldo1.t2 .paso[data-paso="2"].v116-fijo{border-bottom:0}
+#sec-caldo1.t2 .paso[data-paso="2"].v116-fijo>.paso-h{display:none}
+#sec-caldo1.t2 .paso[data-paso="2"].v116-fijo>.paso-b{display:grid!important;padding:2px 0 10px;gap:10px}
+#sec-caldo1.t2 .paso[data-paso="2"] .cu-sep,#sec-caldo1.t2 .paso[data-paso="2"] .paso-sig,#sec-caldo1.t2 #rec-mod{display:none}
+#sec-caldo1.t2 #prods .it .it-res{min-height:54px}
+#sec-caldo1.t2 #prods .it .num{width:34px;height:34px;border-radius:10px;font-size:15px}
+#sec-caldo1.t2 #prods .it.agua .num{background:transparent;font-size:22px}
+#sec-caldo1.t2 #prods .it.agua .nombre-fijo{font-size:16px;font-weight:800;color:var(--tinta)}
+#sec-caldo1.t2 #prods .it .rn{font-size:16.5px}
+#sec-caldo1.t2 #prods .it .rd{font-size:16.5px;color:var(--tinta)}
+#sec-caldo1.t2 #prods .it .rd .ru{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:7px;background:var(--ac-suave);border:1.5px solid var(--ac-linea);color:var(--ac-osc);font-weight:800}
+#sec-caldo1.t2 #prods .it .chev{transform:rotate(-45deg);margin:0 6px 0 2px;border-color:var(--ac)}
+#sec-caldo1.t2 #prods .prods-vacio{margin:4px 0 0;font-size:15px;color:var(--suave)}
+/* Guardar la receta, a la vista debajo de los productos */
+#sec-caldo1.t2 .cu-rec{display:grid;gap:8px;margin-top:4px;padding:12px 14px;border:1.5px solid var(--ac-linea);border-radius:14px;background:#fff}
+#sec-caldo1.t2 .cu-rec[hidden]{display:none}
+#sec-caldo1.t2 .cu-rec.pend{background:var(--ac-suave);border-color:var(--ac)}
+#sec-caldo1.t2 .cu-rec-t{display:grid;gap:1px}
+#sec-caldo1.t2 .cu-rec-t b{font-size:17px;color:var(--ac-osc)}
+#sec-caldo1.t2 .cu-rec-t small{font-size:13.5px;color:var(--suave)}
+#sec-caldo1.t2 .cu-rec label{font-size:14px;color:var(--suave);margin:0}
+#sec-caldo1.t2 .cu-rec-acc{display:flex;flex-wrap:wrap;gap:8px}
+#sec-caldo1.t2 .cu-rec-acc button{flex:1 1 140px;min-height:52px;margin:0;border-radius:12px;font-weight:700;font-size:16px}
+#sec-caldo1.t2 .cu-rec-acc button[hidden]{display:none}
+#sec-caldo1.t2 .cu-rec #btn-guardar{background:var(--ac-osc);border:2px solid var(--ac-osc);color:#fff}
+#sec-caldo1.t2 .cu-rec #btn-nueva{background:#fff;border:2px solid var(--ac-osc);color:var(--ac-osc)}
+/* Receta, cliente y lote: en dos columnas (sin la tira cortada a la derecha) */
+#sec-caldo1.t2 .picker{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:8px;padding:8px 0 4px}
+#sec-caldo1.t2 .picker .pk{width:auto!important;max-width:none!important;min-width:0;white-space:normal;text-align:left}
+#sec-caldo1.t2 .picker .nada{grid-column:1/-1}
+/* «⚠ N aviso grave» de la barra: se puede tocar (lleva al aviso) */
+#view-calculadora .cu-barra .cb-t .cb-grave{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;cursor:pointer;font-family:inherit;color:var(--no)}
+#view-calculadora .cu-barra .cb-t .cb-grave::after{content:"Ver ›";margin-left:auto;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+/* Hoja que sube desde abajo (agregar o corregir un producto, y «¿Guardar esta receta?»). Va pegada arriba del teclado */
+.hp-fondo{position:fixed;inset:0;z-index:40;background:rgba(8,32,40,.48)}
+.hp{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:41;display:flex;flex-direction:column;max-width:560px;max-height:calc(var(--vvh,100vh) - 10px);margin:0 auto;box-sizing:border-box;
+  background:#fff;color:var(--tinta);border-radius:20px 20px 0 0;border-top:6px solid var(--pc,var(--ac));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.hp[hidden],.hp-fondo[hidden]{display:none}
+.hp-gr{--pc:var(--ac)}
+.hp-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 4px 16px;flex:none}
+.hp-cab b{font-size:19px;line-height:1.2;color:var(--ac-osc)}
+.hp-x{min-height:44px;padding:0 10px;margin:0;border:0;background:transparent;box-shadow:none;color:var(--ac-osc);font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+.hp-cuerpo{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 8px;display:grid;gap:6px;align-content:start}
+.hp-l{display:block;font-size:14px;font-weight:700;color:var(--suave);margin:4px 0 0}
+.hp-l small{font-weight:400}
+.hp input{width:100%;min-height:52px;margin:0;box-sizing:border-box;padding:0 12px;border:2px solid var(--ac-linea);border-radius:12px;background:#fff;color:var(--tinta);font-size:19px;font-weight:700}
+.hp input:focus{border-color:var(--ac-osc);outline:3px solid var(--ac-suave);outline-offset:0}
+.hp-sug{display:flex;flex-wrap:wrap;gap:6px}
+.hp-sug[hidden],.hp-sug:empty{display:none}
+.hp-sug button{min-height:42px;margin:0;padding:0 14px;border:1.5px solid var(--ac-linea);border-radius:999px;background:var(--ac-suave);color:var(--ac-osc);font-weight:700;font-size:15px;box-shadow:none}
+.hp-det{margin:0;font-size:13.5px;line-height:1.35;color:var(--suave)}
+.hp-det:empty{display:none}
+.hp-dosis{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:8px;align-items:stretch}
+.hp-dosis input{height:100%;font-size:28px;text-align:center;font-variant-numeric:tabular-nums}
+.hp-un{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hp-un button{min-height:46px;margin:0;padding:0 4px;border:2px solid var(--ac-linea);border-radius:10px;background:#fff;color:var(--tinta);font-weight:700;font-size:16px;box-shadow:none}
+.hp-un button[aria-checked="true"]{background:var(--ac-osc);border-color:var(--ac-osc);color:#fff}
+.hp-un button[aria-checked="true"]::before{content:"✓ "}
+.hp-fm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:4px 0;font-size:14.5px;line-height:1.35}
+.hp-fm-t small{color:var(--suave)}
+.hp-fm-b{min-height:40px;margin:0;padding:0 8px;border:0;background:transparent;box-shadow:none;color:var(--ac-osc);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.hp-fm-chs{flex:1 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hp-fm-chs[hidden]{display:none}
+.hp-fm-chs button{min-height:52px;margin:0;padding:4px;display:grid;align-content:center;gap:1px;border:1.5px solid var(--ac-linea);border-radius:10px;background:#fff;color:var(--tinta);text-align:center;box-shadow:none}
+.hp-fm-chs button b{font-size:15px}
+.hp-fm-chs button small{font-size:11.5px;line-height:1.15;color:var(--suave)}
+.hp-fm-chs button[aria-pressed="true"]{background:var(--ac-osc);border-color:var(--ac-osc);color:#fff}
+.hp-fm-chs button[aria-pressed="true"] small{color:#E0F3F7}
+.hp-mov{display:grid;gap:6px;padding:8px 0 2px;border-top:1px solid var(--ac-linea)}
+.hp-mov[hidden]{display:none}
+.hp-pos{font-size:14px;color:var(--suave)}
+.hp-mov-b{display:flex;gap:8px}
+.hp-mov-b button{flex:1;min-height:46px;margin:0;border:1.5px solid var(--ac-linea);border-radius:10px;background:#fff;color:var(--ac-osc);font-weight:700;font-size:15px;box-shadow:none}
+.hp-mov-b button:disabled{opacity:.4}
+.hp-mov-b .hp-quitar{border-color:var(--tinta);color:var(--tinta)}
+.hp-pie{flex:none;padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ac-linea);background:#fff}
+.hp-falta{margin:0 0 6px;font-size:13.5px;color:var(--suave);text-align:center}
+.hp-falta:empty{display:none}
+.hp-ok{width:100%;min-height:58px;margin:0;padding:4px 12px;border:0;border-radius:12px;background:var(--accion);color:#fff;font-size:18px;font-weight:700;line-height:1.2;box-shadow:none}
+.hp-ok:disabled{background:#C9D3C6;color:#2F362E;opacity:1;filter:none;cursor:default} /* v116: el botón apagado se lee igual (contraste AA) */
+.hp-ok b{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.hp-pie2{display:flex;gap:8px}
+.hp-pie2 .hp-no{flex:0 0 auto;min-height:58px;margin:0;padding:0 16px;border:2px solid var(--ac-osc);border-radius:12px;background:#fff;color:var(--ac-osc);font-weight:700;font-size:16px;box-shadow:none}
+.hp-pie2 .hp-ok{flex:1}
+@media (prefers-reduced-motion:no-preference){.hp:not([hidden]){animation:hpSube .18s ease-out}@keyframes hpSube{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -2760,7 +2962,7 @@ const BASE = [
   {id:"preemergencia-girasol",nombre:"Preemergencia girasol",cultivo:"Girasol recién sembrado",ha:20,agua:8.5,tanque:50,carencia:"",lote:"",
    productos:[{nombre:"Harrier Bio",dosis:100,unidad:"cc/ha"},{nombre:"Lambdacialotrina",dosis:20,unidad:"cc/ha"},{nombre:"Sulfentrazone",dosis:1,unidad:"L/ha"},{nombre:"Metolaclor",dosis:1,unidad:"L/ha"},{nombre:"Glufosinato",dosis:1.2,unidad:"L/ha"}]}
 ];
-const VACIA = {nombre:"",lote:"",cultivo:"",ha:"",agua:8.5,tanque:50,carencia:"",productos:[{nombre:"",dosis:"",unidad:"cc/ha"}]};
+const VACIA = {nombre:"",lote:"",cultivo:"",ha:"",agua:8.5,tanque:50,carencia:"",productos:[]}; // v116: la receta nueva arranca sin renglones vacíos (los productos se agregan con la hoja «Agregar producto»)
 const ORD_VIEJO={corr:1,wg:2,sc:3,ec:4,sl:5,bio:6,coad:7};
 function litrosHa(p){
   const d=num(p.dosis);
@@ -3149,50 +3351,35 @@ function llenarDL(){
 const GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function colorProd(p){const t=(infoProd(p.nombre)||{}).t||"";
   return /Herbicida|Graminicida/i.test(t)?"#2E7D32":/Insecticida|Acaricida/i.test(t)?"#C62828":/Fungicida/i.test(t)?"#1565C0":/Coadyuvante|Acondicionador|Aceite|Adherente|Antiespumante/i.test(t)?"#8D6E63":"#78909C"}
-// Productos como renglones: número, nombre y dosis; se abren al tocarlos
-const PROD_AB=new Set();
-function resProdHTML(p){
-  const d=num(p.dosis)?`${nf(num(p.dosis),3)} ${esc(p.unidad||"")}`:"falta dosis";
-  return `<span class="rn">${esc(nombreCorto(p.nombre)||"Producto nuevo")}</span><span class="rd${num(p.dosis)?"":" falta"}">${d}</span>`;
+/// Productos como renglones: número, nombre y dosis. v116: tocar un renglón abre la hoja de abajo para corregirlo (ya no se despliega acá)
+const PROD_AB=new Set(); // v116: queda por compatibilidad (ya no hay editores abiertos en la lista)
+function resProdHTML(p,i){
+  // v116: la unidad va pegada a la dosis y en negrita; ids p-n-N / p-d-N en el nombre y la dosis (los usan irA, la foto de etiqueta y mover)
+  const d=num(p.dosis)?`${nf(num(p.dosis),3)} <b class="ru">${esc(p.unidad||"")}</b>`:"falta dosis";
+  const I=i==null?"":` id="p-n-${i}"`, D=i==null?"":` id="p-d-${i}"`;
+  return `<span class="rn"${I}>${esc(nombreCorto(p.nombre)||"Producto sin nombre")}</span><span class="rd${num(p.dosis)?"":" falta"}"${D}>${d}</span>`;
 }
 function renderProds(){
   try{llenarDL()}catch(_){} moviendo=null; $("prods").classList.remove("modo-mover");
+  // v116: el agua va primero, con la gota y sin número; los productos se numeran 1, 2, 3 (como la tabla del mixer)
   $("prods").innerHTML=`<div class="it agua" style="--pc:#0288D1">
-      <div class="it-top"><span class="num"><b>1</b></span><span class="nombre-fijo">💧 Agua</span>
-      <input class="ds req-in" id="f-agua" type="text" min="0" step="0.1" inputmode="decimal" autocomplete="off" value="${esc(st.agua)}" placeholder="L/ha" aria-label="Agua por hectárea (obligatorio)">
+      <div class="it-top"><span class="num" aria-hidden="true">💧</span><label class="nombre-fijo" for="f-agua">Agua</label>
+      <input class="ds req-in" id="f-agua" type="text" min="0" step="0.1" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(st.agua)}" placeholder="L/ha" aria-label="Agua por hectárea (obligatorio)">
       <span class="unidad-fija">L/ha</span></div></div>`+
-    st.productos.map((p,i)=>{const ab=PROD_AB.has(i)||!has(p.nombre)||!num(p.dosis);
-    return `
-    <div class="it${ab?" abierto":""}" data-i="${i}" style="--pc:${colorProd(p)}">
-      <div class="it-res" role="button" tabindex="0" aria-expanded="${ab}">
-        <span class="num"><b>${i+2}</b></span>
-        ${resProdHTML(p)}
+    st.productos.map((p,i)=>`
+    <div class="it" data-i="${i}" style="--pc:${colorProd(p)}">
+      <div class="it-res" role="button" tabindex="0" aria-label="Producto ${i+1}: ${esc(nombreCorto(p.nombre)||"sin nombre")}, ${num(p.dosis)?esc(nf(num(p.dosis),3)+" "+(p.unidad||"")):"falta dosis"}. Tocá para cambiarlo">
+        <span class="num"><b>${i+1}</b></span>
+        ${resProdHTML(p,i)}
         <span class="chev" aria-hidden="true"></span>
       </div>
-      <div class="it-ed">
-      <div class="it-top">
-        <input class="nm req-in" id="p-n-${i}" data-k="nombre" type="text" list="dl-prod" autocomplete="off" value="${esc(p.nombre)}" placeholder="Producto" aria-label="Producto ${i+2}">
-        <button class="quitar" type="button" data-del="1" aria-label="Quitar producto">✕</button>
-      </div>
-      <div class="it-bot">
-        <input class="ds req-in" id="p-d-${i}" data-k="dosis" type="text" step="any" min="0" inputmode="decimal" autocomplete="off" value="${esc(p.dosis)}" placeholder="Dosis" aria-label="Dosis (obligatorio)">
-      </div>
-      <div class="it-ch" role="group" aria-label="Unidad de la dosis"><span class="lt">Unidad</span><div class="chs">${UNITS.map(u=>`<button type="button" class="ch" data-un="${u}" aria-pressed="${u===p.unidad}">${u}</button>`).join("")}</div></div>
-      <div class="it-ch" role="group" aria-label="Formulación"><span class="lt">Formulación <small>opcional · tocá de nuevo para sacarla</small></span><div class="chs chs-chico">${FORMS.map(f=>`<button type="button" class="ch" data-fm="${f}" aria-pressed="${f===p.form}">${f}</button>`).join("")}</div></div>
-      <span class="det" id="p-x-${i}">${esc(detTxt(p))}</span>
-      <div class="it-acc"><button type="button" class="ghost flecha" data-sube="1" aria-label="Subir en el orden de carga"${i===0?" disabled":""}>▲</button><button type="button" class="ghost flecha" data-baja="1" aria-label="Bajar en el orden de carga"${i===st.productos.length-1?" disabled":""}>▼</button><button type="button" class="ghost" data-mover="1">↕ Mover</button><button type="button" class="sec" data-listo="1">Listo</button></div>
-      </div>
-    </div>`}).join("");
+    </div>`).join("")+
+    (st.productos.length?"":`<p class="hint prods-vacio">Todavía no hay productos. Tocá «Agregar producto».</p>`);
   $("f-agua").addEventListener("input",e=>{st.agua=e.target.value;render()});
 }
-$("prods").addEventListener("input",e=>{
+$("prods").addEventListener("input",e=>{ // v116: ya no hay casilleros de producto en la lista (están en la hoja); queda por si vuelve alguno
   const row=e.target.closest(".it[data-i]"); if(!row||!e.target.dataset.k) return;
-  const i=+row.dataset.i; st.productos[i][e.target.dataset.k]=e.target.value; PROD_AB.add(i);
-  {const rs=row.querySelector(".it-res"); if(rs){rs.querySelector(".rn").remove();rs.querySelector(".rd").remove();rs.querySelector(".num").insertAdjacentHTML("afterend",resProdHTML(st.productos[i]))}}
-  if(e.target.dataset.k==="nombre"||e.target.dataset.k==="form") $("p-x-"+i).textContent=detTxt(st.productos[i]);
-  if(e.target.dataset.k==="nombre") row.style.setProperty("--pc",colorProd(st.productos[i]));
-  if(e.target.dataset.k==="form") e.target.classList.toggle("vacio",!e.target.value);
-  render();
+  const i=+row.dataset.i; st.productos[i][e.target.dataset.k]=e.target.value; render();
 });
 function detTxt(p){
   const inf=infoProd(p.nombre); const a=[];
@@ -3218,7 +3405,7 @@ function moverDrag(y,auto){ if(!auto) drag.lastY=y;
   const antes=otras.find(r=>{const b=r.getBoundingClientRect();return y<b.top+b.height/2});
   if(antes){if(drag.row.nextElementSibling!==antes) cont.insertBefore(drag.row,antes)}
   else if(cont.lastElementChild!==drag.row) cont.appendChild(drag.row);
-  [...cont.querySelectorAll(".it[data-i] .num b")].forEach((n,k)=>n.textContent=k+2);
+  [...cont.querySelectorAll(".it[data-i] .num b")].forEach((n,k)=>n.textContent=k+1); // v116: los productos van 1, 2, 3 (el agua no lleva número)
 }
 function finDrag(){
   if(espera){clearTimeout(espera.t);espera.row&&espera.row.classList.remove("presiona");espera=null}
@@ -3266,31 +3453,131 @@ document.addEventListener("pointerup",soltarApr); document.addEventListener("poi
 $("prods").addEventListener("click",e=>{
   const card=e.target.closest(".it[data-i]");
   if(aprHecho){aprHecho=false;return}
-  if(card&&e.target.closest(".it-res")&&moviendo===null){const i=+card.dataset.i, ab=card.classList.toggle("abierto"); ab?PROD_AB.add(i):PROD_AB.delete(i); card.querySelector(".it-res").setAttribute("aria-expanded",ab); vibrar(10); return}
-  if(card&&e.target.closest("[data-listo]")){const i=+card.dataset.i; if(!has(st.productos[i].nombre)||!num(st.productos[i].dosis)){irA("p-"+(has(st.productos[i].nombre)?"d":"n")+"-"+i);return} PROD_AB.delete(i); card.classList.remove("abierto"); return}
-  if(card&&e.target.closest("[data-mover]")){const i=+card.dataset.i; PROD_AB.clear(); card.classList.remove("abierto"); modoMover(i); return}
+  // v116: tocar un producto abre la hoja de abajo con ese producto (la misma que «Agregar producto»)
+  if(card&&e.target.closest(".it-res")&&moviendo===null){abrirHojaProd(+card.dataset.i); vibrar(10); return}
   if(card&&moviendo!==null&&!e.target.closest("button")){modoMover(null);return}
   const pb=e.target.closest("button.poner");
   if(pb){ if(pb.classList.contains("cancelar")||!pb.dataset.pos){modoMover(null);return}
-    const i=moviendo, k=+pb.dataset.pos, item=st.productos.splice(i,1)[0]; st.productos.splice(k>i?k-1:k,0,item);
+    const i=moviendo, k=+pb.dataset.pos, item=st.productos.splice(i,1)[0], nk=k>i?k-1:k; st.productos.splice(nk,0,item);
     moviendo=null; renderProds(); render(); avisar("Orden de tirada actualizado ✓"); vibrar(20);
-    const nuevo=$("p-n-"+(k>i?k-1:k)); if(nuevo){const it=nuevo.closest(".it");it.classList.add("recien");it.scrollIntoView({block:"center",behavior:"smooth"})} return}
-  const b=e.target.closest("button"); if(!b) return; const row=b.closest(".it[data-i]"); if(!row) return; const i=+row.dataset.i;
-  if(!b.dataset.del) return;
-  if(!b.classList.contains("armado")){b.classList.add("armado");b.textContent="¿Quitar?";vibrar(15);setTimeout(()=>{if(b.isConnected){b.classList.remove("armado");b.textContent="✕"}},2500);return}
-  st.productos.splice(i,1); PROD_AB.clear(); renderProds(); render(); avisar("Producto quitado");
+    const it=$("prods").querySelector(`.it[data-i="${nk}"]`); if(it){it.classList.add("recien");it.scrollIntoView({block:"center",behavior:"smooth"})} return}
 });
-// Botones del editor de producto: unidad, formulación y subir/bajar
-$("prods").addEventListener("click",e=>{
-  const card=e.target.closest(".it[data-i]"); if(!card) return; const i=+card.dataset.i, q=st.productos[i]; if(!q) return;
-  const un=e.target.closest("[data-un]"), fm=e.target.closest("[data-fm]"), su=e.target.closest("[data-sube]"), ba=e.target.closest("[data-baja]");
-  if(un){q.unidad=un.dataset.un;PROD_AB.add(i);renderProds();render();vibrar(10);return}
-  if(fm){q.form=q.form===fm.dataset.fm?"":fm.dataset.fm;PROD_AB.add(i);renderProds();render();vibrar(10);return}
-  if(su||ba){const j=su?i-1:i+1; if(j<0||j>=st.productos.length) return;
-    [st.productos[i],st.productos[j]]=[st.productos[j],st.productos[i]]; PROD_AB.clear(); PROD_AB.add(j); renderProds(); render(); vibrar(15);
-    const el=$("p-n-"+j); if(el){const it=el.closest(".it");it.classList.add("recien");it.scrollIntoView({block:"center",behavior:"smooth"})}}
+$("prods").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("it-res")){e.preventDefault();e.target.click()}});
+// ================= v116: hoja de abajo para agregar o corregir un producto =================
+// 1) nombre con sugerencias de la lista, 2) dosis con la unidad pegada, 3) botón «Agregar Acetamiprid 100 g/ha», 4) vuelve a la lista.
+// Corregir un producto usa la misma hoja (con ▲▼ y Quitar con Deshacer). La unidad arranca como siempre (cc/ha), pero se ve marcada al lado de la dosis.
+// No toca ninguna cuenta: al tocar el botón verde el producto queda en st.productos igual que antes ({nombre,dosis,unidad,form}).
+const FORM_NOM={SL:"líquido soluble",EC:"concentrado emulsionable",SC:"suspensión concentrada",WG:"granulado dispersable",WP:"polvo mojable",CS:"cápsulas en suspensión",OD:"dispersión en aceite",EW:"emulsión en agua",SE:"suspoemulsión",SP:"polvo soluble",SG:"granulado soluble",ME:"microemulsión"};
+let HP=null; // {i: -1 si es nuevo, p: borrador, fm: formulaciones abiertas}
+(()=>{
+  const f=document.createElement("div"); f.className="hp-fondo"; f.id="hp-fondo"; f.hidden=true; document.body.appendChild(f);
+  const h=document.createElement("section"); h.className="hp"; h.id="hp"; h.hidden=true;
+  h.setAttribute("role","dialog"); h.setAttribute("aria-modal","true"); h.setAttribute("aria-labelledby","hp-tit");
+  h.innerHTML=`<div class="hp-cab"><b id="hp-tit">Agregar producto</b><button type="button" class="hp-x" id="hp-x">Cancelar</button></div>
+  <div class="hp-cuerpo" id="hp-cuerpo">
+    <label class="hp-l" for="hp-n">¿Qué producto?</label>
+    <input id="hp-n" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" placeholder="Ej.: Acetamiprid">
+    <div class="hp-sug" id="hp-sug" aria-label="Productos de la lista"></div>
+    <p class="hp-det" id="hp-det"></p>
+    <label class="hp-l" for="hp-d">Dosis por hectárea <small>y su unidad</small></label>
+    <div class="hp-dosis"><input id="hp-d" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0">
+      <div class="hp-un" id="hp-un" role="radiogroup" aria-label="Unidad de la dosis">${UNITS.map(u=>`<button type="button" role="radio" aria-checked="false" data-hun="${u}">${u}</button>`).join("")}</div></div>
+    <div class="hp-fm"><span class="hp-fm-t" id="hp-fm-t"></span><button type="button" class="hp-fm-b" id="hp-fm-b" aria-expanded="false" aria-controls="hp-fm-chs">cambiar</button>
+      <div class="hp-fm-chs" id="hp-fm-chs" hidden>${FORMS.map(x=>`<button type="button" aria-pressed="false" data-hfm="${x}"><b>${x}</b><small>${FORM_NOM[x]}</small></button>`).join("")}</div></div>
+    <div class="hp-mov" id="hp-mov" hidden><span class="hp-pos" id="hp-pos"></span>
+      <div class="hp-mov-b"><button type="button" data-hmv="-1" aria-label="Subir en el orden de carga">▲ Subir</button><button type="button" data-hmv="1" aria-label="Bajar en el orden de carga">▼ Bajar</button><button type="button" class="hp-quitar" id="hp-quitar">Quitar</button></div></div>
+  </div>
+  <div class="hp-pie"><p class="hp-falta" id="hp-falta"></p><button type="button" class="hp-ok" id="hp-ok" disabled>Agregar producto</button></div>`;
+  document.body.appendChild(h);
+})();
+function hojaNombres(q){ // sugerencias: lo de la lista de productos y del stock que empieza (o contiene) lo escrito
+  const t=norm(q||"").trim(); if(t.length<2) return [];
+  const ns=[...$("dl-prod").options].map(o=>o.value).filter(Boolean);
+  const a=ns.filter(n=>norm(n).startsWith(t)), b=ns.filter(n=>!norm(n).startsWith(t)&&norm(n).includes(t));
+  return [...a,...b].filter(n=>norm(n)!==t).slice(0,6);
+}
+function pintarHoja(){
+  if(!HP) return; const p=HP.p, inf=infoProd(p.nombre), ok=has(p.nombre)&&num(p.dosis)>0&&UNITS.includes(p.unidad);
+  $("hp").style.setProperty("--pc",colorProd(p));
+  $("hp-det").textContent=detTxt({...p,form:""}).replace(/ · suele ser .*$/,"");
+  $("hp-un").querySelectorAll("[data-hun]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.hun===p.unidad)));
+  const fi=p.form||"", su=inf&&inf.f&&inf.f!=="—"?inf.f:"";
+  $("hp-fm-t").innerHTML=fi?`Formulación: <b>${esc(fi)}</b> · ${esc(FORM_NOM[fi]||"")}`:su?`Formulación: sin elegir · suele ser <b>${esc(su)}</b>${FORM_NOM[su]?" ("+esc(FORM_NOM[su])+")":""}`:"Formulación: sin elegir <small>(opcional, está en la etiqueta)</small>";
+  $("hp-fm-b").textContent=HP.fm?"cerrar":fi?"cambiar":"elegir"; $("hp-fm-b").setAttribute("aria-expanded",String(!!HP.fm));
+  $("hp-fm-chs").hidden=!HP.fm; $("hp-fm-chs").querySelectorAll("[data-hfm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.hfm===fi)));
+  const n=st.productos.length; $("hp-mov").hidden=HP.i<0;
+  if(HP.i>=0){$("hp-pos").textContent=`Va ${HP.i+1}º de ${n} en el orden de carga`; $("hp-mov").querySelector('[data-hmv="-1"]').disabled=HP.i===0; $("hp-mov").querySelector('[data-hmv="1"]').disabled=HP.i===n-1}
+  const txt=ok?`${esc(nombreCorto(p.nombre))} ${esc(nf(num(p.dosis),3))} <b>${esc(p.unidad)}</b>`:"";
+  $("hp-ok").disabled=!ok;
+  $("hp-ok").innerHTML=HP.i<0?(ok?"Agregar "+txt:"Agregar producto"):(ok?"Listo · "+txt:"Listo");
+  $("hp-falta").textContent=ok?"":"Falta: "+[!has(p.nombre)&&"el producto",!(num(p.dosis)>0)&&"la dosis"].filter(Boolean).join(" y ");
+}
+function pintarSugHoja(){
+  const ns=HP&&document.activeElement===$("hp-n")?hojaNombres(HP.p.nombre):[];
+  $("hp-sug").innerHTML=ns.map(n=>`<button type="button" data-hsug="${esc(n)}">${esc(n)}</button>`).join(""); $("hp-sug").hidden=!ns.length;
+}
+function abrirHojaProd(i){
+  const q=i>=0?st.productos[i]:null; if(i>=0&&!q) return;
+  HP={i:q?i:-1,p:q?{nombre:q.nombre||"",dosis:q.dosis??"",unidad:q.unidad||"cc/ha",form:q.form||""}:{nombre:"",dosis:"",unidad:"cc/ha",form:""},fm:false,orden:st.productos.slice()}; // v116 (ronda 1): el orden al abrir, para que «Cancelar» deshaga también ▲▼
+  HP.fm=!!(HP.p.nombre&&!HP.p.form&&!infoProd(HP.p.nombre)); // producto que no está en la lista: las formulaciones ya abiertas
+  $("hp-tit").textContent=HP.i<0?"Agregar producto":`Producto ${HP.i+1}`;
+  $("hp-n").value=HP.p.nombre; $("hp-d").value=HP.p.dosis===""?"":String(HP.p.dosis);
+  $("hp-fondo").hidden=false; $("hp").hidden=false; document.body.classList.add("hp-on"); hojaVV(); marcarCapa("hoja"); // v116 (ronda 1): «Atrás» del celular cierra la hoja, como las otras capas
+  pintarHoja(); pintarSugHoja(); $("hp-cuerpo").scrollTop=0;
+  // nuevo: el teclado se abre en el nombre; corregir: en la dosis (es lo que más se cambia)
+  const foco=HP.i<0?$("hp-n"):$("hp-d"); try{foco.focus({preventScroll:true}); if(HP.i>=0) foco.select()}catch(_){}
+}
+// v116 (ronda 1): cerrarHoja(atras, queda): «atras»=true si la cerró el botón Atrás (la marca del historial ya se fue); «queda»=true con «Listo» o «Quitar» (si no, se vuelve al orden de cuando se abrió)
+function cerrarHoja(atras,queda){
+  const o=HP&&HP.orden; if(!queda&&o&&(o.length!==st.productos.length||o.some((x,k)=>x!==st.productos[k]))){st.productos.splice(0,st.productos.length,...o); renderProds(); render()}
+  if(HP&&atras!==true) soltarCapa("hoja");
+  HP=null; $("hp").hidden=true; $("hp-fondo").hidden=true; document.body.classList.remove("hp-on");
+  if($("hp").contains(document.activeElement)) document.activeElement.blur();
+}
+// v116: la hoja queda pegada arriba del teclado: con visualViewport se sabe cuánto tapa el teclado (Chrome) o cuánto se achicó la pantalla (app instalada, Samsung)
+function hojaVV(){const vv=window.visualViewport, r=document.documentElement.style; if(!vv){r.setProperty("--kb","0px");return}
+  r.setProperty("--kb",Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))+"px"); r.setProperty("--vvh",Math.round(vv.height)+"px")}
+if(window.visualViewport){visualViewport.addEventListener("resize",hojaVV); visualViewport.addEventListener("scroll",hojaVV)} addEventListener("resize",hojaVV); hojaVV();
+$("hp-n").addEventListener("input",e=>{if(!HP) return; HP.p.nombre=e.target.value; pintarHoja(); pintarSugHoja()});
+$("hp-n").addEventListener("focus",()=>pintarSugHoja());
+$("hp-n").addEventListener("blur",()=>setTimeout(pintarSugHoja,150));
+$("hp-d").addEventListener("input",e=>{if(!HP) return; HP.p.dosis=e.target.value; pintarHoja()});
+// que el casillero enfocado de la hoja quede a la vista dentro de la hoja
+["hp-n","hp-d"].forEach(id=>$(id).addEventListener("focus",e=>setTimeout(()=>{try{e.target.scrollIntoView({block:"nearest"})}catch(_){}},250)));
+$("hp-sug").addEventListener("pointerdown",e=>{if(e.target.closest("[data-hsug]")) e.preventDefault()}); // no cierra el teclado
+$("hp-sug").addEventListener("click",e=>{const b=e.target.closest("[data-hsug]"); if(!b||!HP) return;
+  HP.p.nombre=b.dataset.hsug; $("hp-n").value=HP.p.nombre; HP.fm=false; pintarHoja(); $("hp-sug").innerHTML=""; $("hp-sug").hidden=true; vibrar(10);
+  try{$("hp-d").focus({preventScroll:true})}catch(_){}});
+$("hp").addEventListener("click",e=>{
+  if(!HP) return; const t=e.target;
+  const un=t.closest("[data-hun]"), fm=t.closest("[data-hfm]"), mv=t.closest("[data-hmv]");
+  if(un){HP.p.unidad=un.dataset.hun; pintarHoja(); vibrar(10); return}
+  if(fm){HP.p.form=HP.p.form===fm.dataset.hfm?"":fm.dataset.hfm; HP.fm=false; pintarHoja(); vibrar(10); return}
+  if(t.closest("#hp-fm-b")){HP.fm=!HP.fm; pintarHoja(); if(HP.fm) setTimeout(()=>{try{$("hp-fm-chs").scrollIntoView({block:"nearest",behavior:"smooth"})}catch(_){}},30); return}
+  if(t.closest("#hp-x")){cerrarHoja(); return}
+  if(mv&&HP.i>=0){const i=HP.i, j=i+(+mv.dataset.hmv); if(j<0||j>=st.productos.length) return;
+    [st.productos[i],st.productos[j]]=[st.productos[j],st.productos[i]]; HP.i=j; $("hp-tit").textContent=`Producto ${j+1}`; renderProds(); render(); pintarHoja(); vibrar(15); return}
+  if(t.closest("#hp-quitar")&&HP.i>=0){const x=st.productos[HP.i]; cerrarHoja(); const i=st.productos.indexOf(x); if(i<0) return; st.productos.splice(i,1); renderProds(); render(); vibrar(15);
+    avisarDeshacer(`${nombreCorto(x.nombre)||"Producto"} quitado`,()=>{st.productos.splice(Math.min(i,st.productos.length),0,x); renderProds(); render()}); return}
+  if(t.closest("#hp-ok")){
+    const p=HP.p; if(!(has(p.nombre)&&num(p.dosis)>0&&UNITS.includes(p.unidad))) return;
+    const nuevo=HP.i<0, i=nuevo?st.productos.length:HP.i, d={nombre:p.nombre.trim(),dosis:String(p.dosis).trim(),unidad:p.unidad,form:p.form||""};
+    if(nuevo) st.productos.push(d); else Object.assign(st.productos[i],d);
+    cerrarHoja(false,true); renderProds(); render(); vibrar(20);
+    const it=$("prods").querySelector(`.it[data-i="${i}"]`); if(it){it.classList.add("recien"); setTimeout(()=>{try{it.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(_){}},60)}
+    avisar(nuevo?`${nombreCorto(d.nombre)} agregado ✓`:`${nombreCorto(d.nombre)} cambiado ✓`);
+  }
 });
-$("btn-add").onclick=()=>{PROD_AB.clear();st.productos.push({nombre:"",dosis:"",unidad:"cc/ha",form:""});renderProds();render();const el=$("p-n-"+(st.productos.length-1));if(el)el.focus()};
+$("hp-fondo").addEventListener("click",()=>cerrarHoja());
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&HP) cerrarHoja()});
+addEventListener("hashchange",()=>{if(HP) cerrarHoja()}); // v116: si se cambia de pantalla (por ejemplo con «Atrás»), la hoja se cierra
+// v116: «Siguiente» del teclado en la hoja: del nombre a la dosis; de la dosis cierra el teclado y deja a la vista la unidad y el botón verde
+$("hp").addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return; const t=e.target; if(t.id!=="hp-n"&&t.id!=="hp-d") return; e.preventDefault(); e.stopPropagation();
+  if(t.id==="hp-n"){try{$("hp-d").focus({preventScroll:true})}catch(_){} return}
+  t.blur(); setTimeout(()=>{const ok=$("hp-ok"); try{$("hp-un").scrollIntoView({block:"nearest"}); if(HP&&HP.i>=0) $("hp-mov").scrollIntoView({block:"nearest"}); /* v116 (ronda 1) */ if(!ok.disabled) ok.focus({preventScroll:true})}catch(_){}},60);
+});
+$("btn-add").onclick=()=>{modoMover(null); abrirHojaProd(-1)}; // v116: ya no agrega un renglón vacío: abre la hoja
 
 const CAMPOS=["nombre","lote","cultivo","ha","mixer","fecha","carencia","precioHa"];
 // Campos que se completan en el campo, en la pestaña Hoy (van al trabajo activo)
@@ -3519,7 +3806,7 @@ function render(){
   try{const g=riesgos(st,r).lista.filter(x=>x[0]==="err");
     $("caldo-graves").innerHTML=g.map(([,tit,txt])=>`<div class="alert err"><b>⚠ ${esc(tit)}</b>${esc(txt)}</div>`).join("");
     $("cb-hoy").classList.toggle("ojo",g.length>0);
-    if(g.length){const sp=document.createElement("span");sp.className="cb-grave";sp.textContent=`⚠ ${g.length} aviso${g.length>1?"s":""} grave${g.length>1?"s":""}`;$("cb-sub").appendChild(sp)}}catch(_){}
+    if(g.length){const sp=document.createElement("button");sp.type="button";/* v116: se puede tocar y lleva al aviso */sp.className="cb-grave";sp.textContent=`⚠ ${g.length} aviso${g.length>1?"s":""} grave${g.length>1?"s":""}`;$("cb-sub").appendChild(sp)}}catch(_){}
   try{renderPanel()}catch(_){}
   syncPickers();
 }
@@ -5064,6 +5351,9 @@ function vibrar(ms=8){try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}}
 function irA(id){const e=$(id); if(!e) return; const d=e.closest("details"); if(d) d.open=true; try{abrirSec(e)}catch(_){}
   e.scrollIntoView({block:"center",behavior:"smooth"}); e.classList.remove("titila"); void e.offsetWidth; e.classList.add("titila");
   setTimeout(()=>{try{e.focus({preventScroll:true})}catch(_){}},350); vibrar(30)}
+// v116: los casilleros de cada producto ahora están en la hoja de abajo: irA("p-d-N") o irA("p-n-N") abre la hoja de ese producto con el casillero marcado
+{const _irA=irA; irA=function(id){const m=/^p-([nd])-(\d+)$/.exec(id||""); if(m&&st.productos[+m[2]]){abrirHojaProd(+m[2]); const e=$(m[1]==="n"?"hp-n":"hp-d");
+  e.classList.remove("titila"); void e.offsetWidth; e.classList.add("titila"); try{e.focus({preventScroll:true})}catch(_){} vibrar(30); return} return _irA.apply(this,arguments)}}
 // Números: al tocar se selecciona todo (se escribe encima). Enter pasa al siguiente casillero.
 document.addEventListener("focusin",e=>{
   const t=e.target; if(!(t instanceof HTMLInputElement)) return;
@@ -5115,7 +5405,7 @@ function soltarCapa(n,luego){ // se cerró con un botón: se saca su marca; «lu
   } else if(luego) luego();
 }
 addEventListener("popstate",()=>{
-  const lvl=capaNivel(), CERRAR={perfil:()=>cerrarMio(true),carga:()=>cerrarCarga(true),bienv:()=>cerrarBienv(true)};
+  const lvl=capaNivel(), CERRAR={perfil:()=>cerrarMio(true),carga:()=>cerrarCarga(true),bienv:()=>cerrarBienv(true),hoja:()=>cerrarHoja(true),guardar:()=>{if(window.cerrarGrV116) cerrarGrV116(true)}}; // v116 (ronda 1): hoja de productos y «¿Guardar esta receta?»
   for(const c of [...CAPAS].reverse()){
     if(c.nivel<=lvl) continue;
     // a mitad de un mixer, el primer Atrás avisa en qué paso vas; el segundo sale
@@ -5357,7 +5647,7 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v114"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v116"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -5746,15 +6036,104 @@ function pintarCaldoT2(){
 }
 {const _r=render; render=function(){_r.apply(this,arguments);try{pintarCaldoT2()}catch(_){}}}
 try{pintarCaldoT2()}catch(_){}
+// v116 (Tanda A de Caldo): que sea fácil de usar. Solo reacomoda y agrega toques: mismos ids, mismos onclick, mismas cuentas y mismos avisos.
+(()=>{
+  const sec=$("sec-caldo1"); if(!sec||!sec.classList.contains("t2")) return;
+  const p2=sec.querySelector('.paso[data-paso="2"]'); if(!p2) return;
+  // 4. Productos y agua siempre a la vista: sin el renglón plegable «Productos ›» y con un solo título
+  p2.classList.add("v116-fijo");
+  {const r=document.createElement("div"); r.className="m-sec t2-sec"; r.id="t2-prod-t"; r.textContent="Productos"; p2.before(r)}
+  // 5. «Guardar la receta» a la vista, debajo de los productos (mismo casillero f-nombre y mismos botones btn-guardar / btn-nueva)
+  const blk=document.createElement("div"); blk.className="cu-rec"; blk.id="cu-rec"; blk.hidden=true;
+  blk.innerHTML='<div class="cu-rec-t"><b id="cu-rec-t">Guardar la receta</b><small id="cu-rec-s">para elegirla la próxima vez</small></div>';
+  const fn=$("f-nombre"), ln=fn.closest("label"), ac=document.createElement("div"); ac.className="cu-rec-acc";
+  fn.setAttribute("enterkeyhint","done");
+  p2.querySelector(".paso-b").appendChild(blk);
+  if(ln) blk.appendChild(ln);
+  ac.append($("btn-guardar"),$("btn-nueva")); blk.appendChild(ac);
+  {const mas=sec.querySelector(".cu-mas"), s=mas&&mas.querySelector("summary"); if(s) s.innerHTML="Más opciones <small>carencia, stock, precio y borrar la receta</small>";
+   const h3=mas&&[...mas.querySelectorAll("h3")].find(h=>h.textContent.trim()==="Receta"); if(h3) h3.textContent="Borrar la receta"}
+  // 7. Receta y Cliente se cierran solos al elegir (Cliente, cuando ya está el lote o si no tiene lotes)
+  const cq=k=>sec.querySelector(`details.cq[data-cq="${k}"]`);
+  $("sel-receta").addEventListener("change",()=>setTimeout(()=>{const d=cq("receta"); if(d) d.open=false},120));
+  $("f-clienteId").addEventListener("change",()=>setTimeout(()=>{const d=cq("cli"), c=CLIENTES.find(x=>x.id===st.clienteId);
+    if(!d) return; if(c&&(c.lotes||[]).length){const pk=$("pk-f-loteId"); if(pk) pk.scrollIntoView({block:"nearest",behavior:"smooth"})} else d.open=false},120));
+  $("f-loteId").addEventListener("change",()=>setTimeout(()=>{const d=cq("cli"); if(d) d.open=false},120));
+  // 7. «WhatsApp» de la barra: abre «Compartir por WhatsApp» y baja hasta ahí (queda en el tercio de arriba, arriba de la barra)
+  const cmp=sec.querySelector("details.compartir"), w=$("cb-wa");
+  if(cmp&&w) w.onclick=()=>{cmp.open=true; {const y=cmp.getBoundingClientRect().top+scrollY-Math.round(innerHeight*0.25);
+    scrollTo({top:Math.max(0,y),behavior:"auto"}); /* v116: salto directo (el desplazamiento suave a veces no arranca) */ cmp.classList.remove("titila"); void cmp.offsetWidth; cmp.classList.add("titila");
+    try{$("btn-copiar").focus({preventScroll:true})}catch(_){}} vibrar(10)};
+  // 6. «⚠ N aviso grave» de la barra lleva a los avisos graves (los abre a la vista y los marca)
+  $("cu-barra").addEventListener("click",e=>{if(!e.target.closest(".cb-grave")) return; const g=$("caldo-graves"); if(!g||!g.firstElementChild) return;
+    const y=g.getBoundingClientRect().top+scrollY-Math.round(innerHeight*0.2); scrollTo({top:Math.max(0,y),behavior:"auto"});
+    [...g.children].forEach(a=>{a.classList.remove("titila"); void a.offsetWidth; a.classList.add("titila")});
+    g.tabIndex=-1; try{g.focus({preventScroll:true})}catch(_){} vibrar(15)});
+})();
+// v116: lo que dice el bloque «Guardar la receta» (nueva, guardada o con cambios). Solo lee st y las recetas; guardar sigue siendo guardarReceta()
+function pintarRecV116(){
+  const blk=$("cu-rec"); if(!blk) return;
+  const hay=(st.productos||[]).some(q=>has(q.nombre)); blk.hidden=!hay; if(!hay) return;
+  const R=recetaActual&&listaRecetas().find(x=>x.id===recetaActual), cambio=(()=>{try{return recetaSinGuardar()}catch(_){return false}})();
+  if(!R){$("cu-rec-t").textContent="Guardar la receta"; $("cu-rec-s").textContent=cambio?"para elegirla la próxima vez":"ya hay una receta guardada igual a esta";
+    $("btn-guardar").textContent="Guardar la receta"; $("btn-guardar").hidden=false; $("btn-nueva").hidden=true}
+  else{const n=nombreCorto(R.nombre||""); $("cu-rec-t").textContent=cambio?`Cambiaste la receta «${n}»`:"Receta guardada"; $("cu-rec-s").textContent=cambio?"guardá los cambios o guardala como nueva":`«${n}»`;
+    $("btn-guardar").textContent="Guardar cambios"; $("btn-guardar").hidden=!cambio; $("btn-nueva").hidden=false}
+  blk.classList.toggle("pend",cambio);
+}
+{const _r=render; render=function(){_r.apply(this,arguments);try{pintarRecV116()}catch(_){}}}
+try{pintarRecV116()}catch(_){}
+// v116 (5): al «Agregar a hoy» una receta nueva que no está guardada, se ofrece guardarla (sin obligar)
+(()=>{
+  const h=document.createElement("section"); h.className="hp hp-gr"; h.id="hp-gr"; h.hidden=true; h.setAttribute("role","dialog"); h.setAttribute("aria-modal","true"); h.setAttribute("aria-labelledby","hp-gr-t");
+  h.innerHTML=`<div class="hp-cab"><b id="hp-gr-t">¿Guardar esta receta para la próxima?</b></div>
+  <div class="hp-cuerpo"><p class="hp-det" style="margin:0 0 10px">Ya está en lo de hoy. Si la guardás, mañana la elegís de la lista sin cargar los productos de nuevo.</p>
+    <label class="hp-l" for="hp-gr-n">Nombre de la receta</label><input id="hp-gr-n" type="text" autocomplete="off" enterkeyhint="done" placeholder="Ej.: Barbecho largo"></div>
+  <div class="hp-pie hp-pie2"><button type="button" class="hp-no" id="hp-gr-no">No, gracias</button><button type="button" class="hp-ok" id="hp-gr-ok">Guardar la receta</button></div>`;
+  document.body.appendChild(h);
+  const cerrar=atras=>{const ab=!h.hidden; h.hidden=true; $("hp-fondo").hidden=true; document.body.classList.remove("hp-on"); if(h.contains(document.activeElement)) document.activeElement.blur(); if(ab&&atras!==true) soltarCapa("guardar")};
+  window.cerrarGrV116=cerrar; // v116 (ronda 1): «Atrás» del celular la cierra
+  window.ofrecerGuardarV116=()=>{
+    $("hp-gr-n").value=(st.nombre||"").trim()||(st.productos||[]).filter(q=>has(q.nombre)).map(q=>nombreCorto(q.nombre)).slice(0,2).join(" + ");
+    $("hp-fondo").hidden=false; h.hidden=false; document.body.classList.add("hp-on"); hojaVV(); marcarCapa("guardar"); vibrar(15)};
+  $("hp-gr-no").onclick=()=>cerrar();
+  $("hp-gr-ok").onclick=async()=>{const n=$("hp-gr-n").value.trim(); if(n){st.nombre=n; $("f-nombre").value=n} cerrar(); await guardarReceta(false); render()};
+  $("hp-gr-n").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault(); e.stopPropagation(); $("hp-gr-ok").click()}});
+  $("hp-fondo").addEventListener("click",()=>{if(!h.hidden) cerrar()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!h.hidden) cerrar()});
+  addEventListener("hashchange",()=>{if(!h.hidden) cerrar()});
+  {const _ah=agregarHoy; agregarHoy=async function(){const antes=hoyActivo, nueva=!recetaActual&&(()=>{try{return recetaSinGuardar()}catch(_){return false}})();
+    const x=await _ah.apply(this,arguments); if(nueva&&hoyActivo!==antes&&$("hp").hidden) setTimeout(()=>window.ofrecerGuardarV116(),350); return x}}
+})();
 // v112 (ronda 1): con un casillero enfocado en Caldo se esconde la barra fija, para que el teclado no tape lo que se escribe
-(()=>{const VS=[$("view-calculadora"),$("view-hoy")].filter(Boolean); if(!VS.length) return; const esCampo=e=>e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|button|submit|file)$/.test(e.type||"");
+// v116: también se esconden el menú de abajo y la burbuja de Hoy (body.t2-teclado), y el casillero enfocado queda a la vista (al tercio de arriba de lo que se ve).
+// Sirve en Chrome (el teclado tapa: visualViewport se achica y la página no) y en la app instalada o Samsung (la página entera se achica).
+(()=>{const VS=[$("view-calculadora"),$("view-hoy"),$("hp"),$("hp-gr")].filter(Boolean); if(!VS.length) return; const esCampo=e=>e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|button|submit|file)$/.test(e.type||"");
   // v112 (ronda 2): con visualViewport, el teclado cuenta como abierto solo si achicó la pantalla; si se cierra con «Atrás» y el casillero sigue con foco, la barra vuelve
   const vv=window.visualViewport; let alto=vv?vv.height:0;
   const teclado=()=>{if(!vv) return true; if(vv.height>alto) alto=vv.height; return vv.height<alto*0.85};
+  // v116: si el casillero quedó tapado (por el teclado o abajo de todo) o se fue para arriba, se lo trae al tercio de arriba de lo visible. Los de la hoja de productos ya quedan arriba del teclado
+  const aLaVista=a=>{if(!a||!a.isConnected||a.closest(".hp")) return; const top=vv?vv.offsetTop:0, H=vv?vv.height:innerHeight, b=a.getBoundingClientRect();
+    if(b.top<top+8||b.bottom>top+H-16) scrollBy(0,Math.round(b.top-(top+H*0.3)))};
   // v112 (T3): lo mismo en Hoy (su barra «Terminar y pasar al registro» también se esconde con el teclado)
-  const ver=()=>document.body.classList.toggle("t2-teclado",esCampo(document.activeElement)&&VS.some(v=>v.contains(document.activeElement))&&teclado());
+  const ver=()=>{const a=document.activeElement, on=esCampo(a)&&VS.some(v=>v.contains(a))&&teclado(); document.body.classList.toggle("t2-teclado",on);
+    if(on) setTimeout(()=>{if(document.activeElement===a) aLaVista(a)},60)}; // v116: aLaVista solo mueve si hace falta, así que se puede llamar cada vez
   VS.forEach(v=>{v.addEventListener("focusin",ver); v.addEventListener("focusout",()=>setTimeout(ver,0))});
-  if(vv){vv.addEventListener("resize",ver); addEventListener("orientationchange",()=>{alto=0;setTimeout(()=>{alto=vv.height;ver()},400)})}})();
+  // v116: el teclado tarda en abrir: se vuelve a mirar un rato después del foco y de cada cambio de tamaño
+  let t2=null; const verDespues=()=>{ver(); clearTimeout(t2); t2=setTimeout(ver,350)};
+  VS.forEach(v=>v.addEventListener("focusin",()=>{clearTimeout(t2); t2=setTimeout(ver,450)}));
+  if(vv){vv.addEventListener("resize",verDespues); addEventListener("resize",verDespues); addEventListener("orientationchange",()=>{alto=0;setTimeout(()=>{alto=vv.height;ver()},400)})}})();
+// v116 (3): «Siguiente»/Enter del teclado en Caldo va a lo que sigue de verdad, nunca salta al mixer:
+// hectáreas, agua, mixer y los demás casilleros sueltos dicen «Listo» y cierran el teclado (después de las hectáreas queda a la vista el margen).
+// La hoja de productos tiene lo suyo (nombre → dosis → unidad y botón Agregar).
+document.addEventListener("keydown",e=>{
+  const t=e.target; if(e.key!=="Enter"||!(t instanceof HTMLInputElement)||!t.closest("#view-calculadora")) return;
+  if(t.id==="cli-rap-n"){e.preventDefault(); e.stopPropagation(); cliRapido(); return}
+  if(!["f-ha","f-agua","f-mixer","f-carencia","f-nombre","f-cultivo","f-precioHa"].includes(t.id)) return;
+  e.preventDefault(); e.stopPropagation(); t.blur();
+  if(t.id==="f-ha") setTimeout(()=>{const m=$("margen-chs"); if(m) try{m.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(_){}},300);
+},true);
+["f-ha","f-mixer","f-carencia","f-cultivo","f-precioHa"].forEach(id=>{const e=$(id); if(e) e.setAttribute("enterkeyhint","done")});
 // v112 (T3): Hoy como el diseño «mezcla elegida». Solo reacomoda lo que dibuja renderHoy: mismos botones, mismos data-act,
 // mismas cuentas. Ficha del trabajo con borde, «¿Se puede volar?» con semáforo, mixers en lista con un solo botón grande,
 // prueba en la jarra y, abajo, una barra fija con «Terminar y pasar al registro» (es el mismo #btn-terminar).
