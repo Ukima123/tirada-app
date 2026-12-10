@@ -1053,6 +1053,9 @@ details.fa[open]>summary{border-bottom:1px solid var(--line)}
 .or-box.warn>p:first-of-type{font-weight:700;font-size:15.5px;line-height:1.4;color:#3A2E00}
 #btn-ordenar{min-height:52px;font-size:16.5px}
 .or-sinf{font-size:14px;color:var(--ink,#16261A)}
+.or-box.warn>p.or-sinf{font-weight:400;font-size:14.5px;color:#3A2E00}
+.hp-ojo{margin:0;display:grid;gap:4px;padding:8px 10px;border-radius:10px;border:1.5px solid #C99A06;background:var(--warn-bg);color:var(--warn-fg);font-size:14px;line-height:1.35}
+.hp-ojo:empty{display:none}
 .or-guia>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;color:var(--verde)}
 .or-guia ol{margin:4px 0 8px;padding-left:22px;display:grid;gap:3px;color:var(--ink,#16261A);font-size:14.5px}
 .fa-temas .ch:last-child:nth-child(odd){flex-basis:100%}
@@ -2899,61 +2902,169 @@ const slug = s=>(s||"x").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().r
 const nuevoId = p=>p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
 const plata = (v,m)=>`${esc(m||"USD")} ${nf(v,0)}`; // v111: la moneda pasa por esc() (G4)
 
-// ================= Biblioteca de productos =================
-// t: tipo; f: formulación típica; c: clase para las reglas de mezcla
-const LIB = [
-  {k:["glifosato","power plus","roundup","panzer","sulfosato"],a:"Glifosato",t:"Herbicida total",g:"HRAC 9",f:"SL",c:["glifo"],
-   tips:["Sistémico: necesita maleza activa, sin estrés.","El agua dura o turbia lo inactiva: agua limpia y acidificante.","Le baja el efecto a los graminicidas: subí la dosis del graminicida."]},
-  {k:["glufosinato","liberty","finale"],a:"Glufosinato de amonio",t:"Herbicida de contacto",g:"HRAC 10",f:"SL",c:["glufo"],
-   tips:["Solo mata lo que moja: buena cobertura y malezas chicas.","Anda mejor de día, con sol, templado y con humedad.","No deja residuo en el suelo."]},
-  {k:["cletodim","campodim","select "],a:"Cletodim",t:"Graminicida",g:"HRAC 1",f:"EC",c:["grami"],
-   tips:["Solo controla gramíneas.","Va mejor con aceite metilado.","Aplicar con gramíneas chicas, antes de macollar."]},
-  {k:["haloxifop","galant","verdict"],a:"Haloxifop",t:"Graminicida",g:"HRAC 1",f:"EC",c:["grami"],
-   tips:["Solo controla gramíneas.","Con glifosato pierde efecto: ajustar dosis."]},
-  {k:["2,4","24d","2 4 d"],a:"2,4-D",t:"Herbicida hormonal",g:"HRAC 4",f:"SL/EC",c:["hormonal"],
-   tips:["Riesgo alto de deriva y volatilidad (más el éster).","Nada de calor ni viento hacia girasol, soja o quintas.","Lavar muy bien el dron después."]},
-  {k:["dicamba","banvel"],a:"Dicamba",t:"Herbicida hormonal",g:"HRAC 4",f:"SL",c:["hormonal"],
-   tips:["Muy volátil: no aplicar con calor.","Los restos en el equipo dañan soja y girasol."]},
-  {k:["picloram","tordon"],a:"Picloram",t:"Herbicida hormonal",g:"HRAC 4",f:"SL",c:["hormonal","residual"],
-   tips:["Muy persistente en el suelo: revisar qué se puede sembrar después."]},
-  {k:["atrazina","gesaprim"],a:"Atrazina",t:"Herbicida residual",g:"HRAC 5",f:"SC/WG",c:["residual","solido"],
-   tips:["Necesita lluvia para activarse.","Solo maíz y sorgo: daña girasol y soja.","Muy móvil en el agua: cuidado con lagunas y pozos."]},
-  {k:["metolaclor","dual"],a:"S-metolaclor",t:"Herbicida preemergente",g:"HRAC 15",f:"EC",c:["residual"],
-   tips:["Preemergente de gramíneas y hojas anchas chicas.","Necesita 10–20 mm de lluvia para incorporarse.","Menos dosis en suelos livianos."]},
-  {k:["sulfentrazone","authority","sullivan","milenial"],a:"Sulfentrazone",t:"Herbicida preemergente",g:"HRAC 14",f:"SC",c:["residual","ppo","solido"],
-   tips:["Preemergente de hojas anchas (yuyo colorado).","Aplicar antes de que emerja el cultivo.","Fitotoxicidad en suelos arenosos o con lluvia fuerte justo después.","Persistente: revisar la rotación."]},
-  {k:["flumioxazin","sumisoya","flumyzin"],a:"Flumioxazin",t:"Herbicida preemergente",g:"HRAC 14",f:"SC/WG",c:["residual","ppo","solido"],
-   tips:["Aplicar antes de la emergencia del cultivo.","Necesita lluvia para activarse."]},
-  {k:["saflufenacil","heat"],a:"Saflufenacil",t:"Herbicida",g:"HRAC 14",f:"WG",c:["ppo","solido"],
-   tips:["Acelera el secado junto con glifosato.","Va con aceite metilado.","Respetar el intervalo hasta la siembra (etiqueta)."]},
-  {k:["diclosulam","spider"],a:"Diclosulam",t:"Herbicida residual",g:"HRAC 2",f:"WG",c:["residual","solido"],
-   tips:["Dosis muy bajas: medir con precisión.","Persistente: revisar la rotación."]},
-  {k:["imazetapir","pivot"],a:"Imazetapir",t:"Herbicida",g:"HRAC 2",f:"SL",c:["residual"],tips:["Persistente: revisar qué se siembra después."]},
-  {k:["metsulfuron","ally"],a:"Metsulfurón",t:"Herbicida",g:"HRAC 2",f:"WG",c:["solido"],
-   tips:["Gramos por hectárea: medir con balanza o jeringa.","Los restos en el dron dañan cultivos sensibles."]},
-  {k:["azoxi","amistar"],a:"Azoxistrobina",t:"Fungicida",g:"FRAC 11",f:"SC",c:["fungi","solido"],
-   tips:["Preventivo: mejor al inicio de la enfermedad.","Mezclar o rotar con un triazol para evitar resistencia.","Revisar la carencia antes de pastorear o cosechar."]},
-  {k:["pyraclostrobin","piraclostrobin","opera"],a:"Piraclostrobina",t:"Fungicida",g:"FRAC 11",f:"SC/EC",c:["fungi"],tips:["Preventivo.","Rotar con otros grupos."]},
-  {k:["cypro","ciproconazol"],a:"Ciproconazol",t:"Fungicida",g:"FRAC 3",f:"SC",c:["fungi"],tips:["Triazol: frena la enfermedad ya instalada."]},
-  {k:["tebuconazol","folicur"],a:"Tebuconazol",t:"Fungicida",g:"FRAC 3",f:"EC",c:["fungi"],tips:["Triazol curativo."]},
-  {k:["epoxiconazol"],a:"Epoxiconazol",t:"Fungicida",g:"FRAC 3",f:"SC",c:["fungi"],tips:["Triazol curativo."]},
-  {k:["lambda","karate"],a:"Lambdacialotrina",t:"Insecticida piretroide",g:"IRAC 3A",f:"EC o CS",c:["abejas","piretroide"],
-   tips:["Contacto e ingestión, dura poco: el sol y el pH alto lo degradan.","Muy tóxico para abejas y peces.","Fijate si es 5 % EC o 25 % CS: la dosis cambia mucho."]},
-  {k:["bifentrin"],a:"Bifentrina",t:"Insecticida piretroide",g:"IRAC 3A",f:"EC",c:["abejas","piretroide"],tips:["Muy tóxico para abejas y peces."]},
-  {k:["cipermetrin"],a:"Cipermetrina",t:"Insecticida piretroide",g:"IRAC 3A",f:"EC",c:["abejas","piretroide"],tips:["Muy tóxico para abejas y peces.","Se degrada con pH alcalino."]},
-  {k:["imidacloprid","confidor"],a:"Imidacloprid",t:"Insecticida",g:"IRAC 4A",f:"SC",c:["abejas","solido"],tips:["Sistémico.","Muy tóxico para abejas: nunca con floración visitada."]},
-  {k:["acetamiprid"],a:"Acetamiprid",t:"Insecticida",g:"IRAC 4A",f:"SP/SL",c:["abejas"],tips:["Sistémico; cuidado con abejas."]},
-  {k:["clorantraniliprol","coragen"],a:"Clorantraniliprol",t:"Insecticida",g:"IRAC 28",f:"SC",c:["solido"],tips:["Para orugas; cuida a los insectos benéficos.","Lento pero con buen residual."]},
-  {k:["harrier","impact","acidific","corrector","sulfato de amonio"],a:"Acondicionador / acidificante",t:"Coadyuvante",g:"",f:"—",c:["acid"],
-   tips:["Va primero, después del agua.","Baja el pH y frena el calcio y magnesio del agua.","Medí el pH después: apuntá a 5–6."]},
-  {k:["dash","mso","aceite","metilado"],a:"Aceite metilado (MSO)",t:"Coadyuvante",g:"",f:"EC",c:["aceite"],
-   tips:["Mejora la entrada en hojas cerosas y con graminicidas.","Con más de 28 °C sube el riesgo de quemar el cultivo.","Se carga al final."]},
-  {k:["silwet","siliconado","break thru"],a:"Tensioactivo siliconado",t:"Coadyuvante",g:"",f:"—",c:["silicona"],tips:["Moja mucho: usar dosis bajas.","Puede aumentar la deriva de gota fina."]},
-  {k:["nitrur","bioestim","inoculante","biologico"],a:"Biológico / bioestimulante",t:"Biológico",g:"",f:"SC",c:["bio"],
-   tips:["Tiene microorganismos vivos.","No mezclar con caldos ácidos ni fungicidas sin probar.","Mejor aplicarlo aparte."]}
+// ================= Biblioteca de productos (v117: fichas) =================
+// v117 (Tanda B, punto 4): fichas con el formato de docs/caldo-revision/biblioteca-propuesta.md (2.2). Es la base que crece en la Tanda C.
+//  id · a: nombre del activo o coadyuvante · nombres: activo, sinónimos y marcas sin dudas (se buscan como palabra o principio de palabra, nunca en el medio: «Rally» ya no es «Ally»)
+//  tipo · grupo (HRAC, IRAC, FRAC) · formulaciones: las que existen · pista: la más común («suele ser»), NO ordena sola
+//  porNombre: palabra del nombre que fija la formulación (ej. «éster» → EC) · lugar: lugar fijo en el orden de carga (0 al principio, 5 al final: coadyuvantes)
+//  clases: para las reglas de mezcla · uso · tips · fuente (S = consulta SENASA 10/12/2026, N = nombre registrado, G = conocimiento general) · revisado
+//  Sin rangos de dosis por producto: Mateo eligió topes generales (TOPES).
+//  Regla: la formulación ordena sola solo si está confirmada (la eligió el dronero, sale del nombre o de la marca, o el activo tiene una sola). Si no, queda como pista.
+const FICHAS = [
+  {id:"glifosato",a:"Glifosato",nombres:["glifosato","power plus","roundup","panzer","sulfosato"],tipo:"Herbicida total",grupo:"HRAC 9",formulaciones:["SL","WG","SG"],pista:"SL",porNombre:{"sal potasica":"SL"},clases:["glifo"],uso:"barbecho",
+   tips:["Sistémico: necesita maleza activa, sin estrés.","El agua dura o turbia lo inactiva: agua limpia y acidificante.","Le baja el efecto a los graminicidas: usá la dosis alta del rango del marbete del graminicida o aplicalos separados."],fuente:"S: hay líquidos (SL) y polvos (Roundup WG, Roundup 747 SG)",revisado:"pendiente Mateo"},
+  {id:"glufosinato",a:"Glufosinato de amonio",nombres:["glufosinato","liberty","finale"],tipo:"Herbicida de contacto",grupo:"HRAC 10",formulaciones:["SL"],clases:["glufo"],uso:"barbecho",
+   tips:["Solo mata lo que moja: buena cobertura y malezas chicas.","Anda mejor de día, con sol, templado y con humedad.","No deja residuo en el suelo."],fuente:"S; G",revisado:"v116"},
+  {id:"cletodim",a:"Cletodim",nombres:["cletodim","campodim","select "],tipo:"Graminicida",grupo:"HRAC 1",formulaciones:["EC"],clases:["grami"],uso:"post",
+   tips:["Solo controla gramíneas.","Va mejor con aceite metilado.","Aplicar con gramíneas chicas, antes de macollar."],fuente:"S; G",revisado:"v116"},
+  {id:"haloxifop",a:"Haloxifop",nombres:["haloxifop","galant","verdict"],tipo:"Graminicida",grupo:"HRAC 1",formulaciones:["EC"],clases:["grami"],uso:"post",
+   tips:["Solo controla gramíneas.","Con glifosato pierde efecto: dosis alta del rango del marbete o aplicarlos separados."],fuente:"S; G",revisado:"v116"},
+  {id:"24d",a:"2,4-D",nombres:["2,4","24d","2 4 d"],tipo:"Herbicida hormonal",grupo:"HRAC 4",formulaciones:["SL","EC"],porNombre:{"ester":"EC","ehe":"EC","amina":"SL","dma":"SL"},clases:["hormonal"],uso:"barbecho",
+   tips:["Riesgo alto de deriva y volatilidad (más el éster).","Nada de calor ni viento hacia girasol, soja o quintas.","Lavar muy bien el dron después."],fuente:"G: sal amina SL, éster EC",revisado:"pendiente Mateo"},
+  {id:"dicamba",a:"Dicamba",nombres:["dicamba","banvel"],tipo:"Herbicida hormonal",grupo:"HRAC 4",formulaciones:["SL","ME"],pista:"SL",clases:["hormonal"],uso:"barbecho",
+   tips:["Muy volátil: no aplicar con calor.","Los restos en el equipo dañan soja y girasol."],fuente:"S: Banvel SL; Harrier ME es dicamba en microemulsión",revisado:"pendiente Mateo"},
+  {id:"picloram",a:"Picloram",nombres:["picloram","tordon"],tipo:"Herbicida hormonal",grupo:"HRAC 4",formulaciones:["SL"],clases:["hormonal","residual"],uso:"barbecho y pasturas",
+   tips:["Muy persistente en el suelo: revisar qué se puede sembrar después."],fuente:"S; G",revisado:"v116"},
+  {id:"atrazina",a:"Atrazina",nombres:["atrazina","gesaprim"],tipo:"Herbicida residual",grupo:"HRAC 5",formulaciones:["SC","WG"],porNombre:{"90":"WG","50":"SC"},clases:["residual","solido"],uso:"pre y post temprana (maíz y sorgo)",
+   tips:["Necesita lluvia para activarse.","Solo maíz y sorgo: daña girasol y soja.","Muy móvil en el agua: cuidado con lagunas y pozos."],fuente:"S; N: Gesaprim 90 WDG (WG) y Gesaprim 50 FW (SC)",revisado:"pendiente Mateo"},
+  {id:"metolaclor",a:"S-metolaclor",nombres:["metolaclor","dual"],tipo:"Herbicida preemergente",grupo:"HRAC 15",formulaciones:["EC"],clases:["pre","residual"],uso:"pre",
+   tips:["Preemergente de gramíneas y hojas anchas chicas.","Necesita 10–20 mm de lluvia para incorporarse.","Menos dosis en suelos livianos."],fuente:"S; G",revisado:"v116"},
+  {id:"sulfentrazone",a:"Sulfentrazone",nombres:["sulfentrazone","authority","sullivan","milenial"],tipo:"Herbicida preemergente",grupo:"HRAC 14",formulaciones:["SC"],clases:["pre","residual","ppo","solido"],uso:"pre",
+   tips:["Preemergente de hojas anchas (yuyo colorado).","Aplicar antes de que emerja el cultivo.","Fitotoxicidad en suelos arenosos o con lluvia fuerte justo después.","Persistente: revisar la rotación."],fuente:"S; G",revisado:"v116"},
+  {id:"flumioxazin",a:"Flumioxazin",nombres:["flumioxazin","sumisoya","flumyzin"],tipo:"Herbicida preemergente",grupo:"HRAC 14",formulaciones:["SC","WG"],clases:["pre","residual","ppo","solido"],uso:"pre",
+   tips:["Aplicar antes de la emergencia del cultivo.","Necesita lluvia para activarse."],fuente:"G",revisado:"v116"},
+  {id:"saflufenacil",a:"Saflufenacil",nombres:["saflufenacil","heat"],tipo:"Herbicida",grupo:"HRAC 14",formulaciones:["WG"],clases:["ppo","residual","solido"],uso:"barbecho y presiembra",
+   tips:["Acelera el secado junto con glifosato.","Va con aceite metilado.","Respetar el intervalo hasta la siembra (etiqueta)."],fuente:"S; G (también existe Heat SC: se reconoce por «SC» en el nombre)",revisado:"v116"},
+  {id:"diclosulam",a:"Diclosulam",nombres:["diclosulam","spider"],tipo:"Herbicida residual",grupo:"HRAC 2",formulaciones:["WG"],clases:["residual","solido"],uso:"pre",
+   tips:["Dosis muy bajas: medir con precisión.","Persistente: revisar la rotación."],fuente:"S; G",revisado:"v116"},
+  {id:"imazetapir",a:"Imazetapir",nombres:["imazetapir","pivot"],tipo:"Herbicida",grupo:"HRAC 2",formulaciones:["SL"],clases:["residual"],uso:"post en soja",tips:["Persistente: revisar qué se siembra después."],fuente:"S; G",revisado:"v116"},
+  {id:"metsulfuron",a:"Metsulfurón",nombres:["metsulfuron","ally"],tipo:"Herbicida",grupo:"HRAC 2",formulaciones:["WG","WP"],clases:["solido","sulfo"],uso:"barbecho",
+   tips:["Gramos por hectárea: medir con balanza o jeringa.","Los restos en el dron dañan cultivos sensibles.","No acidifiques el caldo de más: con pH bajo se disuelve peor (revisá el marbete)."],fuente:"S; N: metsulfurón 60 WG o WP",revisado:"pendiente Mateo"},
+  {id:"paraquat",a:"Paraquat",nombres:["paraquat","gramoxone"],tipo:"Herbicida de contacto",grupo:"HRAC 22",formulaciones:["SL"],clases:[],uso:"barbecho",
+   tips:["Muy tóxico para las personas: protección completa al cargar.","Verificá su situación regulatoria actual antes de usarlo.","De contacto: necesita buena cobertura."],fuente:"G ⚠",revisado:"pendiente Mateo"},
+  {id:"azoxistrobina",a:"Azoxistrobina",nombres:["azoxistrobina","azoxi","amistar"],tipo:"Fungicida",grupo:"FRAC 11",formulaciones:["SC","WG"],pista:"SC",clases:["fungi","solido"],uso:"post",
+   tips:["Preventivo: mejor al inicio de la enfermedad.","Mezclar o rotar con un triazol para evitar resistencia.","Revisar la carencia antes de pastorear o cosechar."],fuente:"S: Amistar 25 % (SC) y Amistar 50 WG",revisado:"pendiente Mateo"},
+  {id:"piraclostrobina",a:"Piraclostrobina",nombres:["pyraclostrobin","piraclostrobin","opera"],tipo:"Fungicida",grupo:"FRAC 11",formulaciones:["SC","EC"],clases:["fungi"],uso:"post",tips:["Preventivo.","Rotar con otros grupos."],fuente:"G",revisado:"v116"},
+  {id:"ciproconazol",a:"Ciproconazol",nombres:["cypro","ciproconazol"],tipo:"Fungicida",grupo:"FRAC 3",formulaciones:["SC"],clases:["fungi"],uso:"post",tips:["Triazol: frena la enfermedad ya instalada."],fuente:"G",revisado:"v116"},
+  {id:"tebuconazol",a:"Tebuconazol",nombres:["tebuconazol","folicur"],tipo:"Fungicida",grupo:"FRAC 3",formulaciones:["EC"],clases:["fungi"],uso:"post",tips:["Triazol curativo."],fuente:"G",revisado:"v116"},
+  {id:"epoxiconazol",a:"Epoxiconazol",nombres:["epoxiconazol"],tipo:"Fungicida",grupo:"FRAC 3",formulaciones:["SC"],clases:["fungi"],uso:"post",tips:["Triazol curativo."],fuente:"G",revisado:"v116"},
+  {id:"flutriafol",a:"Flutriafol",nombres:["flutriafol"],tipo:"Fungicida",grupo:"FRAC 3",formulaciones:["SC"],clases:["fungi","solido"],uso:"post",
+   tips:["Triazol: frena la enfermedad ya instalada.","Ojo: hay otro «Impact» que es un aceite metilado."],fuente:"S; N: Impact 12,5 SC (FMC)",revisado:"pendiente Mateo"},
+  {id:"miclobutanil",a:"Miclobutanil",nombres:["miclobutanil","myclobutanil","rally"],tipo:"Fungicida",grupo:"FRAC 3",formulaciones:[],clases:["fungi"],uso:"post",
+   tips:["Triazol.","No es el metsulfurón «Ally»: es un fungicida.","Elegí la formulación que dice la etiqueta."],fuente:"S: Rally (miclobutanil); formulación sin confirmar ⚠",revisado:"pendiente Mateo"},
+  {id:"lambdacialotrina",a:"Lambdacialotrina",nombres:["lambda","karate"],tipo:"Insecticida piretroide",grupo:"IRAC 3A",formulaciones:["EC","CS"],porNombre:{"zeon":"CS"},clases:["abejas","piretroide"],uso:"post",
+   tips:["Contacto e ingestión, dura poco: el sol y el pH alto lo degradan.","Muy tóxico para abejas y peces.","Fijate si es 5 % EC o 25 % CS: la dosis cambia mucho."],fuente:"S; N: Karate Zeon 5 CS",revisado:"pendiente Mateo"},
+  {id:"bifentrina",a:"Bifentrina",nombres:["bifentrin"],tipo:"Insecticida piretroide",grupo:"IRAC 3A",formulaciones:["EC"],clases:["abejas","piretroide"],uso:"post",tips:["Muy tóxico para abejas y peces."],fuente:"G",revisado:"v116"},
+  {id:"cipermetrina",a:"Cipermetrina",nombres:["cipermetrin"],tipo:"Insecticida piretroide",grupo:"IRAC 3A",formulaciones:["EC"],clases:["abejas","piretroide"],uso:"post",tips:["Muy tóxico para abejas y peces.","Se degrada con pH alcalino."],fuente:"S; G",revisado:"v116"},
+  {id:"imidacloprid",a:"Imidacloprid",nombres:["imidacloprid","confidor"],tipo:"Insecticida",grupo:"IRAC 4A",formulaciones:["SC"],clases:["abejas","solido"],uso:"post",tips:["Sistémico.","Muy tóxico para abejas: nunca con floración visitada."],fuente:"G",revisado:"v116"},
+  {id:"acetamiprid",a:"Acetamiprid",nombres:["acetamiprid"],tipo:"Insecticida",grupo:"IRAC 4A",formulaciones:["SP","SL"],clases:["abejas"],uso:"post",tips:["Sistémico; cuidado con abejas."],fuente:"S: hay polvo soluble (SP) y líquido (SL)",revisado:"pendiente Mateo"},
+  {id:"tiametoxam",a:"Tiametoxam",nombres:["tiametoxam","thiamethoxam"],tipo:"Insecticida",grupo:"IRAC 4A",formulaciones:["WG","SC"],pista:"WG",clases:["abejas"],uso:"post",
+   tips:["Neonicotinoide sistémico.","Muy tóxico para abejas: nunca con floración visitada."],fuente:"G ⚠",revisado:"pendiente Mateo"},
+  {id:"clorpirifos",a:"Clorpirifós",nombres:["clorpirifos","chlorpyrifos","terfos","nanofos"],tipo:"Insecticida",grupo:"IRAC 1B",formulaciones:["EC","SE"],clases:["abejas","prohibido"],prohibido:true,uso:"",
+   tips:["Uso prohibido en Argentina desde 2022 (SENASA, Res. 414/2021): no lo apliques."],fuente:"Res. SENASA 414/2021 (a verificar vigencia y alcance) ⚠",revisado:"pendiente Mateo"},
+  {id:"clorantraniliprol",a:"Clorantraniliprol",nombres:["clorantraniliprol","coragen"],tipo:"Insecticida",grupo:"IRAC 28",formulaciones:["SC"],clases:["solido"],uso:"post",tips:["Para orugas; cuida a los insectos benéficos.","Lento pero con buen residual."],fuente:"S; G",revisado:"v116"},
+  {id:"acidificante",a:"Acondicionador / acidificante",nombres:["acidific","corrector","regulador de ph","regulador ph","reductor de ph"],tipo:"Coadyuvante",grupo:"",formulaciones:[],lugar:0,clases:["acid"],uso:"",
+   tips:["Va primero, después del agua.","Baja el pH y frena el calcio y magnesio del agua.","Medí el pH después: apuntá a 5–6 (con metsulfurón u otras sulfonilureas, no menos de 6: revisá el marbete)."],fuente:"G",revisado:"pendiente Mateo"},
+  {id:"secuestrante",a:"Secuestrante / sulfato de amonio",nombres:["secuestrante","sulfato de amonio"],tipo:"Coadyuvante",grupo:"",formulaciones:[],lugar:0,clases:["corrector"],uso:"",
+   tips:["Va primero, después del agua: disolvelo antes de los productos.","Frena el calcio y el magnesio del agua dura (clave con glifosato)."],fuente:"G",revisado:"pendiente Mateo"},
+  {id:"antiespumante",a:"Antiespumante",nombres:["antiespuma","anti espuma"],tipo:"Coadyuvante",grupo:"",formulaciones:[],lugar:0,clases:["antiespuma"],uso:"",
+   tips:["Va al principio, o cuando aparece espuma.","Con glufosinato y siliconados ayuda a cargar sin rebalsar."],fuente:"G ⚠",revisado:"pendiente Mateo"},
+  {id:"aceite",a:"Aceite metilado (MSO)",nombres:["dash","mso","aceite","metilado"],tipo:"Coadyuvante",grupo:"",formulaciones:["EC"],lugar:5,clases:["aceite"],uso:"",
+   tips:["Mejora la entrada en hojas cerosas y con graminicidas.","Con más de 28 °C sube el riesgo de quemar el cultivo.","Se carga al final."],fuente:"S: Dash MSO, Coadyuvante Selecto, Impact (Agroadvance)",revisado:"v116"},
+  {id:"siliconado",a:"Tensioactivo siliconado",nombres:["silwet","siliconado","break thru"],tipo:"Coadyuvante",grupo:"",formulaciones:[],lugar:5,clases:["silicona"],uso:"",tips:["Moja mucho: usar dosis bajas.","Puede aumentar la deriva de gota fina."],fuente:"S",revisado:"v116"},
+  {id:"tensioactivo",a:"Tensioactivo (surfactante)",nombres:["tensioactivo","surfactante","mojante","alcohol graso","alcohol laurico"],tipo:"Coadyuvante",grupo:"",formulaciones:[],lugar:5,clases:["tensioactivo"],uso:"",
+   tips:["Se carga al final, con el agitador prendido.","Ayuda a mojar la hoja: no lo sumes si el producto ya lo trae."],fuente:"S: Harrier Bio (alcohol láurico etoxilado 32,7 %)",revisado:"pendiente Mateo"},
+  {id:"biologico",a:"Biológico / bioestimulante",nombres:["nitrur","bioestim","inoculante","biologico"],tipo:"Biológico",grupo:"",formulaciones:["SC"],clases:["bio"],uso:"",
+   tips:["Tiene microorganismos vivos.","No mezclar con caldos ácidos ni fungicidas sin probar.","Mejor aplicarlo aparte."],fuente:"G",revisado:"v116"}
 ];
-function infoProd(nombre){const n=" "+norm(nombre)+" "; if(!n.trim()) return null; return LIB.find(L=>L.k.some(k=>n.includes(k)))||null}
+// Marcas que fijan el activo o la formulación (se buscan antes que las fichas). «dudas»: el nombre corresponde a dos productos distintos.
+const MARCAS = [
+  {n:"harrier bio",id:"tensioactivo",fuente:"S"},
+  {n:"harrier me",id:"dicamba",f:"ME",fuente:"S; N"},
+  {n:"impact 12",id:"flutriafol",f:"SC",fuente:"S; N"},
+  {n:"impact sc",id:"flutriafol",f:"SC",fuente:"S; N"},
+  {n:"impact flutriafol",id:"flutriafol",fuente:"S"},
+  {n:"impact aceite",id:"aceite",fuente:"S"},{n:"impact metilado",id:"aceite",fuente:"S"},{n:"impact mso",id:"aceite",fuente:"S"},
+  {n:"amistar 50",id:"azoxistrobina",f:"WG",fuente:"S; N"},
+  {n:"roundup 747",id:"glifosato",f:"SG",fuente:"S; N"},
+  {n:"harrier",dudas:"Hay dos «Harrier»: Harrier Bio es un tensioactivo (va al final) y Harrier ME es dicamba, un herbicida hormonal. Escribí cuál es."},
+  {n:"impact",dudas:"Hay dos «Impact»: un fungicida (flutriafol, Impact 12,5 SC) y un aceite metilado. Escribí «Impact SC» o «Impact aceite»."}
+];
+const LIB = FICHAS.map(F=>({k:F.nombres,a:F.a})); // v117: queda para la lista de sugerencias de nombres
+const FICHA_ID = Object.fromEntries(FICHAS.map(F=>[F.id,F]));
+const MARCAS_L = [...MARCAS].sort((a,b)=>b.n.length-a.n.length);
+// Como norm(), pero sin borrar lo que está entre paréntesis («Producto X (glifosato)» se reconoce, como dice el aviso)
+const normB = s=>" "+String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9,]+/g," ").replace(/\s+/g," ").trim()+" ";
+const tieneB = (n,k)=>n.includes(" "+k); // palabra entera o principio de palabra
+const TOK_F = {sl:"SL",ec:"EC",sc:"SC",wg:"WG",wdg:"WG",df:"WG",wp:"WP",cs:"CS",od:"OD",ew:"EW",se:"SE",sp:"SP",sg:"SG",me:"ME",fw:"SC"};
+function buscarProd(nombre){
+  const n=normB(nombre); if(!n.trim()) return null;
+  let F=null, fM="", fPor="";
+  const m=MARCAS_L.find(x=>!x.dudas&&tieneB(n,x.n));
+  if(m){F=FICHA_ID[m.id]||null; fM=m.f||""}
+  if(!F) F=FICHAS.find(x=>x.nombres.some(k=>tieneB(n,k)))||null;
+  if(!F){const d=MARCAS_L.find(x=>x.dudas&&tieneB(n,x.n)); return d?{F:null,dudas:d.dudas}:null}
+  const tk=n.match(/[\s\d](sl|ec|sc|wg|wdg|df|wp|cs|od|ew|se|sp|sg|me|fw)(?=\s)/);
+  let fConf="";
+  if(tk){fConf=TOK_F[tk[1]];fPor="nombre"} else if(fM){fConf=fM;fPor="marca"}
+  if(!fConf&&F.porNombre){const k=Object.keys(F.porNombre).find(k=>tieneB(n,k)); if(k){fConf=F.porNombre[k];fPor="nombre"}}
+  if(!fConf&&F.formulaciones.length===1){fConf=F.formulaciones[0];fPor="unica"}
+  return {F,fConf,fPor};
+}
+function infoProd(nombre){
+  const b=buscarProd(nombre); if(!b||!b.F) return null; const F=b.F;
+  return {k:F.nombres,a:F.a,t:F.tipo,g:F.grupo||"",f:b.fConf||F.pista||(F.formulaciones.length?F.formulaciones.join("/"):"—"),c:F.clases,tips:F.tips,
+    id:F.id,fConf:b.fConf,fPor:b.fPor,formulaciones:F.formulaciones,pista:F.pista||"",lugar:F.lugar,prohibido:!!F.prohibido};
+}
 const esSolida = f=>/SC|WG|WP|CS/.test(f||"");
+// v117 (punto 2): «agua» cargada como producto (la cuenta no cambia: sigue sumando hasta que Mateo decida)
+function esAgua(nombre){
+  const n=normB(nombre).replace(/ (limpia|potable|de pozo|pozo|de red|de lluvia|lluvia|blanda|destilada|tratada|corriente|comun|sola|relleno|para completar|completar) /g," ").replace(/ (limpia|potable|pozo|lluvia|blanda|destilada|tratada|sola|relleno) /g," ").replace(/\s+/g," ").trim();
+  return n==="agua"||n==="h2o";
+}
+// v117 (puntos 1 y 4): lugar en el orden de carga (0 a 5) o null, con el motivo. Si la formulación no está confirmada, no se ordena.
+function lugarProd(q){
+  if(esAgua(q.nombre)) return {r:null,por:"agua"};
+  const b=buscarProd(q.nombre), F=b&&b.F;
+  if(F&&F.prohibido) return {r:null,por:"prohibido"};
+  if(F&&F.lugar!=null) return {r:F.lugar};
+  if(q.form) return RANK[q.form]!=null?{r:RANK[q.form]}:{r:null,por:"form",F};
+  if(b&&b.dudas) return {r:null,por:"dudas",dudas:b.dudas};
+  if(!F) return {r:null,por:"desconocido"};
+  if(b.fConf&&RANK[b.fConf]!=null) return {r:RANK[b.fConf]};
+  const rs=[...new Set(F.formulaciones.map(x=>RANK[x]))];
+  if(rs.length===1&&rs[0]!=null) return {r:rs[0]};
+  return {r:null,por:"form",F};
+}
+function ubicar(P){return P.map((q,i)=>({q,i,...(has(q.nombre)?lugarProd(q):{r:null,por:"vacio"})}))}
+// v117 (punto 8): la carga guiada del mixer y el WhatsApp siguen el orden recomendado SOLO si todos los productos están ubicados;
+// si falta ubicar alguno, siguen el orden de la lista del dronero y lo avisan. Para volver a como era en la v116 (siempre el orden de la lista), poner false.
+const CARGA_EN_ORDEN_RECOMENDADO = false; // v117: apagado hasta que Mateo apruebe (la tabla y la carga guiada quedan con la misma numeración)
+function ordenCarga(prods){
+  const P=prods||[], U=ubicar(P).filter(x=>has(x.q.nombre)), idx=U.filter(x=>x.r!=null), faltan=U.filter(x=>x.r==null);
+  if(!CARGA_EN_ORDEN_RECOMENDADO||faltan.length||U.length<2) return {lista:P.slice(),reordenado:false,faltan:CARGA_EN_ORDEN_RECOMENDADO&&U.length>=2?faltan:[]};
+  const ord=[...idx].sort((a,b)=>a.r-b.r||a.i-b.i), lista=[...P]; idx.forEach((x,k)=>{lista[x.i]=ord[k].q});
+  return {lista,reordenado:lista.some((q,k)=>q!==P[k]),faltan:[]};
+}
+// Qué falta ubicar, en palabras: los productos por nombre, y el «agua» cargada como producto aparte
+function nomFaltan(oc){const o=oc.faltan.filter(x=>x.por!=="agua"), a=oc.faltan.length>o.length, n=o.map(x=>nombreCorto(x.q.nombre)).join(", ");
+  return [o.length?`falta saber dónde va${o.length>1?"n":""} ${n}`:"",a?"sacá el agua de la lista de productos":""].filter(Boolean).join(" y ")}
+// v117 (punto 5): formulación confirmada y polvos que se premezclan en un balde (WG, WP)
+function formConf(q){if(q.form) return q.form; const b=buscarProd(q.nombre); return (b&&b.fConf)||""}
+function premezcla(q){const f=formConf(q); if(f) return /^(WG|WP)$/.test(f); const b=buscarProd(q.nombre); return !!(b&&b.F&&b.F.formulaciones.length&&b.F.formulaciones.every(x=>/^(WG|WP)$/.test(x)))}
+// v117 (punto 3): topes generales de dosis (avisan, no bloquean). A confirmar por Mateo.
+const TOPES = {liqMax:5, liqMin:0.005, solMax:5, solMin:0.002, polvoGL:100}; // L/ha, L/ha (5 cc), kg/ha, kg/ha (2 g), g de polvo por litro de caldo
+function topeDosis(p){
+  const d=num(p.dosis); if(!(d>0)||!UNITS.includes(p.unidad)) return "";
+  const sol=p.unidad==="g/ha"||p.unidad==="kg/ha", v=litrosHa(p).v, max=sol?TOPES.solMax:TOPES.liqMax, min=sol?TOPES.solMin:TOPES.liqMin;
+  const otra={"L/ha":"cc/ha","cc/ha":"L/ha","kg/ha":"g/ha","g/ha":"kg/ha"}[p.unidad], vo=litrosHa({dosis:d,unidad:otra}).v, era=vo<=max&&vo>=min?` ¿Era ${nf(d,3)} ${otra}?`:"";
+  if(v>max) return `${nf(d,3)} ${p.unidad} no es una dosis posible (es más de ${sol?"5 kg/ha":"5 L/ha"}).${era} Revisá la unidad y la coma.`;
+  if(v<min) return `${nf(d,3)} ${p.unidad} no es una dosis posible (es menos de ${sol?"2 g/ha":"5 cc/ha"}).${era} Revisá la unidad y la coma.`;
+  return "";
+}
+// v117 (punto 5): los polvos (g/ha y kg/ha) cuentan en el «% de producto». No cambia calcular(): se calcula aparte.
+function polvoDe(r){const sol=r.prods.filter(p=>p.solido&&p.v>0).reduce((a,p)=>a+p.v,0), prod=r.caldoHa-r.agua+sol, tot=r.caldoHa+sol;
+  return {sol,prod,conc:tot>0?prod/tot:0,gL:r.caldoHa>0?sol*1000/r.caldoHa:0}}
 
 // ================= Recetas base y estado =================
 const REG_VACIO = {objetivo:"",hora:"",temp:"",hr:"",viento:"",ph:"",jarra:"",obs:"",kp:"",rafagas:"",lluviaProb:""};
@@ -3088,35 +3199,63 @@ const hm = m=>{if(!Number.isFinite(m)||m<=0) return "–"; const h=Math.floor(m/
 
 // ================= Riesgos de la mezcla =================
 function riesgos(s,r){
-  const P=r.prods.filter(p=>has(p.nombre)).map(p=>({...p,info:infoProd(p.nombre)}));
+  // v117: el «agua» cargada como producto va aparte (punto 2); las marcas con dos productos posibles, también (punto 4)
+  const T=r.prods.filter(p=>has(p.nombre)).map(p=>{const b=buscarProd(p.nombre);return {...p,info:infoProd(p.nombre),agua:esAgua(p.nombre),duda:(b&&b.dudas)||""}});
+  const P=T.filter(p=>!p.agua);
   // Formulación: la que eligió el usuario manda; si no, la típica de la biblioteca
   const fDe=p=>p.form||(p.info&&p.info.f!=="—"?p.info.f:"");
   const C=new Set(P.flatMap(p=>p.info?p.info.c:[])), F=P.map(fDe);
   const out=[];
   const add=(sev,tit,txt)=>out.push([sev,tit,txt]);
   const quienes=re=>P.filter(p=>re.test(fDe(p))).map(p=>p.nombre).join(", ");
-  if(r.concProd>0.25) add("err","Separación de capas o crema",`El ${nf(r.concProd*100,0)} % del caldo es producto. A bajo volumen se puede cortar: hacé la prueba a escala y agitá todo el tiempo.`);
+  const nombres=a=>a.map(p=>p.nombre).join(", ");
+  // v117 (punto 2): agua como producto. La cuenta no cambia (la sigue sumando al caldo)
+  if(T.some(p=>p.agua)) add("err","Agua cargada como producto","Sacá el agua de la lista: la app ya calcula el agua del caldo. Así como está, se suma al caldo como si fuera un producto.");
+  // v117 (punto 3): topes generales de dosis y unidades (avisan, no bloquean)
+  P.forEach(p=>{const t=topeDosis(p); if(t) add("err",`Revisá la dosis de ${p.nombre}`,t)});
+  const pv=polvoDe(r);
+  if(pv.prod>0&&pv.prod>r.agua) add("err","Más producto que agua",`Los productos suman ${nf(pv.prod,2)} ${pv.sol>0?"L o kg":"L"} por hectárea y el agua ${nf(r.agua,2)} L/ha: hay más producto que agua. Revisá las dosis y las unidades.`);
+  // v117 (punto 5): los polvos cuentan en el % de producto
+  if(pv.conc>0.25) add("err","Separación de capas o crema",`El ${nf(pv.conc*100,0)} % del caldo es producto${pv.sol>0?" (contando los polvos)":""}. A bajo volumen se puede cortar: hacé la prueba a escala y agitá todo el tiempo.`);
+  if(pv.gL>TOPES.polvoGL) add("","Mucho polvo para tan poca agua",`Los polvos suman ${nf(pv.gL,0)} g por litro de caldo (más de ${TOPES.polvoGL} g/L). A bajo volumen se tapan filtros y picos y el caldo se asienta: subí el caudal o partí la aplicación, y hacé la prueba a escala.`);
   const emul=/^(EC|EW|OD|ME)$/, sal=/^SL$/;
   if(P.some(p=>emul.test(fDe(p)))&&P.some(p=>sal.test(fDe(p)))) add("","Emulsión + soluble",`Mezclar emulsionables (${quienes(emul)}) con solubles (${quienes(sal)}) puede separar fases o formar grumos. Cargá despacio, con agitación y en el orden de abajo.`);
   if(P.some(p=>/^(WG|WP|SP|SG)$/.test(p.form))) add("","Polvos y granulados",`${quienes(/^(WG|WP|SP|SG)$/)}: premezclalo en un balde con agua antes de cargarlo y ponelo primero, después del acondicionador.`);
   if(C.has("solido")||F.some(esSolida)) add("","Sedimento y filtros tapados","Hay suspensiones o granulados: agitá el bidón antes, no dejes el caldo quieto y revisá filtros entre cargas.");
   if(P.some(p=>p.form==="CS")) add("","Microencapsulado (CS)",`${quienes(/^CS$/)}: agitación suave y constante; no lo dejes asentar en el tanque.`);
-  // Orden de carga por formulación
-  const rk=p=>{if(p.info&&p.info.c.includes("acid"))return 0;if(p.info&&(p.info.c.includes("aceite")||p.info.c.includes("silicona")))return 5;const f=p.form||(p.info?p.info.f:"");return RANK[f]??null};
-  const conR=P.map(p=>({p,r:rk(p)})).filter(x=>x.r!=null);
-  if(conR.some((x,k)=>k>0&&x.r<conR[k-1].r)) add("","Orden de carga",`Por formulación, el orden habitual sería: ${[...conR].sort((a,b)=>a.r-b.r).map(x=>x.p.nombre).join(" → ")}. Si ya lo hicieron así y anduvo bien, dejalo.`);
-  const sinF=P.filter(p=>rk(p)==null).map(p=>p.nombre);
-  if(sinF.length) add("info","Elegí la formulación",`Para avisos más precisos, elegí la formulación de: ${sinF.join(", ")} (está en la etiqueta, junto al nombre: SC, EC, WG…).`);
-  if(C.has("glifo")&&C.has("grami")) add("err","Antagonismo glifosato + graminicida","El glifosato le baja el efecto al graminicida. Subí la dosis del graminicida o aplicalos separados.");
-  if(C.has("glifo")&&!C.has("acid")) add("","Agua dura","El glifosato pierde efecto con agua dura o turbia. Sumá un acidificante o corrector.");
+  // Orden de carga por formulación. v117 (punto 1): si falta ubicar alguno, no se da el orden como completo
+  const U=T.map(p=>({p,...lugarProd(p)})), conR=U.filter(x=>x.r!=null), falt=U.filter(x=>x.r==null);
+  if(conR.some((x,k)=>k>0&&x.r<conR[k-1].r)){
+    const ord=[...conR].sort((a,b)=>a.r-b.r).map(x=>x.p.nombre).join(" → ");
+    if(!falt.length) add("","Orden de carga",`Por formulación, el orden habitual sería: ${ord}. Si ya lo hicieron así y anduvo bien, dejalo.`);
+    else add("","Orden de carga",`No puedo darte el orden completo: falta ubicar ${falt.map(x=>x.p.nombre).join(", ")}. Los que sí conozco irían así: ${ord}.`);
+  }
+  const sinF=falt.filter(x=>x.por==="form"||x.por==="desconocido").map(x=>x.p.nombre);
+  if(sinF.length) add("info","Elegí la formulación",`Para ubicar${sinF.length>1?"los":"lo"} en el orden de carga y avisar mejor, elegí la formulación de: ${sinF.join(", ")} (está en la etiqueta, junto al nombre: SC, EC, WG…).`);
+  // v117 (punto 6): clorpirifós
+  const proh=P.filter(p=>p.info&&p.info.prohibido);
+  if(proh.length) add("err","Clorpirifós: uso prohibido",`${nombres(proh)}: el uso de clorpirifós está prohibido en Argentina desde 2022 (SENASA, Res. 414/2021). No lo apliques.`);
+  // v117 (punto 6, agro I8): ya no dice «subí la dosis»
+  if(C.has("glifo")&&C.has("grami")) add("err","Antagonismo glifosato + graminicida","El glifosato le baja el efecto al graminicida. Usá la dosis alta del rango del marbete o aplicalos separados. Consultalo con el ingeniero de la receta.");
+  if(C.has("hormonal")&&C.has("grami")) add("err","Antagonismo hormonal + graminicida","El 2,4-D, el dicamba y los otros hormonales le bajan mucho el efecto al graminicida. Conviene aplicarlos separados (el marbete dice cuántos días). Consultalo con el ingeniero de la receta.");
+  if(C.has("glifo")&&!C.has("acid")&&!C.has("corrector")) add("","Agua dura","El glifosato pierde efecto con agua dura o turbia. Sumá un acidificante o corrector.");
+  if(C.has("sulfo")&&C.has("acid")) add("","Metsulfurón y acidificante","Con pH ácido el metsulfurón se disuelve peor y se degrada antes. No bajes el pH de 6 (revisá el marbete del metsulfurón) y medí el pH después de corregir.");
   if(C.has("glufo")) add("","Cobertura del glufosinato","Es de contacto: con bajo volumen de dron cuidá la cobertura. Malezas chicas, de día y con humedad.");
   if(C.has("glufo")||C.has("silicona")) add("","Espuma","Cargá sin salpicar y con antiespumante.");
   if(C.has("hormonal")) add("err","Deriva de hormonales","Riesgo alto de dañar girasol, soja o quintas vecinas. Gota gruesa, sin calor y con viento a favor. Lavá bien el dron después.");
-  if(C.has("residual")||C.has("ppo")) add("","Preemergentes","Necesitan 10–20 mm de lluvia para activarse y el cultivo no tiene que haber emergido.");
+  // v117 (punto 6, agro I7): «el cultivo no tiene que haber emergido» solo para los preemergentes estrictos
+  const pre=P.filter(p=>p.info&&p.info.c.includes("pre")), resi=P.filter(p=>p.info&&p.info.c.includes("residual")&&!p.info.c.includes("pre"));
+  if(pre.length) add("","Preemergentes",`${nombres(pre)}: necesitan 10–20 mm de lluvia para activarse y el cultivo no tiene que haber emergido.`);
+  if(resi.length) add("","Residuales",`${nombres(resi)}: quedan activos en el suelo. Revisá en el marbete qué se puede sembrar después y cuánto hay que esperar.`);
   if(C.has("abejas")) add("err","Abejas y agua","Hay insecticidas muy tóxicos para abejas y peces: no aplicar cerca de colmenas, lagunas ni con floración visitada.");
   if(C.has("aceite")&&has(s.temp)&&num(s.temp)>28) add("","Aceite con calor","Con más de 28 °C el aceite puede quemar el cultivo.");
+  // v117 (punto 6): aceite con fungicidas EC u hormonales (no sale si el cultivo dice «barbecho»)
+  const fito=P.filter(p=>p.info&&(p.info.c.includes("hormonal")||(p.info.c.includes("fungi")&&fDe(p)==="EC")));
+  if(C.has("aceite")&&fito.length&&!/barbecho/i.test(s.cultivo||"")) add("","Aceite con fungicida EC u hormonal",`Si aplicás sobre un cultivo (no en barbecho), el aceite junto con ${nombres(fito)} puede quemar las hojas. Revisá el marbete.`);
   if(C.has("bio")&&(C.has("fungi")||C.has("acid"))) add("err","Biológico en mezcla","El acidificante o el fungicida pueden matar los microorganismos. Aplicalo aparte.");
-  const nuevos=P.filter(p=>!p.info).map(p=>p.nombre);
+  const dud=P.filter(p=>!p.info&&p.duda);
+  if(dud.length) add("","Hay dos productos con ese nombre",[...new Set(dud.map(p=>p.duda))].join(" "));
+  const nuevos=P.filter(p=>!p.info&&!p.duda).map(p=>p.nombre);
   if(nuevos.length) add("","Producto que no conozco",`No reconozco: ${nuevos.join(", ")}, así que no puedo avisar sus riesgos. Escribí el principio activo en el nombre, por ejemplo «${nuevos[0]} (glifosato)», y lo reconozco. Elegí también la formulación.`);
   if(!out.length) add("ok","Sin problemas típicos","No aparecen problemas conocidos para esta combinación. Igual hacé la prueba a escala.");
   return {lista:out,P};
@@ -3128,20 +3267,27 @@ function tablaHTML(s,r){
   const body=r.filas.map((p,i)=>`<tr><td><span class="n-ord">${i+1}.</span> ${esc(p.agua?"Agua":(p.nombre||"(sin nombre)"))}</td><td>${p.agua?`${nf(r.agua,2)} L`:dosisTxt(p)}</td><td>${cant(p.v*ESCALA,p.solido)}${p.agua?"":`<small>${medir(p.v*ESCALA*1000)}</small>`}</td><td class="big">${cant(p.v*r.haC,p.solido)}</td></tr>`).join("");
   return head+"<tbody>"+body+`</tbody><tfoot><tr><td>Total caldo</td><td>${nf(r.caldoHa,2)} L</td><td>${cant(r.caldoHa*ESCALA,false)}</td><td>${nf(r.total,1)} L</td></tr></tfoot>`;
 }
+// v117 (punto 8): nota del orden en el WhatsApp y en la carga guiada (vacía si sigue igual que la v116)
+function notaOrden(oc){
+  if(oc.reordenado) return "Los productos van en el orden de carga recomendado por formulación (no en el de la lista).";
+  if(oc.faltan.length) return `Los productos van en el orden de la lista (${nomFaltan(oc)}).`;
+  return "";
+}
 function texto(s){
-  const r=calcular(s), L=[];
+  const r=calcular(s), L=[], oc=ordenCarga(r.prods), filas=[r.filas[0],...oc.lista], nota=notaOrden(oc); // v117 (punto 8)
   L.push(`*${s.nombre||"Caldo"}*`);
   L.push([s.lote&&`Lote ${s.lote}`,s.cultivo,fechaAR(s.fecha)].filter(Boolean).join(" · "));
-  L.push(`*Caldo para ${nf(r.ha,1)} ha* (${nf(r.caldoHa,2)} L/ha = ${nf(r.total,1)} L)`);
-  r.filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*r.haC,p.solido)}  (${p.agua?nf(r.agua,2)+" L":dosisTxt(p)}/ha)`));
+  L.push(`*Caldo para ${nf(r.ha,1)} ha${r.margen>0?` + ${nf(r.margen,1)} % de margen = ${nf(r.haC,2)} ha`:""}* (${nf(r.caldoHa,2)} L/ha = ${nf(r.total,1)} L)`); // v117 (punto 7): con margen, aclara las ha reales
+  if(nota) L.push(`_${nota}_`);
+  filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*r.haC,p.solido)}  (${p.agua?nf(r.agua,2)+" L":dosisTxt(p)}/ha)`));
   if(r.nT>0) L.push(`Cargas de ${nf(r.tq,0)} L: ${r.nT} (${nf(r.haTq,2)} ha cada una)`);
   const M=r.mixer;
   if(M){
-    if(M.llenos){L.push("",`*Cada mixer de ${nf(M.mix,0)} L (${nf(M.haMix,2)} ha) × ${M.llenos}*`);r.filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*M.haMix,p.solido)}`))}
-    if(M.resto){L.push("",`*${M.llenos?"Último mixer":"Mixer"}: ${nf(M.resto,1)} L (${nf(M.haResto,2)} ha)*`);r.filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*M.haResto,p.solido)}`))}
+    if(M.llenos){L.push("",`*Cada mixer de ${nf(M.mix,0)} L (${nf(M.haMix,2)} ha) × ${M.llenos}*`);filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*M.haMix,p.solido)}`))}
+    if(M.resto){L.push("",`*${M.llenos?"Último mixer":"Mixer"}: ${nf(M.resto,1)} L (${nf(M.haResto,2)} ha)*`);filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*M.haResto,p.solido)}`))}
   }
   L.push("",`*Prueba a escala (0,1 ha = ${cant(r.caldoHa*ESCALA,false)})*`);
-  r.filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*ESCALA,p.solido)}`));
+  filas.forEach((p,i)=>L.push(`${i+1}. ${p.agua?"Agua":p.nombre}: ${cant(p.v*ESCALA,p.solido)}`));
   if(num(s.carencia)) L.push(`\nNo pastorear ni cosechar hasta el ${fechaAR(sumarDias(s.fecha,num(s.carencia)))}`);
   return L.join("\n");
 }
@@ -3151,7 +3297,8 @@ function ordenTrabajo(s){
   if(c) L.push(`Cliente: ${c.nombre}`);
   L.push(`Lote: ${s.lote||"–"} · ${s.cultivo||""} · ${nf(r.ha,1)} ha`);
   L.push(`Aplicación: ${s.nombre||""}`);
-  L.push(`Productos: ${r.prods.map(p=>`${p.nombre} ${dosisTxt(p)}/ha`).join(", ")}`);
+  {const oc=ordenCarga(r.prods); // v117 (punto 8): «Para el que arma el mixer» también va en el orden recomendado si están todos ubicados
+   L.push(`Productos${oc.reordenado?" (en el orden de carga recomendado)":oc.faltan.length?` (en el orden de la lista; ${nomFaltan(oc)})`:""}: ${oc.lista.map(p=>`${p.nombre} ${dosisTxt(p)}/ha`).join(", ")}`);}
   if(num(s.precioHa)) L.push(`Precio: ${plata(num(s.precioHa),m)}/ha · *Total ${plata(num(s.precioHa)*r.ha,m)}*`);
   if(num(s.carencia)) L.push(`Carencia: no pastorear ni cosechar hasta el ${fechaAR(sumarDias(s.fecha,num(s.carencia)))}`);
   return L.join("\n");
@@ -3345,7 +3492,7 @@ const dronSel = (s=st)=>DRONES.find(d=>d.id===(s&&s.dronId))||DRONES[0]||null;
 function llenarDL(){
   let dl=$("dl-prod"); if(!dl){dl=document.createElement("datalist");dl.id="dl-prod";document.body.appendChild(dl)}
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
-  const nombres=new Set([...LIB.flatMap(L=>L.k.map(cap)),...(typeof STOCK!=="undefined"?STOCK.map(x=>x.nombre):[])].filter(Boolean));
+  const nombres=new Set([...LIB.flatMap(L=>L.k.map(cap)),...MARCAS.filter(m=>!m.dudas).map(m=>cap(m.n)),...(typeof STOCK!=="undefined"?STOCK.map(x=>x.nombre):[])].filter(Boolean));
   dl.innerHTML=[...nombres].sort().map(n=>`<option value="${esc(n)}">`).join("");
 }
 const GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
@@ -3384,7 +3531,7 @@ $("prods").addEventListener("input",e=>{ // v116: ya no hay casilleros de produc
 function detTxt(p){
   const inf=infoProd(p.nombre); const a=[];
   if(inf) a.push(inf.a, inf.t+(inf.g?" · "+inf.g:""));
-  if(p.form) a.push("formulación "+p.form); else if(inf&&inf.f&&inf.f!=="—") a.push("suele ser "+inf.f);
+  if(p.form) a.push("formulación "+p.form); else if(inf&&inf.fConf) a.push("formulación "+inf.fConf); else if(inf&&inf.f&&inf.f!=="—") a.push((inf.pista?"suele ser ":"puede ser ")+inf.f);
   return a.join(" · ");
 }
 // Arrastrar: mantener apretado cualquier parte del recuadro (fuera de los casilleros) y mover.
@@ -3482,6 +3629,7 @@ let HP=null; // {i: -1 si es nuevo, p: borrador, fm: formulaciones abiertas}
     <label class="hp-l" for="hp-d">Dosis por hectárea <small>y su unidad</small></label>
     <div class="hp-dosis"><input id="hp-d" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0">
       <div class="hp-un" id="hp-un" role="radiogroup" aria-label="Unidad de la dosis">${UNITS.map(u=>`<button type="button" role="radio" aria-checked="false" data-hun="${u}">${u}</button>`).join("")}</div></div>
+    <p class="hp-ojo" id="hp-ojo" role="status"></p>
     <div class="hp-fm"><span class="hp-fm-t" id="hp-fm-t"></span><button type="button" class="hp-fm-b" id="hp-fm-b" aria-expanded="false" aria-controls="hp-fm-chs">cambiar</button>
       <div class="hp-fm-chs" id="hp-fm-chs" hidden>${FORMS.map(x=>`<button type="button" aria-pressed="false" data-hfm="${x}"><b>${x}</b><small>${FORM_NOM[x]}</small></button>`).join("")}</div></div>
     <div class="hp-mov" id="hp-mov" hidden><span class="hp-pos" id="hp-pos"></span>
@@ -3501,8 +3649,14 @@ function pintarHoja(){
   $("hp").style.setProperty("--pc",colorProd(p));
   $("hp-det").textContent=detTxt({...p,form:""}).replace(/ · suele ser .*$/,"");
   $("hp-un").querySelectorAll("[data-hun]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.hun===p.unidad)));
-  const fi=p.form||"", su=inf&&inf.f&&inf.f!=="—"?inf.f:"";
-  $("hp-fm-t").innerHTML=fi?`Formulación: <b>${esc(fi)}</b> · ${esc(FORM_NOM[fi]||"")}`:su?`Formulación: sin elegir · suele ser <b>${esc(su)}</b>${FORM_NOM[su]?" ("+esc(FORM_NOM[su])+")":""}`:"Formulación: sin elegir <small>(opcional, está en la etiqueta)</small>";
+  {const oj=[], b=buscarProd(p.nombre), t=topeDosis(p); // v117 (puntos 2, 3, 4 y 6): avisos en la hoja, no bloquean
+   if(esAgua(p.nombre)) oj.push("Sacá el agua de la lista: la app ya calcula el agua del caldo.");
+   if(b&&b.dudas&&!b.F) oj.push(b.dudas);
+   if(inf&&inf.prohibido) oj.push("El uso de clorpirifós está prohibido en Argentina (SENASA, Res. 414/2021).");
+   if(t) oj.push("Revisá: "+t);
+   $("hp-ojo").innerHTML=oj.map(x=>`<span>${esc(x)}</span>`).join("");}
+  const fi=p.form||"", fc=!fi&&inf&&inf.fConf?inf.fConf:"", su=inf&&inf.f&&inf.f!=="—"?inf.f:"";
+  $("hp-fm-t").innerHTML=fi?`Formulación: <b>${esc(fi)}</b> · ${esc(FORM_NOM[fi]||"")}`:fc?`Formulación: <b>${esc(fc)}</b> · ${esc(FORM_NOM[fc]||"")}${inf.fPor==="unica"?"":" <small>(sale del nombre)</small>"}`:su&&!inf.pista?`Formulación: sin elegir · puede ser <b>${esc(su.replace(/\//g," o "))}</b> <small>(elegila: cambia el orden de carga)</small>`:su&&inf.formulaciones.length>1?`Formulación: sin elegir · suele ser <b>${esc(su)}</b>, pero también hay ${esc(inf.formulaciones.filter(x=>x!==su).join(" y "))} <small>(elegila: cambia el orden de carga)</small>`:su?`Formulación: sin elegir · suele ser <b>${esc(su)}</b>${FORM_NOM[su]?" ("+esc(FORM_NOM[su])+")":""}`:(esAgua(p.nombre)?"":"Formulación: sin elegir <small>(está en la etiqueta; sin ella no te puedo dar el orden de carga)</small>");
   $("hp-fm-b").textContent=HP.fm?"cerrar":fi?"cambiar":"elegir"; $("hp-fm-b").setAttribute("aria-expanded",String(!!HP.fm));
   $("hp-fm-chs").hidden=!HP.fm; $("hp-fm-chs").querySelectorAll("[data-hfm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.hfm===fi)));
   const n=st.productos.length; $("hp-mov").hidden=HP.i<0;
@@ -3519,7 +3673,7 @@ function pintarSugHoja(){
 function abrirHojaProd(i){
   const q=i>=0?st.productos[i]:null; if(i>=0&&!q) return;
   HP={i:q?i:-1,p:q?{nombre:q.nombre||"",dosis:q.dosis??"",unidad:q.unidad||"cc/ha",form:q.form||""}:{nombre:"",dosis:"",unidad:"cc/ha",form:""},fm:false,orden:st.productos.slice()}; // v116 (ronda 1): el orden al abrir, para que «Cancelar» deshaga también ▲▼
-  HP.fm=!!(HP.p.nombre&&!HP.p.form&&!infoProd(HP.p.nombre)); // producto que no está en la lista: las formulaciones ya abiertas
+  HP.fm=!!(HP.p.nombre&&!HP.p.form&&!infoProd(HP.p.nombre)&&!esAgua(HP.p.nombre)); // producto que no está en la lista: las formulaciones ya abiertas
   $("hp-tit").textContent=HP.i<0?"Agregar producto":`Producto ${HP.i+1}`;
   $("hp-n").value=HP.p.nombre; $("hp-d").value=HP.p.dosis===""?"":String(HP.p.dosis);
   $("hp-fondo").hidden=false; $("hp").hidden=false; document.body.classList.add("hp-on"); hojaVV(); marcarCapa("hoja"); // v116 (ronda 1): «Atrás» del celular cierra la hoja, como las otras capas
@@ -3723,7 +3877,7 @@ function renderPanel(){
   const extra=sh.jarra==="Problema"?[["err","Prueba a escala con problema","No cargues el tanque hasta resolverlo."]]:[];
   $("riesgos").innerHTML=[...extra,...rg.lista].sort((a,b)=>ORDEN_SEV[a[0]]-ORDEN_SEV[b[0]]).map(([sev,tit,txt])=>`<div class="alert ${sev}"><b>${esc(tit)}</b>${esc(txt)}</div>`).join("");
   const vistos=new Set();
-  $("fichas").innerHTML=rg.P.filter(p=>p.info&&!vistos.has(p.info.a)&&vistos.add(p.info.a)).map(p=>`<div class="ficha"><span class="tipo">${esc(p.info.t)}${p.info.g?" · "+p.info.g:""}</span><b>${esc(p.nombre)}</b><small style="color:var(--muted)">${esc(p.info.a)} · ${p.form?"formulación "+esc(p.form):"formulación típica "+esc(p.info.f)}</small><ul>${p.info.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
+  $("fichas").innerHTML=rg.P.filter(p=>p.info&&!vistos.has(p.info.a)&&vistos.add(p.info.a)).map(p=>`<div class="ficha"><span class="tipo">${esc(p.info.t)}${p.info.g?" · "+p.info.g:""}</span><b>${esc(p.nombre)}</b><small style="color:var(--muted)">${esc(p.info.a)} · ${p.form?"formulación "+esc(p.form):p.info.fConf?"formulación "+esc(p.info.fConf):"formulación típica "+esc(p.info.f)}</small><ul>${p.info.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
   const d=dronSel(sh), lg=logistica(sh,r,d);
   $("logi").innerHTML=[[lg.vuelos||"–","Vuelos"],[nf(lg.haVuelo,2)+" ha","Por vuelo"],[hm(lg.minTotal),lg.real.haHCarga?"Tiempo total (tuyo)":"Tiempo total"],lg.real.batUsar?[lg.real.batUsar,"Baterías a usar"]:[lg.batNec||"–","Baterías ideales"]]
     .map(([v,t])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
@@ -3753,7 +3907,7 @@ function render(){
   $("titulo-tabla").textContent=`Caldo para ${r.ha?nf(r.ha,1):"…"} ha`;
   const c=CLIENTES.find(x=>x.id===st.clienteId), m=(c&&c.moneda)||"USD";
   $("f-precio-mon").textContent=`(${m==="$"?"pesos":m}${c?"":", se cambia en Clientes"})`;
-  $("kpis").innerHTML=[[nf(r.total,1)+" L","Caldo total"],[nf(r.concProd*100,0)+" %","Es producto"],[r.nT||"–","Cargas del dron"],[num(st.precioHa)?plata(num(st.precioHa)*r.ha,m):"–","A cobrar"]]
+  $("kpis").innerHTML=[[nf(r.total,1)+" L","Caldo total"],[nf(polvoDe(r).conc*100,0)+" %","Es producto"],[r.nT||"–","Cargas del dron"],[num(st.precioHa)?plata(num(st.precioHa)*r.ha,m):"–","A cobrar"]]
     .map(([v,t])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
   $("tabla").innerHTML=tablaHTML(st,r); setTimeout(resumenes,0);
 
@@ -4822,9 +4976,10 @@ let CG=null;
 const horaAhora=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function pasosMixer(r,i){
   const M=r.mixer, ult=M.resto>0&&i===M.n-1, ha=ult?M.haResto:M.haMix, L=ult?M.resto:M.mix, hs=[M.llenos?M.haMix:0,M.resto?M.haResto:0].filter(x=>x>0);
-  const P=[{agua:1,nom:"Agua: la mitad primero",cant:"≈ "+nf(r.filas[0].v*ha/2,0)+" L",tool:"Prendé el agitador antes de echar los productos."}];
-  r.filas.slice(1).forEach(q=>{const x=q.v*ha, big=Math.max(...hs.map(h=>q.v*h));
-    P.push({pc:colorProd({nombre:q.nombre}),nom:q.nombre||"(sin nombre)",cant:cantU(x,q.solido,big),tool:q.solido?"Pesalo y echalo de a poco, con el agitador prendido.":x<1?"Medilo con "+medir(x*1000)+".":"Medilo con una jarra graduada."})});
+  const oc=ordenCarga(r.prods), nota=notaOrden(oc); // v117 (punto 8): orden recomendado si están todos ubicados; la nota va en el paso del agua (no suma pasos)
+  const P=[{agua:1,nom:"Agua: la mitad primero",cant:"≈ "+nf(r.filas[0].v*ha/2,0)+" L",tool:"Prendé el agitador antes de echar los productos."+(nota?" "+nota:"")}];
+  oc.lista.forEach(q=>{const x=q.v*ha, big=Math.max(...hs.map(h=>q.v*h));
+    P.push({pc:colorProd({nombre:q.nombre}),nom:q.nombre||"(sin nombre)",cant:cantU(x,q.solido,big),tool:q.solido?(premezcla(q)?"Premezclalo en un balde con agua antes de cargarlo y echalo con el agitador prendido.":"Pesalo y echalo de a poco, con el agitador prendido."):x<1?"Medilo con "+medir(x*1000)+".":"Medilo con una jarra graduada."})});
   P.push({agua:1,nom:"Completá con agua",cant:"hasta "+nf(L,0)+" L",tool:"Hasta el total del mixer y dejá agitando."});
   return {P,ult};
 }
@@ -5647,7 +5802,7 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v116"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v117"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -5678,6 +5833,7 @@ function textoCliente(s){
   if(c) L.push(`Cliente: ${c.nombre}`);
   L.push([s.lote&&(/^lote\b/i.test(s.lote)?s.lote:`Lote ${s.lote}`),s.cultivo,s.fecha&&fechaAR(s.fecha)].filter(Boolean).join(" · "));
   L.push("",`*${nf(r.ha,1)} ha · caldo ${nf(r.caldoHa,2)} L/ha (${nf(r.total,0)} L en total)*`);
+  if(r.margen>0) L.push(`Cantidades para ${nf(r.ha,1)} ha + ${nf(r.margen,1)} % de margen = ${nf(r.haC,2)} ha`); // v117 (punto 7)
   r.filas.filter(p=>!p.agua).forEach(p=>L.push(`• ${nombreCorto(p.nombre)}: ${dosisTxt(p)}/ha → ${cant(p.v*r.haC,p.solido)} en total`));
   if(num(s.carencia)&&s.fecha) L.push("",`No pastorear ni cosechar hasta el ${fechaAR(sumarDias(s.fecha,num(s.carencia)))}`);
   const pr=num(s.precioHa);
@@ -5864,16 +6020,21 @@ $("fa-temas").addEventListener("click",e=>{const b=e.target.closest("[data-fat]"
 renderFallas();
 
 // ================= Orden de carga recomendado (Caldo) =================
-function rkProd(q){const info=infoProd(q.nombre);
-  if(info&&info.c.includes("acid")) return 0;
-  if(info&&(info.c.includes("aceite")||info.c.includes("silicona"))) return 5;
-  const f=q.form||(info?info.f:""); return RANK[f]??null}
+function rkProd(q){return lugarProd(q).r} // v117: el lugar sale de las fichas (lugarProd)
+// v117 (punto 1): si falta ubicar algún producto, «nuevo» queda igual que la lista (no hay «Ordenar así»); «parcial» es el orden de los que sí se conocen
 function ordenSugerido(){
-  const P=st.productos||[], idx=P.map((q,i)=>({q,i,r:has(q.nombre)?rkProd(q):null})).filter(x=>x.r!=null);
-  const ord=[...idx].sort((a,b)=>a.r-b.r||a.i-b.i), nuevo=[...P];
-  idx.forEach((x,k)=>{nuevo[x.i]=ord[k].q});
-  return {nuevo,cambia:idx.some((x,k)=>ord[k].i!==x.i),conR:idx.length,sinF:P.filter(q=>has(q.nombre)&&rkProd(q)==null)};
+  const P=st.productos||[], U=ubicar(P).filter(x=>has(x.q.nombre)), idx=U.filter(x=>x.r!=null), faltan=U.filter(x=>x.r==null);
+  const ord=[...idx].sort((a,b)=>a.r-b.r||a.i-b.i), nuevo=[...P], cambiaParcial=idx.some((x,k)=>ord[k].i!==x.i);
+  if(!faltan.length) idx.forEach((x,k)=>{nuevo[x.i]=ord[k].q});
+  return {nuevo,cambia:!faltan.length&&cambiaParcial,conR:idx.length,sinF:faltan.filter(x=>x.por==="form"||x.por==="desconocido").map(x=>x.q),faltan,parcial:ord.map(x=>x.q),cambiaParcial};
 }
+function porQueFalta(x){const n=`<b>${esc(nombreCorto(x.q.nombre))}</b>`;
+  if(x.por==="agua") return "Sacá el agua de la lista: la app ya calcula el agua del caldo.";
+  if(x.por==="prohibido") return `${n}: el uso de clorpirifós está prohibido en Argentina (SENASA). No lo apliques.`;
+  if(x.por==="dudas") return esc(x.dudas);
+  if(x.por==="desconocido") return `${n}: no lo conozco. Elegí su formulación (tocalo; está en la etiqueta: SC, EC, WG…) y lo ubico.`;
+  const F=x.F, fs=F&&F.formulaciones.length>1?` (puede ser ${F.formulaciones.slice(0,-1).join(", ")} o ${F.formulaciones[F.formulaciones.length-1]})`:"";
+  return `Elegí la formulación de ${n}${fs}: tocalo y está en la etiqueta.`}
 const GUIA_ORDEN=["Agua: la mitad o dos tercios, con el agitador prendido","Acidificante o corrector de agua","Polvos y granulados (WG, WP, SP, SG), premezclados en un balde","Suspensiones (SC, CS, SE)","Emulsiones (EC, EW, OD, ME)","Solubles (SL)","Aceites, siliconas y coadyuvantes","Completar con agua"];
 function pintarOrdenRec(){
   const box=$("orden-rec"); if(!box) return;
@@ -5882,18 +6043,24 @@ function pintarOrdenRec(){
   if(named.length<2){box.innerHTML="";if(sec)sec.hidden=true;return}
   if(sec)sec.hidden=false;
   const O=ordenSugerido(), guia=`<details class="or-guia"><summary>¿Cuál es el orden?</summary><ol>${GUIA_ORDEN.map(t=>`<li>${t}</li>`).join("")}</ol><p class="hint" style="margin:0">Es el orden habitual. Manda lo que diga la etiqueta, y la prueba a escala es el control final.</p></details>`;
-  const sinF=O.sinF.length?`<p class="or-sinf">Para saber dónde va, elegí la formulación de <b>${O.sinF.map(q=>esc(nombreCorto(q.nombre))).join(", ")}</b> (tocalo y está en la etiqueta: SC, EC, WG…).</p>`:"";
-  if(pill){pill.className=O.cambia?"warn":(O.sinF.length?"falta":"");pill.textContent=O.cambia?"reordenar":(O.conR>=2&&!O.sinF.length?"✓ en orden":(O.sinF.length?"falta formulación":""));}
-  if(O.cambia){
+  // v117 (punto 1): con algún producto sin ubicar no hay «✓» ni «Conviene cargarlos así»: dice cuál falta y qué hacer
+  const k=O.faltan.length;
+  if(pill){pill.className=k?"falta":O.cambia?"warn":"";pill.textContent=k?"falta ubicar":O.cambia?"reordenar":(O.conR>=2?"✓ en orden":"");}
+  if(k){
+    const lista=O.parcial.map(q=>esc(nombreCorto(q.nombre))).join(" → ");
+    const soloAgua=O.faltan.every(x=>x.por==="agua"); // el agua no es un producto: sin ella, se dice cómo quedan los demás (sin botón)
+    const par=soloAgua?(O.conR>=2?`<p class="hint" style="margin:0">Sin el agua, los productos ${O.cambiaParcial?"conviene cargarlos así":"están en el orden recomendado"}: ${lista}.</p>`:""):O.conR>=2?`<p class="hint" style="margin:0">Los que sí conozco ${O.cambiaParcial?"irían así":"ya están en orden entre ellos"}: ${lista}. Falta saber dónde va${k>1?"n los que faltan":" el que falta"}, así que no es el orden completo.</p>`:"";
+    box.innerHTML=`<div class="or-box warn"><b>${soloAgua?"Antes, sacá el agua de la lista":`Falta ubicar ${k>1?k+" productos":"1 producto"}: todavía no te puedo dar el orden`}</b>${O.faltan.map(x=>`<p class="or-sinf">${porQueFalta(x)}</p>`).join("")}${par}${guia}</div>`;
+  } else if(O.cambia){
     const lista=O.nuevo.filter(q=>has(q.nombre)).map(q=>esc(nombreCorto(q.nombre))).join(" → ");
-    box.innerHTML=`<div class="or-box warn"><b>Conviene cargarlos así</b><p>${lista}</p><button type="button" id="btn-ordenar">Ordenar así</button><p class="hint" style="margin:0">Si la etiqueta dice otra cosa o a ustedes les anda distinto, movelos a mano.</p>${sinF}${guia}</div>`;
+    box.innerHTML=`<div class="or-box warn"><b>Conviene cargarlos así</b><p>${lista}</p><button type="button" id="btn-ordenar">Ordenar así</button><p class="hint" style="margin:0">Si la etiqueta dice otra cosa o a ustedes les anda distinto, movelos a mano.</p>${guia}</div>`;
   } else if(O.conR>=2){
-    box.innerHTML=`<div class="or-box ok"><b>✓ Están en el orden recomendado por formulación</b>${sinF}${guia}</div>`;
-  } else box.innerHTML=sinF?`<div class="or-box">${sinF}${guia}</div>`:"";
+    box.innerHTML=`<div class="or-box ok"><b>✓ Están en el orden recomendado por formulación</b>${guia}</div>`;
+  } else box.innerHTML="";
 }
 $("orden-rec").addEventListener("click",e=>{
   if(!e.target.closest("#btn-ordenar")) return;
-  const O=ordenSugerido(); st.productos=O.nuevo; PROD_AB.clear(); renderProds(); render();
+  const O=ordenSugerido(); if(O.faltan.length) return; st.productos=O.nuevo; PROD_AB.clear(); renderProds(); render();
   avisar("Ordenado por formulación ✓"); vibrar(15);
 });
 {const _r=render; render=function(){_r.apply(this,arguments); try{pintarOrdenRec()}catch(_){}}}
