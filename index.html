@@ -7061,7 +7061,7 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v135"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v136"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -7745,7 +7745,7 @@ function pintarHoyT3(){
     const ok=card.querySelector(":scope>.alert.ok"); if(ok) mix.appendChild(ok);
     mc.querySelectorAll(".mx-row").forEach(row=>{const i=+row.dataset.mx, on=hechos.has(i), b=row.querySelector(".mx-t b"), a=row.querySelector(".mx-a");
       if(b&&n>1&&!/último/.test(b.textContent)) b.textContent+=" · lleno";
-      if(a) a.textContent=on?"✓ Cargado"+(HH[i]?" "+HH[i]:""):pg(i)?`Vas por el paso ${pg(i).k+1}`:"Falta";
+      if(a) a.textContent=on?"✓ Cargado"+(HH[i]?" "+HH[i]:""):pg(i)?`Vas por el paso ${pg(i).k+1}`:h.registrado&&!hechos.size?"Sin marcar":"Falta";
       row.setAttribute("aria-label",`Mixer ${i+1}: ${on?"cargado. Tocá dos veces para destildarlo":pg(i)?"empezado. Tocá para seguir":"falta. Tocá para cargarlo"}`)});
     mix.appendChild(mc);
     if(!h.registrado&&sig!=null&&hoyViejo(h)){const b=el("button","m-btn pri t3-cargar",`${pg(sig)?"Seguir":"Cargar"} mixer ${sig+1}`); b.type="button"; b.dataset.act="cargar"; b.dataset.i=sig; if(jv==="Problema") b.disabled=true; mc.after(b)}
@@ -7780,12 +7780,12 @@ function pintarHoyT3(){
   const caja=$("terminar-box"), bc=document.createElement("button"); bc.type="button"; bc.id="t3-cargar-fijo"; bc.hidden=true; bar.appendChild(bc);
   const cuenta=()=>{const h=HOY.find(x=>x.id===hoyActivo), r=h&&calcular(h.st||{}), n=r&&r.mixer&&r.mixer.n||0, H=new Set((h&&h.hechos)||[]); return {h,r,n,k:H.size,sig:sigMixer(n,H)}};
   bc.onclick=()=>{const c=cuenta(); if(c.h&&c.sig!=null) abrirCarga(c.h.id,c.sig)};
-  {const _t=bt.onclick; bt.onclick=function(){const c=cuenta(); if(c.n&&!c.k&&!armar(bt,"¿Terminar igual? Tocá de nuevo")){avisar("No marcaste ningún mixer.",true);return} return _t.apply(this,arguments)}}
+  // v136: marcar los mixers es opcional: con ninguno marcado, «Terminar» pasa directo, sin aviso ni nota (pedido de Mateo)
   const nota=document.createElement("p"); nota.className="hint t3-sinmix"; nota.hidden=true; $("btn-ter-guardar").closest(".acciones").before(nota);
   const ver=()=>{const on=!hp.hidden&&!bt.hidden, c=cuenta(), falta=!!c.h&&!c.h.registrado&&!hoyViejo(c.h)&&c.sig!=null;
     if(falta){let g=null; try{g=pasoGuardado(c.h,c.r,c.sig)}catch(_){} bc.textContent=`${g?"Seguir":"Cargar"} mixer ${c.sig+1}${c.n>1?` de ${c.n}`:""}`; bc.disabled=!!sh&&sh.jarra==="Problema"}
     bc.hidden=!falta; if(falta){if(bt.parentNode!==caja) $("btn-terminar-mas").before(bt)} else if(bt.parentNode!==bar) bar.appendChild(bt);
-    nota.hidden=!(c.n&&c.k<c.n); nota.textContent=c.k?`Marcaste ${c.k} de ${c.n} mixers como cargados.`:"No marcaste ningún mixer como cargado.";
+    nota.hidden=!(c.k&&c.k<c.n); nota.textContent=c.k?`Marcaste ${c.k} de ${c.n} mixers como cargados.`:"";
     bar.hidden=!on; $("view-hoy").classList.toggle("t3-con-barra",on)};
   {const _rp=renderPanel; renderPanel=function(){const x=_rp.apply(this,arguments); try{ver()}catch(_){} return x}}
   {const _rh=renderHoy; renderHoy=function(){const x=_rh.apply(this,arguments); try{ver()}catch(_){} return x}}
