@@ -5507,7 +5507,7 @@ $("btn-registrar").onclick=async()=>{
     const ped=pedidoParaGuardar();
     if(ped&&$("f-pedidoHecho").checked){try{await parchear("pedidos",ped.id,{estado:"hecho",hechoFecha:st.fecha||hoy(),apId:id});extra.push("el pedido quedó hecho")}catch(_){}}
     if(ped&&pedidoActivo===ped.id) pedidoActivo=null; /* v137: el pedido que está abierto en Caldo sigue abierto */ // v111: el pedido queda hecho con la fecha del trabajo, no la de hoy
-    let sinMarca=false; if(hid){try{await parchear("hoy",hid,{registrado:id})}catch(_){sinMarca=true}}
+    let sinMarca=false; if(hid){try{await parchear("hoy",hid,{registrado:id,regDia:hoy()})}catch(_){sinMarca=true}}
     calladoHasta=0; // v111 (final): la aplicación sí se guardó; que no lo tape un fallo chico de después
     avisar((Store.mode==="local"?"Aplicación guardada en este celular ✓":"Aplicación guardada ✓")+(extra.length?" · "+extra.join(" y "):"")+(sinMarca?" · ojo: no se pudo marcar en Hoy, quitalo a mano":""),sinMarca);
     regRecien=id; if(location.hash==="#hechos") ruta(); else location.hash="#hechos"; return id; // v111: «Hechos» abierto y el trabajo recién guardado a la vista
@@ -6176,11 +6176,19 @@ $("reg-list").addEventListener("click",async ev=>{
 // ================= Hoy: lo que vas a armar hoy =================
 let HOY=[];
 // v111: lo de días anteriores que no se pasó al registro ya no se borra: queda en la lista como «de ayer» / «del <fecha>»
-const hoyViejo = h=>!!(h&&h.fecha&&h.fecha<hoy());
+const hoyViejo = h=>!!(h&&h.fecha&&h.fecha<hoy())&&!enCurso(h);
+// v138: un trabajo empezado anoche que sigue después de las 12 no «quedó de ayer»: conserva su fecha y su hora de inicio.
+// ultAct: día y hora de lo último que se cargó. Si pasaron más de 4 h, o no se sabe (trabajos de antes de la v138), se pregunta
+const ahoraDH=()=>hoy()+"T"+horaAhora();
+function enCurso(h){
+  const ab=h&&CG&&CG.hid===h.id&&CG.abre||"", u=h&&(h.ultAct||"")>ab?h.ultAct:ab;
+  if(!h||h.registrado||!u||h.fecha!==sumarDias(hoy(),-1)||!((h.hechos||[]).length||Object.keys(h.pasos||{}).length||ab)) return false;
+  const m=(new Date()-new Date(u))/6e4; return m>=-1&&m<=240;
+}
 const queDia = f=>{const d=diasHasta(f);return d===-1?"de ayer":"del "+fechaAR(f)};
 // v111 (ronda 1): lo de hoy primero; lo de fecha posterior (hecho con la v110 después de las 21 h) cuenta como de hoy
-const fechaHoyDe = h=>hoyViejo(h)?h.fecha:hoy();
-const deHoy = ()=>HOY.filter(h=>!h.fecha||h.fecha>=hoy()||(hoyViejo(h)&&!h.registrado)).sort((a,b)=>(hoyViejo(a)-hoyViejo(b))||(hoyViejo(a)?(a.fecha||"").localeCompare(b.fecha||""):0)||(a.creado||"").localeCompare(b.creado||""));
+const fechaHoyDe = h=>h.fecha&&h.fecha<hoy()?h.fecha:hoy();
+const deHoy = ()=>HOY.filter(h=>!h.fecha||h.fecha>=hoy()||!h.registrado).sort((a,b)=>(hoyViejo(a)-hoyViejo(b))||(hoyViejo(a)?(a.fecha||"").localeCompare(b.fecha||""):0)||(a.creado||"").localeCompare(b.creado||""));
 // v125 (revisión v124, 18): con miles de mixers no se dibujan miles de renglones: 30, empezando un poco antes del que sigue
 const MAX_FILAS_MIXER=30;
 function sigMixer(n,hechos){for(let i=0;i<n;i++) if(!hechos.has(i)) return i}
@@ -6204,7 +6212,7 @@ async function agregarHoy(igual){
   const ordAviso=ordenRecienV118; ordenRecienV118=false;
   // v111: si ya está en lo de hoy (misma receta, cliente, lote y fecha), se avisa con «Ver» y «Agregar igual» en vez de duplicarlo
   // v125 (revisión v124, 3): «Ya está» solo si es igual; si cambió algo, se pregunta y se ofrece reemplazarlo (nunca uno que ya pasó al registro)
-  const k0=claveHoy(st), dups=igual?[]:HOY.filter(h=>(h.fecha||hoy())>=hoy()&&claveHoy(h.st||{})===k0), nuevoSt=stParaHoy();
+  const k0=claveHoy(st), dups=igual?[]:HOY.filter(h=>((h.fecha||hoy())>=hoy()||enCurso(h))&&claveHoy(h.st||{})===k0), nuevoSt=stParaHoy();
   if(dups.length){
     const mismo=dups.find(h=>!cambiosHoy(h.st||{},nuevoSt).length), ab=dups.filter(h=>!h.registrado), h=mismo||ab.find(x=>x.id===hoyActivo)||ab[ab.length-1]||dups[dups.length-1];
     const ver=["Ver",()=>verEnHoy(h.id)], otro=["Agregar igual",()=>agregarHoy(true)]; vibrar(30);
@@ -6238,7 +6246,7 @@ async function reemplazarHoy(id){
   const st0=stParaHoy(), mezcla=cambiosHoy(h.st||{},st0).some(x=>x[0]), c=CLIENTES.find(x=>x.id===st0.clienteId), ped=pendientes().find(x=>x.id===pedidoActivo);
   quitarCampo(id); // lo anotado en Hoy se guarda acá
   const campo={...(id===hoyActivo&&sh?Object.fromEntries(CAMPO_HOY.map(k=>[k,sh[k]??""])):h.campo||{})}; delete campo.tanque; delete campo.dronId; if(mezcla) campo.jarra=""; // el clima y la hora anotados quedan
-  const d={st:st0,cliente:c?c.nombre:"",campo,...(CLIMAM[id]||{}),...(ped?{pedidoId:ped.id}:{}),...(mezcla?{hechos:[],hechosHora:{}}:{})};
+  const d={st:st0,cliente:c?c.nombre:"",campo,...(CLIMAM[id]||{}),...(ped?{pedidoId:ped.id}:{}),...(mezcla?{hechos:[],hechosHora:{},hechosDia:{}}:{})};
   try{await parchear("hoy",id,d); pedidoActivo=null; activarHoy({...h,...d}); avisar("Reemplazado en lo de hoy ✓")}
   catch(_){avisar("No se pudo guardar.",true)} finally{agregandoHoy=false}
 }
@@ -6325,13 +6333,13 @@ function pasosMixer(r,i){
 }
 function abrirCarga(hid,i,igual,conProblema){
   const h=HOY.find(x=>x.id===hid); if(!h) return;
-  if(hoyViejo(h)&&!h.registrado&&!igual){preguntarViejo(h,()=>abrirCarga(hid,i),()=>abrirCarga(hid,i,true));return} // v137: si se aplica hoy, la fecha y la carencia son las de hoy
+  if(hoyViejo(h)&&!h.registrado&&!igual&&!NOHOY.has(h.id+hoy())){preguntarViejo(h,()=>abrirCarga(hid,i),()=>abrirCarga(hid,i,true));return} // v137: si se aplica hoy, la fecha y la carencia son las de hoy
   const r=calcular(h.st||{}); if(!r.mixer||!r.mixer.n) return;
   if(hid===hoyActivo&&sh){
     if(sh.jarra==="Problema"&&!conProblema){avisarAcciones("La prueba a escala dio problema: no conviene cargar hasta resolverlo. La decisión es tuya.",[["Cargar igual",()=>abrirCarga(hid,i,igual,true)],["No cargar",()=>{}]]);return} // v137 (Mateo): avisa, no bloquea
     if(!has(sh.hora)&&!hoyViejo(sh)){sh.hora=horaAhora();$("f-hora").value=sh.hora;guardarCampo()}
   }
-  CG={hid,i,k:0,m:0,n:r.mixer.n,...pasosMixer(r,i)}; $("carga").hidden=false; document.body.classList.add("carga-on"); $("cg-fin").hidden=true;
+  CG={hid,i,abre:hoyViejo(h)?"":ahoraDH(), /* v138: abrir y salir sin cargar no cuenta como carga: vale solo mientras está abierta */ k:0,m:0,n:r.mixer.n,...pasosMixer(r,i)}; $("carga").hidden=false; document.body.classList.add("carga-on"); $("cg-fin").hidden=true;
   const g=(h.pasos||{})[i]; if(g&&g.m>0) preguntarPaso(g); else arrancarCarga(0);
   marcarCapa("carga"); // v111: el Atrás del celular cierra la carga guiada (G3)
 }
@@ -6347,7 +6355,8 @@ function sinPaso(h,i){const ps={...(h.pasos||{})}; delete ps[i]; return ps}
 function guardarPaso(){
   const h=CG&&HOY.find(x=>x.id===CG.hid); if(!h) return; CG.m=Math.max(CG.m||0,CG.k);
   h.pasos=CG.m>0?{...(h.pasos||{}),[CG.i]:{k:CG.k,m:CG.m,p:fotoPasos(CG.P)}}:sinPaso(h,CG.i);
-  parchear("hoy",h.id,{pasos:h.pasos}).catch(()=>avisar("No se pudo guardar por qué paso vas.",true));
+  if(!hoyViejo(h)) h.ultAct=ahoraDH(); // v138
+  parchear("hoy",h.id,{pasos:h.pasos,ultAct:h.ultAct||""}).catch(()=>avisar("No se pudo guardar por qué paso vas.",true));
 }
 function arrancarCarga(k,m){CG.preg=false; CG.k=k; CG.m=m||k; $("carga").classList.remove("cg-preg"); $("cg-seg").hidden=true; cgUlt=Date.now(); pintarCarga(); $("cg-ok").focus()}
 function preguntarPaso(g){
@@ -6390,9 +6399,10 @@ async function mixerListo(){
   const red=matchMedia("(prefers-reduced-motion:reduce)").matches;
   const cg=CG; setTimeout(()=>{if(CG===cg)cerrarCarga()},red?700:1300); // v111: no cierra otro mixer que se haya abierto mientras tanto
   if(!h) return; const set=new Set(h.hechos||[]); set.add(i);
-  const hh={...(h.hechosHora||{}),[i]:hoyViejo(h)?"":horaAhora()}; // v112 (T3): se anota la hora de cada mixer para mostrar «✓ Cargado 09:40»
+  const vj=hoyViejo(h), hh={...(h.hechosHora||{}),[i]:vj?"":horaAhora()}, hd={...(h.hechosDia||{}),[i]:vj?"":hoy()}; if(!vj) h.ultAct=ahoraDH(); // v138: con el día
+  // v112 (T3): se anota la hora de cada mixer para mostrar «✓ Cargado 09:40»
   h.pasos=sinPaso(h,i); // v125 (H1): mixer terminado, ya no hay paso guardado
-  try{await parchear("hoy",hid,{hechos:[...set].sort((a,b)=>a-b),hechosHora:hh,pasos:h.pasos})}catch(_){avisar("No se pudo guardar.",true)}
+  try{await parchear("hoy",hid,{hechos:[...set].sort((a,b)=>a-b),hechosHora:hh,hechosDia:hd,ultAct:h.ultAct||"",pasos:h.pasos})}catch(_){avisar("No se pudo guardar.",true)}
 }
 // ---- Voz: lee cada paso (producto y cantidad) para no tener que mirar el celu
 let cgVoz=(()=>{try{return localStorage.getItem("tirada_voz")!=="0"}catch(_){return true}})();
@@ -6478,15 +6488,15 @@ const HORAHOY=new Set(), NOHOY=new Set(); ["hora","horaFin"].forEach(k=>$("f-"+k
 async function pasarAHoy(id,sinDeshacer){
   const h=HOY.find(x=>x.id===id); if(!h||h.registrado) return false;
   const abierto=terminarId===id, m=metaDe(h); quitarCampo(id); delete CLIMAM[id];
-  const antes=Object.fromEntries(["fecha","climaVuelo",...META].map(k=>[k,m[k]??""])), campo0=id===hoyActivo&&sh?Object.fromEntries([...CAMPO_HOY,"dronId"].map(k=>[k,sh[k]??""])):h.campo||{};
+  const antes=Object.fromEntries(["fecha","climaVuelo",...META].map(k=>[k,m[k]??""])), horas0=h.hechosHora||{}, act0=h.ultAct||"", campo0=id===hoyActivo&&sh?Object.fromEntries([...CAMPO_HOY,"dronId"].map(k=>[k,sh[k]??""])):h.campo||{};
   const mano=Object.fromEntries(Object.entries(manoClima(m,campo0)).filter(([,t])=>t.slice(0,10)===hoy())), campo={...campo0};
   CLIMA3.forEach(k=>{if(!(k in mano)) campo[k]=""}); ["hora","horaFin"].forEach(k=>{if(!HORAHOY.has(id+k+hoy())) campo[k]=""});
-  const d={fecha:hoy(),campo,climaVuelo:null,...metaClima(campo,mano,"","")};
+  const d={fecha:hoy(),campo,climaVuelo:null,hechosHora:Object.fromEntries(Object.entries(horas0).filter(([i])=>(h.hechosDia||{})[i]===hoy())), /* v138: la hora de un mixer cargado otro día no es de hoy */ ...metaClima(campo,mano,"","")};
   try{await parchear("hoy",id,d)}catch(_){avisar("No se pudo guardar.",true);return false}
   terminarId=abierto?id:null; activarHoy({...h,...d}); if(abierto) climaAlCerrar();
   if(sinDeshacer){avisar("Listo: quedó con la fecha de hoy ✓"); return true} // sigue otra pantalla (la carga o el cierre): ahí no se ofrece deshacer
   avisarDeshacer("Listo: quedó con la fecha de hoy ✓",async()=>{const x=HOY.find(y=>y.id===id); if(!x||x.registrado||CG) throw 0; quitarCampo(id); delete CLIMAM[id];
-    const v={...antes,campo:campo0}; await parchear("hoy",id,v); terminarId=null; activarHoy({...x,...v})}); return true;
+    const v={...antes,campo:campo0,hechosHora:{...(x.hechosHora||{}),...horas0},ultAct:act0}; await parchear("hoy",id,v); terminarId=null; activarHoy({...x,...v})}); return true;
 }
 function preguntarViejo(h,si,no){
   avisarAcciones(`Este trabajo quedó ${queDia(h.fecha)}. ¿Lo aplicás hoy?`,[["Sí, hoy",async()=>{if(await pasarAHoy(h.id,!!si)&&si) si()}],["No",()=>{NOHOY.add(h.id+hoy()); if(no) no()}]]);
@@ -6552,17 +6562,18 @@ function traerClima(o={}){
   pintarClimaDe(); return b.p;
 }
 // ¿Lo que salió del pronóstico es de otra hora que la de inicio (o, sin hora de inicio, que la de ahora)?
-function climaOtraHora(h){const m=metaDe(h), mano=manoClima(m,sh), q=horaCierre()||horaAhora(); return CLIMA3.some(k=>has(sh[k])&&!(k in mano))&&baseClima(m).slice(0,13)!==hoy()+"T"+q.slice(0,2)}
+function climaOtraHora(h){const m=metaDe(h), mano=manoClima(m,sh), n=enCurso(h)&&has(sh.hora), q=n?sh.hora:horaCierre()||horaAhora(); return CLIMA3.some(k=>has(sh[k])&&!(k in mano))&&baseClima(m).slice(0,13)!==(n?h.fecha:hoy())+"T"+q.slice(0,2)}
 // Al cerrar: si falta un dato del clima, o es de un pronóstico de otra hora u otro día, se trae el de la hora de inicio. Lo anotado a mano no se toca
 function climaAlCerrar(){
   const h=HOY.find(x=>x.id===hoyActivo); if(!sh||!h||h.registrado||hoyViejo(h)||(Store.mode==="db"&&$("btn-traer").hidden)) return;
-  if(CLIMA3.some(k=>!has(sh[k]))||climaOtraHora(h)) traerClima({hora:horaCierre(),solo:true});
+  // v138: si empezó anoche, el pronóstico ya no trae esa hora: no se pisa lo que tenga; solo se trae si no hay nada
+  if(enCurso(h)?!CLIMA3.some(k=>has(sh[k])):CLIMA3.some(k=>!has(sh[k]))||climaOtraHora(h)) traerClima({hora:horaCierre(),solo:true});
 }
 // Lo que hay que decir al guardar si el clima no quedó como corresponde
 function avisoClima(){
   const h=HOY.find(x=>x.id===hoyActivo); if(!sh||!h) return "";
   if(!CLIMA3.some(k=>has(sh[k]))) return "quedó sin clima";
-  return !hoyViejo(h)&&has(horaCierre())&&climaOtraHora(h)?`ojo: el clima guardado es de las ${baseClima(metaDe(h)).slice(11,16)||"(no se sabe)"} y empezaste a las ${sh.hora}`:"";
+  return !hoyViejo(h)&&(enCurso(h)?has(sh.hora):has(horaCierre()))&&climaOtraHora(h)?`ojo: el clima guardado es de las ${baseClima(metaDe(h)).slice(11,16)||"(no se sabe)"} y empezaste a las ${sh.hora}`:"";
 }
 function pintarClimaDe(){
   const b=$("btn-traer"), p=$("clima-de"), h0=HOY.find(x=>x.id===hoyActivo); if(!p||!sh||!h0) return; const h=metaDe(h0);
@@ -6570,10 +6581,11 @@ function pintarClimaDe(){
   if(vt&&!(climaBusca&&climaBusca.id===hoyActivo)){vt.disabled=false; vt.textContent="Traer el clima de ahora"}
   const busca=!!climaBusca&&climaBusca.id===hoyActivo, q=horaCierre(), hay=CLIMA3.some(k=>has(sh[k])), viejo=hoyViejo(h)&&!h.registrado;
   b.disabled=busca; b.textContent=busca?"Buscando…":q?`Traer el clima de las ${+q.slice(0,2)} h`:"Traer el clima de ahora"; if(Store.mode!=="db") b.hidden=false;
-  const otra=!viejo&&q&&h.climaHora&&String(h.climaHora).slice(0,2)!==q.slice(0,2);
-  const t=busca?"":viejo?`Se guarda con fecha ${fechaAR(h.fecha)}, el día que lo preparaste. Si lo aplicaste hoy, tocá «Lo aplico hoy».`
+  const noche=enCurso(h), otra=!viejo&&(noche?hay&&has(sh.hora)&&h.climaHora&&`${h.climaFecha}T${String(h.climaHora).slice(0,2)}`!==h.fecha+"T"+sh.hora.slice(0,2):q&&h.climaHora&&String(h.climaHora).slice(0,2)!==q.slice(0,2));
+  let t=busca?"":viejo?`Se guarda con fecha ${fechaAR(h.fecha)}, el día que lo preparaste. Si lo aplicaste hoy, tocá «Lo aplico hoy».`
     :hay?(!h.climaHora?"":h.climaDe==="pron"?`Clima de las ${h.climaHora}, del pronóstico para ${h.climaLugar}.`:h.climaDe==="mixto"?`Clima en parte del pronóstico de las ${baseClima(h).slice(11,16)} y en parte anotado a mano.`:`Clima anotado a las ${h.climaHora}.`)+(otra?` Empezaste a las ${sh.hora}: revisá que sea el de esa hora.`:"")
     :sinLugar()?"No cargué el clima: no sé dónde queda este lote. Tocá el botón o anotalo a mano.":"";
+  if(noche&&!busca) t=`Se guarda con fecha ${fechaAR(h.fecha)}, el día que lo empezaste. `+t; // v138
   p.textContent=t; p.hidden=!t; p.classList.toggle("ojo",!!t&&(viejo||!hay||!!otra));
 }
 {const p=document.createElement("p"); p.id="clima-de"; p.className="hint"; p.hidden=true; $("btn-traer").closest(".acciones").after(p)}
@@ -7426,7 +7438,7 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v137"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v138"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -7863,7 +7875,7 @@ function ponCfg(id,v){const e=$(id), u=e._ult||""; if(e.value!==u&&e.value.trim(
   listen("clientes",a=>{CLIENTES=a;llenarClientesSel();llenarPedidoSel();llenarVueloLotes();renderClientes();render()});
   listen("pedidos",a=>{PEDIDOS=a;renderAgenda()});
   // v111: de días anteriores solo se limpia lo que ya pasó al registro; lo demás queda en Hoy como «sin guardar»
-  listen("hoy",a=>{HOY=a;renderHoy();if(!yaAbrio){yaAbrio=true;if(!location.hash&&vistaAct==="calculadora"&&deHoy().length)ruta()}a.filter(h=>h.fecha&&h.fecha<hoy()&&h.registrado).forEach(h=>borrar("hoy",h.id).catch(()=>{}))}); // v111: de días anteriores solo se limpia lo ya pasado al registro
+  listen("hoy",a=>{HOY=a;renderHoy();if(!yaAbrio){yaAbrio=true;if(!location.hash&&vistaAct==="calculadora"&&deHoy().length)ruta()}a.filter(h=>h.fecha&&h.fecha<hoy()&&h.registrado&&h.regDia!==hoy()).forEach(h=>borrar("hoy",h.id).catch(()=>{}))}); // v111: de días anteriores solo se limpia lo ya pasado al registro (v138: lo pasado hoy queda hasta mañana, por si se borra del registro)
   listen("config",a=>{const z=a.find(x=>x.id==="zona"); ZONA=z&&has(z.lat)?z:null; try{llenarVueloLotes();pintarZona()}catch(_){}
     const m=a.find(x=>x.id==="marca"), n=(m&&m.nombre||"").trim(); MARCA=n; $("marca-nom").textContent=n; ponCfg("cfg-nombre",n); // v112 (ronda 1): el nombre de la empresa va solo, chico, debajo del título del encabezado
     {const m2=a.find(x=>x.id==="empresa")||{}; EMPRESA={telefono:String(m2.telefono||"").trim(),registro:String(m2.registro||"").trim()}; ponCfg("cfg-tel",EMPRESA.telefono); ponCfg("cfg-reg",EMPRESA.registro)} // v130
