@@ -2341,8 +2341,8 @@ section.card.banda>h2 .ico,body.cara-registro section.card.banda>h2 .ico{color:v
 html body.carga-on #aviso{bottom:auto!important}
 /* v137: en la compu faltaba decir a qué altura va (caía fuera de la pantalla); en Tus datos va abajo, sin tapar el título ni «Listo» */
 @media (min-width:601px){html body.carga-on.carga-on #aviso{top:96px}}
-html body.t2-teclado.carga-on:has(#bienv:not([hidden])) #aviso{top:calc(var(--vvt,0px) + 52px + env(safe-area-inset-top,0px))!important} /* con el teclado abierto, dentro de lo que se ve */
-html body.carga-on:has(#perfil:not([hidden])):has(#bienv[hidden]):has(#carga[hidden]) #aviso{top:auto!important;bottom:calc(var(--kb,0px) + 16px + env(safe-area-inset-bottom,0px))!important}
+html body.t2-teclado.carga-on:has(#bienv:not([hidden])) #aviso,html body.t2-teclado.carga-on:has(#registro:not([hidden])) #aviso{top:calc(var(--vvt,0px) + 52px + env(safe-area-inset-top,0px))!important} /* con el teclado abierto, dentro de lo que se ve */
+html body.carga-on:has(#perfil:not([hidden])):has(#bienv[hidden]):has(#registro[hidden]):has(#carga[hidden]) #aviso{top:auto!important;bottom:calc(var(--kb,0px) + 16px + env(safe-area-inset-bottom,0px))!important}
 /* v115: detalles · flecha de cada parte de Tus datos en su color, ícono de «Usar mi ubicación» en azul y título de la bienvenida más chico */
 #perfil details.equipo>summary::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314452F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
 #perfil details#equipo>summary::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173F7A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
@@ -2547,7 +2547,7 @@ body.hp-on #aviso{z-index:45}
 .hp-fm-q button small{font-size:12px;line-height:1.15}
 #hp-d{scroll-margin-top:72px}
 /* C2: con el teclado abierto, Tus datos y la bienvenida ocupan solo lo que se ve, y los avisos salen arriba del teclado */
-body.t2-teclado #perfil,body.t2-teclado #bienv{top:var(--vvt,0px);bottom:var(--kb,0px)}
+body.t2-teclado #perfil,body.t2-teclado #bienv,body.t2-teclado #registro{top:var(--vvt,0px);bottom:var(--kb,0px)}
 html body.t2-teclado:not(.carga-on) #aviso{bottom:calc(var(--kb,0px) + 12px)!important;z-index:45}
 /* D1: producto prohibido en la tabla del mixer y en la jarra */
 .mxt tr.proh td{background:#FDECEA!important}
@@ -2616,6 +2616,13 @@ dl.planilla.corta dd{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 #agua-tot-f label{display:block;margin:0 0 8px;font-size:15px;font-weight:700;color:#0B4F60}
 .agua-tot-r{display:flex;align-items:center;gap:8px} .agua-tot-r input{flex:1 1 70px;min-width:0;min-height:52px;font-size:18px;text-align:center} .agua-tot-r span{font-weight:700}
 .agua-tot-r button{flex:none;min-height:52px;padding:0 16px;border-radius:12px;background:#0B4F60;color:#fff;font-weight:700}
+/* v140: registro «¿Quién sos?» */
+#registro .rg-priv{padding:12px 14px;border-radius:14px;background:#FFF6D6;border:1px solid #F0D98A;color:#4A3900;font-size:14.5px;line-height:1.45} #registro .rg-priv>b:first-child{display:block;margin-bottom:2px}
+#registro label{font-size:16px;font-weight:700} #registro label input{margin-top:6px;font-size:17px}
+#registro .bv-main::before{display:none} #registro .bv-main{gap:12px}
+#registro #rg-ok{background:linear-gradient(150deg,#43A047,#1B5E20);color:#fff;font-size:17px;font-weight:800;box-shadow:0 4px 12px rgba(27,94,32,.3)}
+#registro .rg-pie{margin:0;padding:8px 2px 0;font-size:14px;line-height:1.35;color:#4A3900}
+body.t2-teclado #registro .rg-pie,body.t2-teclado #registro .cg-top{display:none} body.t2-teclado #registro{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -2873,6 +2880,11 @@ dl.planilla.corta dd{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
           <div class="td-acc"><button class="sec" id="btn-bk-antes-bajar" type="button">Bajar lo de antes</button><button class="sec" id="btn-bk-antes-volver" type="button">Deshacer lo que cambió la copia</button><button class="sec" id="btn-bk-antes-borrar" type="button">Borrar lo de antes</button></div>
         </div>
       </div>
+      <div class="td-bloque" id="td-reg" hidden><!-- v140 -->
+        <b>Tu registro en Tirada</b>
+        <p class="hint" id="reg-est" style="margin:0"></p>
+        <div class="td-acc"><button class="sec" id="btn-reg" type="button">Anotarme</button><button class="sec" id="btn-reg-borrar" type="button">No mandar más</button></div>
+      </div>
       <div class="td-bloque" id="td-inst" hidden><!-- v137 -->
         <b>Instalá Tirada en el celular</b>
         <p class="hint" id="inst-txt" style="margin:0"></p>
@@ -2916,6 +2928,20 @@ dl.planilla.corta dd{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
   <div class="cg-prog" id="bv-prog"><i></i><i></i><i></i></div>
   <div class="bv-main" id="bv-main"></div>
   <div class="cg-acc"><button class="ghost" id="bv-atras" type="button">Atrás</button><button id="bv-ok" type="button">Siguiente</button></div>
+</div>
+<!-- v140: registro voluntario (comun\registro-uso.js) -->
+<div class="carga bienv" id="registro" hidden role="dialog" aria-modal="true" aria-labelledby="rg-tit">
+  <div class="cg-top"><b id="rg-tit">Tirada</b></div>
+  <div class="bv-main">
+    <h3>¿Quién sos?</h3>
+    <p class="bv-que">Anotate para que te avisemos de las novedades. Tirada es gratis y podés usarla igual sin anotarte.</p>
+    <label for="rg-nombre">Tu nombre<input id="rg-nombre" type="text" autocomplete="name" maxlength="80" placeholder="Ej.: Juan Pérez" enterkeyhint="next"></label>
+    <label for="rg-tel">WhatsApp (opcional)<input id="rg-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ej.: 2244 401234" enterkeyhint="next"></label>
+    <label for="rg-zona">¿Por qué zona trabajás? (opcional)<input id="rg-zona" type="text" autocomplete="off" maxlength="80" placeholder="Ej.: Las Flores, Buenos Aires" enterkeyhint="done"></label>
+    <div class="rg-priv"><b>Qué nos llega</b>Lo que escribas acá. Además, qué días y cuántas veces abrís la app, cuántos caldos y trabajos hacés, qué versión tenés y si entraste por Instagram u otro enlace. Si no te anotás, llega sin tu nombre; si te anotás después, queda unido a tu nombre. Lo usa Mateo, de Tirada, para avisarte y mejorar la app. Lo cambiás o lo borrás cuando quieras en Tus datos.</div>
+  </div>
+  <p class="rg-pie">Te anotes o no, nos llega cuánto usás la app. <b>Tus clientes, lotes, precios y recetas, no.</b> Se apaga en Tus datos.</p>
+  <div class="cg-acc"><button class="ghost" id="rg-no" type="button">Ahora no</button><button id="rg-ok" type="button">Anotarme</button></div>
 </div>
 <div class="carga" id="carga" hidden role="dialog" aria-modal="true" aria-labelledby="cg-tit">
   <div class="cg-top"><b id="cg-tit">Mixer</b><div class="cg-top-d"><button type="button" class="cg-voz" id="cg-voz" aria-pressed="true" aria-label="Leer en voz alta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg><span id="cg-voz-t">Voz</span></button><button type="button" class="cg-x" id="cg-salir">Salir</button></div></div>
@@ -7165,7 +7191,7 @@ $("pf-cerrar").onclick=()=>cerrarMio();
 // Atrás cierra primero la de más arriba; sin nada abierto, cambia de solapa o sale de la app como siempre (G3)
 let CAPAS=[], trasAtras=null;
 const capaNivel=()=>(history.state&&history.state.nivel)||0;
-function capaClase(){document.body.classList.toggle("carga-on",!$("perfil").hidden||!$("carga").hidden||!$("bienv").hidden)}
+function capaClase(){document.body.classList.toggle("carga-on",!$("perfil").hidden||!$("carga").hidden||!$("bienv").hidden||!$("registro").hidden)}
 function marcarCapa(n){
   if(CAPAS.some(c=>c.n===n)) return; const nivel=capaNivel()+1;
   try{history.pushState(n==="perfil"?{capa:n,nivel,mio:1}:{capa:n,nivel},"")}catch(_){return}
@@ -7180,7 +7206,7 @@ function soltarCapa(n,luego){ // se cerró con un botón: se saca su marca; «lu
   } else if(luego) luego();
 }
 addEventListener("popstate",()=>{
-  const lvl=capaNivel(), CERRAR={perfil:()=>cerrarMio(true),carga:()=>cerrarCarga(true),bienv:()=>cerrarBienv(true),hoja:()=>cerrarHoja(true),guardar:()=>{if(window.cerrarGrV116) cerrarGrV116(true)},orden:()=>{if(window.cerrarOrdV118) cerrarOrdV118(true)}}; // v118 (J): «¿Los ordeno así…?» // v116 (ronda 1): hoja de productos y «¿Guardar esta receta?»
+  const lvl=capaNivel(), CERRAR={perfil:()=>cerrarMio(true),carga:()=>cerrarCarga(true),bienv:()=>cerrarBienv(true),registro:()=>cerrarRegistro(true),hoja:()=>cerrarHoja(true),guardar:()=>{if(window.cerrarGrV116) cerrarGrV116(true)},orden:()=>{if(window.cerrarOrdV118) cerrarOrdV118(true)}}; // v118 (J): «¿Los ordeno así…?» // v116 (ronda 1): hoja de productos y «¿Guardar esta receta?»
   for(const c of [...CAPAS].reverse()){
     if(c.nivel<=lvl) continue;
     // a mitad de un mixer, el primer Atrás avisa en qué paso vas; el segundo sale
@@ -7469,11 +7495,12 @@ $("bv-ok").onclick=async()=>{
 $("btn-zona").onclick=()=>abrirBienv(1,true);
 $("btn-bienv").onclick=()=>abrirBienv(0);
 // Se abre sola la primera vez, cuando todavía no hay nada cargado
-setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v1")}catch(_){}
-  if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
+setTimeout(()=>{const bv=()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v1")}catch(_){}
+  if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)};
+  if(!registroSolo(bv)) bv()},2600); // v140: primero «¿Quién sos?» (una sola vez)
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v139"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v140"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -7534,6 +7561,112 @@ function pintarFormaCaldo(){const e=$("cu-forma"); if(!e) return; const c=CLIENT
 {const _r=render; render=function(){_r.apply(this,arguments);try{pintarFormaCaldo()}catch(_){}}}
 $("btn-copiar").onclick=()=>copiar(textoCliente(st),num(st.precioHa)>0?"Copiado para el cliente ✓":"Copiado sin precio: cargalo en Más opciones › Precio por ha");
 
+// ================= Registro voluntario y conteo de uso (v140, pedido de Mateo 25/12/2026) =================
+// Manda a Supabase (proyecto «tirada») quién se anotó y, por día: veces que se abrió, caldos pasados a Hoy y trabajos guardados; también la versión y de dónde vino. Si esto cambia, cambiar los textos de registro-html.html y pintarReg.
+// No manda clientes, lotes, precios, recetas ni productos. La clave de acá es pública: solo deja mandar, no leer.
+// Mateo lo ve en Supabase, en la vista «quienes_usan».
+const NUBE_URL="https://bixgtltwnjbmxlxodtmi.supabase.co/rest/v1/rpc/", NUBE_CLAVE="sb_publishable_oG3roQ4Of2TVxbm7yqPSsw_aCTjc_Az", NUBE_LS="tirada_nube_v1";
+let NUBE_ON=FUERA_CLAUDE&&["tirada-app.vercel.app","ukima123.github.io"].includes(location.hostname); // en las pruebas y en la compu no cuenta nada
+// Guardado aparte de las listas (no va en la copia de seguridad): {id, visto, off, persona, sucio, dias:{fecha:[aperturas,caldos,trabajos]}, env, origen, borrar, post}
+function nubeLeer(){try{const n=JSON.parse(localStorage.getItem(NUBE_LS)||"null"); if(n&&typeof n==="object") return {...n,dias:n.dias||{}}}catch(_){} return {dias:{}}}
+function nubePoner(n){try{localStorage.setItem(NUBE_LS,JSON.stringify(n)); return true}catch(_){return false}}
+function nubeId(){
+  if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+  const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128;
+  return [...b].map(x=>x.toString(16).padStart(2,"0")).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,"$1-$2-$3-$4-$5");
+}
+function contarUso(k){ // 0: abrió la app · 1: caldo pasado a Hoy · 2: trabajo guardado
+  if(!NUBE_ON) return; const n=nubeLeer(); if(n.off) return;
+  if(!n.id){n.id=nubeId(); n.origen=(new URLSearchParams(location.search).get("de")||(/Instagram/i.test(navigator.userAgent)?"instagram":"")).slice(0,30)}
+  const d=n.dias[hoy()]||[0,0,0]; d[k]=Math.min(999,(d[k]||0)+1); n.dias[hoy()]=d;
+  const fs=Object.keys(n.dias).sort(); while(fs.length>100) delete n.dias[fs.shift()];
+  nubePoner(n); enviarPronto();
+}
+let nubeT=null, nubeYa=false, nubeOtra=false, nubeFallas=0;
+function enviarPronto(ms=4000){clearTimeout(nubeT); nubeT=setTimeout(enviarNube,ms)}
+async function nubeRpc(f,datos){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch(NUBE_URL+f,{method:"POST",headers:{apikey:NUBE_CLAVE,"Content-Type":"application/json"},body:JSON.stringify(datos),keepalive:true,signal:c.signal}); if(!r.ok) throw new Error(r.status)}
+  finally{clearTimeout(t)}
+}
+// Va en segundo plano: si no hay señal o la nube no responde, queda guardado y se manda después. Nunca frena la app ni avisa
+async function enviarNube(){
+  if(!NUBE_ON||navigator.onLine===false) return; if(nubeYa){nubeOtra=true;return}
+  nubeYa=true; nubeOtra=false;
+  try{
+    let n=nubeLeer();
+    if(n.borrar){const id=n.borrar; await nubeRpc("tirada_borrarme",{p_id:id}); n=nubeLeer(); if(n.borrar===id){delete n.borrar; nubePoner(n)}}
+    if(n.off||!n.visto||!n.id) return; // hasta que vio la pantalla que lo explica, no se manda nada
+    const id=n.id;
+    if(n.sucio&&n.persona){const p=JSON.stringify(n.persona); let va=true; try{await nubeRpc("tirada_anotar",{p_id:id,p_nombre:n.persona.nombre,p_whatsapp:n.persona.tel||"",p_zona:n.persona.zona||""})}catch(_){va=false} // si falla, el conteo se manda igual
+      n=nubeLeer(); if(va&&n.id===id&&JSON.stringify(n.persona)===p){delete n.sucio; nubePoner(n)}}
+    if(n.id!==id||n.off) return;
+    const van=JSON.stringify(n.dias);
+    if(van!=="{}"&&van!==n.env){await nubeRpc("tirada_uso",{p_id:id,p_version:VERSION_APP,p_origen:n.origen||"",p_dias:n.dias});
+      const V=JSON.parse(van); n=nubeLeer(); if(n.id!==id) return;
+      Object.keys(V).forEach(d=>{if(d!==hoy()&&JSON.stringify(n.dias[d])===JSON.stringify(V[d])) delete n.dias[d]}); // los días ya mandados se sacan; el de hoy sigue sumando
+      const quedan=Object.fromEntries(Object.entries(V).filter(([d])=>d in n.dias)); n.env=JSON.stringify(quedan); nubePoner(n)}
+    if(nubeLeer().sucio) throw 0; nubeFallas=0;
+  }catch(_){if(++nubeFallas<4) enviarPronto(60000*nubeFallas)}
+  finally{nubeYa=false; pintarReg(); if(nubeOtra) enviarPronto(500)}
+}
+{const _g=guardar; guardar=async function(col,id,data){const r=await _g(col,id,data); try{if(col==="hoy") contarUso(1); else if(col==="aplicaciones") contarUso(2)}catch(_){} return r}}
+{let sal=0; addEventListener("online",()=>enviarPronto(3000));
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){sal=Date.now(); enviarNube()} else if(sal&&Date.now()-sal>1800e3) contarUso(0)});
+ setTimeout(()=>{contarUso(0); if(nubeLeer().borrar) enviarPronto()},1500)}
+// ---- Pantalla «¿Quién sos?»
+let regLuego=null, regTelVisto="";
+function abrirRegistro(luego){
+  const n=nubeLeer(), p=n.persona||{}; regLuego=luego||null; regTelVisto="";
+  $("rg-nombre").value=p.nombre||MARCA||""; $("rg-tel").value=p.tel||EMPRESA.telefono||""; $("rg-zona").value=p.zona||(ZONA&&ZONA.nombre!=="Mi ubicación"?ZONA.nombre:"")||"";
+  $("rg-ok").textContent=n.persona?"Guardar":"Anotarme"; $("rg-no").textContent=n.persona?"Cancelar":"Ahora no";
+  try{document.activeElement&&document.activeElement.blur()}catch(_){} // que lo que se teclea no siga entrando en el casillero de atrás
+  $("registro").hidden=false; document.body.classList.add("carga-on"); marcarCapa("registro");
+}
+function cerrarRegistro(atras){
+  if($("registro").hidden) return; const f=regLuego; regLuego=null;
+  const n=nubeLeer(); n.visto=1; nubePoner(n);
+  $("registro").hidden=true; capaClase(); pintarReg(); enviarPronto(800);
+  if(atras!==true) soltarCapa("registro",f); else if(f) f();
+}
+// Sale sola una vez. No sale si se está escribiendo. Si ya se tocó algo o hay trabajos de Hoy sin terminar, se deja para otra apertura (como mucho 3)
+let regToco=false; ["pointerdown","keydown"].forEach(t=>addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest("#splash"))) regToco=true},true));
+function registroSolo(luego){
+  if(!NUBE_ON||Store.mode!=="local"||CAPAS.length) return false;
+  const n=nubeLeer(); if(n.visto||n.off||!nubePoner(n)) return false; // sin lugar para guardar la respuesta, no se pregunta (saldría siempre)
+  const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+  let ya=false; try{ya=!!localStorage.getItem("tirada_bienv_v1")}catch(_){}
+  if((ya&&regToco||deHoy().some(h=>!h.registrado))&&(n.post||0)<3){n.post=(n.post||0)+1; nubePoner(n); return false}
+  abrirRegistro(luego); return true;
+}
+$("rg-no").onclick=()=>cerrarRegistro();
+$("rg-ok").onclick=()=>{
+  const nombre=$("rg-nombre").value.trim(), tel=$("rg-tel").value.trim(), zona=$("rg-zona").value.trim();
+  if(!nombre){avisar(`Escribí tu nombre, o tocá «${$("rg-no").textContent}».`,true); $("rg-nombre").focus(); return}
+  if(tel&&(!telNac(tel)||telDudoso(tel))&&regTelVisto!==tel){regTelVisto=tel; avisar("Revisá el WhatsApp: va con la característica, por ejemplo 2244 401234. Si está bien, tocá de nuevo.",true); return}
+  const n=nubeLeer(); delete n.off; if(!n.id) n.id=nubeId(); n.persona={nombre,tel,zona}; n.sucio=1; n.visto=1;
+  if(!nubePoner(n)){avisar("No se pudo guardar en este celular. Probá de nuevo.",true); return}
+  cerrarRegistro(); avisar(`Gracias, ${nombre.split(" ")[0]} ✓`);
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("registro").hidden){e.stopImmediatePropagation(); cerrarRegistro()}},true); // antes que Tus datos, que está atrás
+$("registro").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault(); const s={"rg-nombre":"rg-tel","rg-tel":"rg-zona"}[e.target.id]; $(s||"rg-ok").focus()}});
+// ---- Bloque en Tus datos
+let regBorraT=null;
+function pintarReg(){
+  const b=$("td-reg"); if(!b) return; b.hidden=!NUBE_ON; if(b.hidden) return; const n=nubeLeer(), p=n.persona;
+  $("reg-est").textContent=n.off?(n.borrar?"No mandamos más nada. Falta borrar lo que ya habías mandado: se hace solo cuando la nube responda.":"No nos llega nada de este celular y lo que habías mandado está borrado."):p?`Te anotaste como ${p.nombre}${n.sucio?" (se manda cuando haya señal)":" ✓"}. Nos llega eso, cuánto usás la app, tu versión y por qué enlace entraste. No tus clientes, lotes, precios ni recetas.`
+    :"No te anotaste. Nos llega, sin tu nombre, qué días y cuántas veces abrís la app, cuántos caldos y trabajos hacés, tu versión y por qué enlace entraste.";
+  $("btn-reg").textContent=p?"Cambiar mis datos":"Anotarme"; $("btn-reg-borrar").hidden=!!n.off;
+  if(!regBorraT) $("btn-reg-borrar").textContent=p?"Borrar mis datos y no mandar más":"No mandar más";
+}
+$("btn-reg").onclick=()=>abrirRegistro();
+$("btn-reg-borrar").onclick=()=>{
+  const b=$("btn-reg-borrar"); if(!regBorraT){b.textContent="Tocá otra vez para confirmar"; regBorraT=setTimeout(()=>{regBorraT=null; pintarReg()},5000); return}
+  clearTimeout(regBorraT); regBorraT=null;
+  const n=nubeLeer(), id=n.borrar||n.id; if(!nubePoner({dias:{},off:1,visto:1,...(id?{borrar:id}:{})})){avisar("No se pudo guardar en este celular. Probá de nuevo.",true); return}
+  pintarReg(); enviarPronto(300); avisar(id?"Listo: no mandamos más nada. Lo que ya habías mandado se borra apenas la nube responda.":"Listo: no mandamos más nada ✓");
+};
+pintarReg();
 // ================= Vuelo en 3 bloques =================
 let vLoteMan=null, vHoyAnt; // vHoyAnt: último trabajo activo visto
 // v131: al pasar a otro trabajo de Hoy, el lote elegido a mano deja de mandar (antes, al volver a un trabajo, quedaba el lote de otro)
@@ -8074,14 +8207,16 @@ try{pintarRecV116()}catch(_){}
 // v112 (ronda 1): con un casillero enfocado en Caldo se esconde la barra fija, para que el teclado no tape lo que se escribe
 // v116: también se esconden el menú de abajo y la burbuja de Hoy (body.t2-teclado), y el casillero enfocado queda a la vista (al tercio de arriba de lo que se ve).
 // Sirve en Chrome (el teclado tapa: visualViewport se achica y la página no) y en la app instalada o Samsung (la página entera se achica).
-(()=>{const VS=[...VISTAS.map(n=>$("view-"+n)),$("hp"),$("hp-gr"),$("perfil"),$("bienv")].filter(Boolean); /* v125 (C2): antes solo Caldo y Hoy */ if(!VS.length) return; const esCampo=e=>e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|button|submit|file)$/.test(e.type||"");
+(()=>{const VS=[...VISTAS.map(n=>$("view-"+n)),$("hp"),$("hp-gr"),$("perfil"),$("bienv"),$("registro")].filter(Boolean); /* v125 (C2): antes solo Caldo y Hoy */ if(!VS.length) return; const esCampo=e=>e&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|button|submit|file)$/.test(e.type||"");
   // v112 (ronda 2): con visualViewport, el teclado cuenta como abierto solo si achicó la pantalla; si se cierra con «Atrás» y el casillero sigue con foco, la barra vuelve
   const vv=window.visualViewport; let alto=vv?vv.height:0;
   const teclado=()=>{if(!vv) return true; const h=vv.height*(vv.scale>1.01?vv.scale:1); if(h>alto) alto=h; return h<alto*0.85}; // v125: agrandar con los dedos no es el teclado
   // v116: si el casillero quedó tapado (por el teclado o abajo de todo) o se fue para arriba, se lo trae al tercio de arriba de lo visible. Los de la hoja de productos ya quedan arriba del teclado
   const aLaVista=a=>{if(!a||!a.isConnected) return;
     const cu=a.closest(".hp-cuerpo"); if(cu){const c=cu.getBoundingClientRect(), b=a.getBoundingClientRect(); if(b.top<c.top+4||b.bottom>c.bottom-4) cu.scrollTop+=Math.round(b.bottom-c.bottom+12>0&&b.height+40<c.height?b.bottom-c.bottom+12:b.top-c.top-30); return} // v125 (C2): en la hoja se mueve solo la hoja, cuando el teclado ya terminó de abrir
-    if(a.closest(".hp")) return; const top=vv?vv.offsetTop:0, H=vv?vv.height:innerHeight, b=a.getBoundingClientRect();
+    if(a.closest(".hp")) return;
+    const rg=a.closest("#registro .bv-main"); if(rg){const c=rg.getBoundingClientRect(), b=a.getBoundingClientRect(); if(b.top<c.top+4||b.bottom>c.bottom-4) rg.scrollTop+=Math.round(b.top-c.top-Math.max(4,Math.min(34,c.height-b.height-6))); return} // v140: «¿Quién sos?» tiene los botones abajo: cuenta solo el lugar libre
+    const top=vv?vv.offsetTop:0, H=vv?vv.height:innerHeight, b=a.getBoundingClientRect();
     if(b.top<top+8||b.bottom>top+H-16) {const y=Math.round(b.top-(top+H*0.3)), pan=a.closest(".pf-main,.bv-main"); if(pan) pan.scrollBy(0,y); else scrollBy(0,y)}}; // v125 (C2): Tus datos y la bienvenida se mueven adentro
   // v112 (T3): lo mismo en Hoy (su barra «Terminar y pasar al registro» también se esconde con el teclado)
   const ver=()=>{const a=document.activeElement, on=esCampo(a)&&VS.some(v=>v.contains(a))&&teclado(); document.body.classList.toggle("t2-teclado",on);
@@ -8126,7 +8261,7 @@ document.addEventListener("keydown",e=>{
     cargarCampos(); renderProds();
   }
   // el aviso espera a que se vaya la pantalla de inicio, a que no haya otro aviso y a que se esté mirando Caldo
-  function avisarB(){const t=setInterval(()=>{if($("splash")||vistaAct!=="calculadora"||!$("aviso").hidden||!$("bienv").hidden||!$("perfil").hidden) return; clearInterval(t); avisar("Seguís con lo que estabas armando")},300)}
+  function avisarB(){const t=setInterval(()=>{if($("splash")||vistaAct!=="calculadora"||!$("aviso").hidden||!$("bienv").hidden||!$("registro").hidden||!$("perfil").hidden) return; clearInterval(t); avisar("Seguís con lo que estabas armando")},300)}
   function arrancar(){
     inicial=firma(st); const d=leerB(); if(d) try{const antes=st; try{volver(d)}catch(e){st=antes; recetaActual=null; cargarCampos(); renderProds(); throw e} if(firma(st)!==inicial) avisarB()}catch(_){borrarB()}
     listo=true; render();
