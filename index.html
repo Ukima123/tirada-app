@@ -2604,6 +2604,18 @@ dl.planilla.corta dd{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 /* fin v137 Hoy */
 /* v137 Mis datos: «Ya usaba Tirada» en la bienvenida */
 .bv-copia{min-height:52px;width:100%;border-radius:16px;font-size:16px}
+/* v139: qué L/ha va en el dron, y el agua a partir del caldo total */
+#sec-caldo1.t2 .cu-big #cu-dron{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#0B4F60;color:#fff;font-size:17px;line-height:1.35}
+#sec-caldo1.t2 .cu-big #cu-dron[hidden]{display:none}
+#sec-caldo1.t2 .cu-big #cu-dron b{display:inline;font-size:inherit;font-weight:800;color:inherit;letter-spacing:0;line-height:inherit;white-space:nowrap}
+#view-hoy .t3-ficha .t3-dron{margin:12px 0 0;padding:9px 12px;border-radius:12px;background:#fff;color:#1B5E20;font-size:16px;text-align:center}
+#view-hoy .t3-ficha .t3-dron b{white-space:nowrap}
+.agua-tot{padding:0 0 10px;border-bottom:1px solid var(--linea-c)}
+.agua-tot #btn-agua-tot{width:100%;min-height:48px;padding:8px 0;border:0;background:transparent;box-shadow:none;color:#0B4F60;font-size:15.5px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#agua-tot-f{padding:12px;border-radius:14px;background:#E0F3F7} #agua-tot-f[hidden]{display:none}
+#agua-tot-f label{display:block;margin:0 0 8px;font-size:15px;font-weight:700;color:#0B4F60}
+.agua-tot-r{display:flex;align-items:center;gap:8px} .agua-tot-r input{flex:1 1 70px;min-width:0;min-height:52px;font-size:18px;text-align:center} .agua-tot-r span{font-weight:700}
+.agua-tot-r button{flex:none;min-height:52px;padding:0 16px;border-radius:12px;background:#0B4F60;color:#fff;font-weight:700}
 </style>
 
 <div id="splash" role="img" aria-label="Tirada">
@@ -2686,7 +2698,7 @@ dl.planilla.corta dd{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
     <div class="cu-car"><label for="f-carencia">Carencia: días sin pastorear ni cosechar<input id="f-carencia" type="number" min="0" step="1" inputmode="numeric" placeholder="dice la etiqueta"><small class="hint" style="display:block;margin-top:4px">Te avisa hasta qué fecha no pueden entrar los animales ni cosechar. Sale en la planilla y en el WhatsApp.</small></label></div>
 
     <div class="cu-res">
-      <div class="cu-big"><b id="caldo-ha">–</b><span id="cu-tot"></span></div>
+      <div class="cu-big"><b id="caldo-ha">–</b><span id="cu-tot"></span><p id="cu-dron" hidden></p></div>
       <label class="req cu-mix" for="f-mixer"><span class="lt">Litros por mixer <b class="rq">obligatorio</b></span><input id="f-mixer" type="text" min="0" step="1" inputmode="decimal" autocomplete="off" placeholder="Ej.: 200"></label>
       <div class="mix-sug" id="mix-sug"></div>
       <div class="mixbox"><div class="mixbody" id="mixer-res"></div></div>
@@ -3892,6 +3904,10 @@ function jarraBase(q){ // {cant, con}: cuánto va en la prueba en jarra y con qu
   if(F_SOLIDAS.has(formConf(q))||unidadMal(q)) return {cant:cant(x,false),con:"es polvo: va con balanza, corregí la unidad"};
   return {cant:cant(x,false),con:medir(x*1000)};
 }
+// v139 (OK de Mateo, 25/12): los L/ha que van en el control del dron son los del caldo (agua más productos), no los del agua.
+// Vacío si falta el agua, no hay productos o falta alguna dosis: todavía no es el número final
+function enDron(s,r){const P=(s.productos||[]).filter(p=>has(p.nombre)); return num(s.agua)>0&&P.length&&P.every(p=>num(p.dosis)>0)?nf(r.caldoHa,2)+" L/ha":""}
+const sumaProd=r=>r.caldoHa-r.agua>1e-9; // ¿los productos suman volumen? (los polvos no)
 function tablaHTML(s,r){
   const head=`<thead><tr><th>Producto<small>en orden de tirada</small></th><th>Dosis/ha</th><th>Prueba a escala<small>0,1 ha</small></th><th>Dosis total<small>${nf(r.ha,1)} ha${r.margen>0?` + ${nf(r.margen,1)} %`:""}</small></th></tr></thead>`;
   const body=r.filas.map((p,i)=>`<tr><td><span class="n-ord">${i+1}.</span> ${esc(p.agua?"Agua":(p.nombre||"(sin nombre)"))}</td><td>${p.agua?`${nf(r.agua,2)} L`:dosisTxt(p)}</td><td>${jarraDe(p).cant}${p.agua?"":`<small>${jarraDe(p).con}</small>`}</td><td class="big">${cant(p.v*r.haC,p.solido)}${esProh(p)?"<small>⚠ prohibido</small>":""}</td></tr>`).join("");
@@ -3931,6 +3947,7 @@ function ordenTrabajo(s){
   L.push(`Lote: ${s.lote||"–"} · ${s.cultivo||""} · ${nf(r.ha,1)} ha`);
   L.push(`Aplicación: ${s.nombre||""}`);
   L.push(`Caldo: ${nf(r.caldoHa,2)} L/ha${r.ha?` · ${nf(r.total,1)} L en total${r.margen>0?` (con +${nf(r.margen,1)} % de margen: ${nf(r.haC,2)} ha)`:""}`:""}`);
+  {const d=enDron(s,r); if(d) L.push(`*En el control del dron: ${d}*${sumaProd(r)?" (agua más productos)":""}`)} // v139
   L.push(...gravesTxt(s,r));
   const oc=ordenCarga(r.prods), F=[r.filas[0],...oc.lista], cols=r.mixer?mixerCols(r):[]; // v117 (punto 8): en el orden recomendado si están todos ubicados
   if(oc.reordenado||oc.faltan.length) L.push(oc.reordenado?"En el orden de carga recomendado":`En el orden de la lista; ${nomFaltan(oc)}`);
@@ -4192,7 +4209,9 @@ function renderProds(){
   $("prods").innerHTML=`<div class="it agua" style="--pc:#0288D1">
       <div class="it-top"><span class="num" aria-hidden="true">💧</span><label class="nombre-fijo" for="f-agua">Agua</label>
       <input class="ds req-in" id="f-agua" type="text" min="0" step="0.1" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(txtNum(st.agua))}" placeholder="L/ha" aria-label="Agua por hectárea (obligatorio)">
-      <span class="unidad-fija">L/ha</span></div></div>`+
+      <span class="unidad-fija">L/ha</span></div></div>
+      <div class="agua-tot"><button type="button" id="btn-agua-tot" aria-expanded="false" aria-controls="agua-tot-f">¿Sabés el caldo total? Calculá el agua</button>
+      <div id="agua-tot-f" hidden><label for="f-caldo-tot">Caldo total: lo que tira el dron por hectárea</label><div class="agua-tot-r"><input id="f-caldo-tot" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Ej.: 10"><span>L/ha</span><button type="button" id="btn-agua-ok">Calcular</button></div></div></div>`+
     st.productos.map((p,i)=>`
     <div class="it" data-i="${i}" style="--pc:${colorProd(p)}">
       <div class="it-res" role="button" tabindex="0" aria-label="Producto ${i+1}: ${esc(nombreCorto(p.nombre)||"sin nombre")}, ${num(p.dosis)?esc(nf(num(p.dosis),3)+" "+(p.unidad||"")):"falta dosis"}. Tocá para cambiarlo">
@@ -4204,6 +4223,21 @@ function renderProds(){
     (st.productos.length?"":`<p class="hint prods-vacio">Todavía no hay productos. Tocá «Agregar producto».</p>`);
   $("f-agua").addEventListener("input",e=>{st.agua=sinNegativo("agua",e.target.value);render()});
 }
+// v139 (OK de Mateo, 25/12): del caldo total sale el agua, restando lo que suman los productos. Solo completa el casillero del agua: las cuentas son las de siempre
+function aguaDeTotal(){
+  const i=$("f-caldo-tot"), t=i.value.trim(), T=num(t), r=calcular(st), suma=r.caldoHa-r.agua, sin=(st.productos||[]).filter(p=>has(p.nombre)&&!(num(p.dosis)>0));
+  const no=m=>{avisar(m,true); i.focus()};
+  if(!/^\d{1,3}([.,]\d{1,2})?$/.test(t)||!(T>0)) return no("Poné los litros de caldo por hectárea, por ejemplo 10.");
+  if(!(st.productos||[]).some(p=>has(p.nombre))) return no("Primero agregá los productos: el agua es lo que falta para llegar al caldo total.");
+  if(sin.length) return no(`Primero cargá la dosis de ${sin.map(p=>nombreCorto(p.nombre)).join(", ")}.`);
+  const agua=Math.floor((T-suma)*1e6+1e-3)/1e6; // para abajo y con 6 decimales: si el caldo pasara apenas del total, sumaría un vuelo
+  if(!(agua>0)) return no(`Los productos ya suman ${nf(suma,2)} L/ha: no queda lugar para el agua con ${nf(T,2)} L/ha de caldo.`);
+  const f=$("f-agua"); f.value=txtNum(agua); f.dispatchEvent(new Event("input",{bubbles:true}));
+  abrirAguaTot(false); avisar(`Agua: ${nf(agua,6)} L/ha. Con los productos da ${nf(T,2)} L/ha de caldo ✓`);
+}
+function abrirAguaTot(si){const f=$("agua-tot-f"), b=$("btn-agua-tot"); f.hidden=!si; b.setAttribute("aria-expanded",si); if(si) $("f-caldo-tot").focus()}
+$("prods").addEventListener("click",e=>{if(e.target.closest("#btn-agua-tot")) abrirAguaTot($("agua-tot-f").hidden); else if(e.target.closest("#btn-agua-ok")) aguaDeTotal()});
+$("prods").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="f-caldo-tot"){e.preventDefault(); e.stopPropagation(); aguaDeTotal()}});
 $("prods").addEventListener("input",e=>{ // v116: ya no hay casilleros de producto en la lista (están en la hoja); queda por si vuelve alguno
   const row=e.target.closest(".it[data-i]"); if(!row||!e.target.dataset.k) return;
   const i=+row.dataset.i; st.productos[i][e.target.dataset.k]=e.target.value; render();
@@ -4634,6 +4668,7 @@ function render(){
   try{actPedidoLbl()}catch(_){}
   $("caldo-ha").textContent=`${nf(r.caldoHa,2)} L/ha`;
   $("cu-tot").textContent=r.ha?`${nf(r.total,0)} L en total · ${r.nT||"–"} carga${r.nT===1?"":"s"} del dron${r.margen?` · incluye +${r.margen} % para bordes`:""}`:"Poné las hectáreas para ver el total";
+  {const d=enDron(st,r), e=$("cu-dron"); e.hidden=!d; e.innerHTML=d?`Poné <b>${d}</b> en el control del dron${sumaProd(r)?": es el agua más los productos":""}.`:""} // v139
   // Prueba a escala: tablita plegable debajo de los productos
   {const fs=[["💧 Agua",r.filas[0]],...r.prods.filter(p=>has(p.nombre)&&p.v>0).map(p=>[nombreCorto(p.nombre),p])].filter(f=>f[1].v>0); // v125 (D1 y D2): jarraDe
    $("esc-tabla").innerHTML=fs.length?`<div class="esc-g"><span class="eh">Producto</span><span class="eh">Prueba</span><span class="eh">Lote${r.ha?"":" <small>faltan ha</small>"}</span>`+
@@ -6272,7 +6307,7 @@ function renderHoy(){
   if(!L.length){$("hoy-list").innerHTML=`<div class="empty"><b>Todavía no agregaste nada para hoy.</b><br>En Caldo armá la mezcla y tocá «Agregar a hoy».<br><button type="button" class="sec" style="margin-top:12px" onclick="location.hash='#calculadora'">Ir a Caldo</button></div>`;return}
   const tarjeta=h=>{
     const par=h.parcial&&h.parcial.ha>0?h.parcial:null, s=h.st||{}, r=calcular(s), M=r.mixer, n=M&&M.n?M.n:0, hechos=new Set(h.hechos||[]), listo=!par&&n>0&&hechos.size>=n, act=h.id===hoyActivo;
-    const sub=esc([h.cliente,s.lote,par?`${nf(par.ha,1)} de ${nf(par.de,1)} ha`:nf(r.ha,1)+" ha",nf(r.caldoHa,1)+" L/ha"].filter(Boolean).join(" · "));
+    const sub=esc([h.cliente,s.lote,par?`${nf(par.ha,1)} de ${nf(par.de,1)} ha`:nf(r.ha,1)+" ha",nf(r.caldoHa,2)+" L/ha"].filter(Boolean).join(" · "));
     // v111: lo que quedó de otro día sin guardar lleva su marca y dos salidas: pasarlo al registro o descartarlo
     const viejo=hoyViejo(h)&&!h.registrado, accViejo=`<button type="button" data-act="eshoy">Lo aplico hoy</button><button class="sec" type="button" data-act="pasar">Pasar al registro</button><button class="ghost danger" type="button" data-act="descartar">Descartar</button>`;
     const marca=h.registrado?`<span class="marca reg">✓ Guardado en el registro${par?" · hiciste una parte":""}</span>`:viejo?`<span class="marca vieja">Quedó sin guardar ${esc(queDia(h.fecha))}</span>`:act&&L.length>1?'<span class="marca">▶ Trabajando con este</span>':"";
@@ -7438,7 +7473,7 @@ setTimeout(()=>{let visto=false;try{visto=!!localStorage.getItem("tirada_bienv_v
   if(!visto&&!DRONES.length&&!CLIENTES.length&&!ZONA&&!REG.length&&Store.mode!=="cargando") abrirBienv(0)},2600);
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v138"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v139"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -8123,6 +8158,7 @@ function pintarHoyT3(){
   const tit=card.querySelector(":scope>.tit"), res=card.querySelector(":scope>.hoy-res"), vu=res&&res.querySelector(".hr-vuelo");
   const ficha=el("div","t3-ficha"); poner(ficha); if(tit) ficha.appendChild(tit); if(res) ficha.appendChild(res);
   {const sp=tit&&tit.querySelector("span"), m=sp&&sp.textContent.match(/^(.*· )([^·]*L\/ha)$/); if(m) sp.innerHTML=esc(m[1])+"<b>"+esc(m[2])+"</b>"}
+  if(!h.registrado){const d=enDron(h.st||{},r); if(d) ficha.appendChild(el("p","t3-dron",`En el control del dron: <b>${d}</b>`))} // v139
   poner(card.querySelector(":scope>.hoy-nota")); // v128: la nota del pedido, debajo de la ficha
   poner(card.querySelector(":scope>.hoy-graves"));
   // v112: ¿Se puede volar? Semáforo con evalClima y evalVuelo de este trabajo, sin cambiar las reglas. Si no hay clima, el botón de siempre (va a Vuelo)
