@@ -7500,7 +7500,7 @@ setTimeout(()=>{const bv=()=>{let visto=false;try{visto=!!localStorage.getItem("
   if(!registroSolo(bv)) bv()},2600); // v140: primero «¿Quién sos?» (una sola vez)
 document.documentElement.lang="es-AR";
 // En su propia página (no dentro de Claude): se puede instalar como app y abre sin señal
-const VERSION_APP="v140"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
+const VERSION_APP="v141"; // v112: tiene que ser igual a VERSION en sw.js; se cambian juntas en cada versión (G4)
 (()=>{const propia=!window.claude&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname);
   if(!propia||!("serviceWorker" in navigator)) return;
   const l=document.createElement("link"); l.rel="manifest"; l.href="manifest.webmanifest"; document.head.appendChild(l);
@@ -7615,10 +7615,10 @@ async function enviarNube(){
  document.addEventListener("visibilitychange",()=>{if(document.hidden){sal=Date.now(); enviarNube()} else if(sal&&Date.now()-sal>1800e3) contarUso(0)});
  setTimeout(()=>{contarUso(0); if(nubeLeer().borrar) enviarPronto()},1500)}
 // ---- Pantalla «¿Quién sos?»
-let regLuego=null, regTelVisto="";
+let regLuego=null, regTelVisto="", regDesde=0; // regDesde: cuándo salió sola la pantalla (0 = la abrió la persona)
 function abrirRegistro(luego){
-  const n=nubeLeer(), p=n.persona||{}; regLuego=luego||null; regTelVisto="";
-  $("rg-nombre").value=p.nombre||MARCA||""; $("rg-tel").value=p.tel||EMPRESA.telefono||""; $("rg-zona").value=p.zona||(ZONA&&ZONA.nombre!=="Mi ubicación"?ZONA.nombre:"")||"";
+  const n=nubeLeer(), p=n.persona||{nombre:MARCA,tel:EMPRESA.telefono,zona:ZONA&&ZONA.nombre!=="Mi ubicación"?ZONA.nombre:""}; regLuego=luego||null; regTelVisto=""; regDesde=0; // v141: si ya se anotó, lo que dejó vacío sigue vacío
+  $("rg-nombre").value=p.nombre||""; $("rg-tel").value=p.tel||""; $("rg-zona").value=p.zona||"";
   $("rg-ok").textContent=n.persona?"Guardar":"Anotarme"; $("rg-no").textContent=n.persona?"Cancelar":"Ahora no";
   try{document.activeElement&&document.activeElement.blur()}catch(_){} // que lo que se teclea no siga entrando en el casillero de atrás
   $("registro").hidden=false; document.body.classList.add("carga-on"); marcarCapa("registro");
@@ -7637,10 +7637,13 @@ function registroSolo(luego){
   const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
   let ya=false; try{ya=!!localStorage.getItem("tirada_bienv_v1")}catch(_){}
   if((ya&&regToco||deHoy().some(h=>!h.registrado))&&(n.post||0)<3){n.post=(n.post||0)+1; nubePoner(n); return false}
-  abrirRegistro(luego); return true;
+  abrirRegistro(luego); regDesde=performance.now(); return true;
 }
-$("rg-no").onclick=()=>cerrarRegistro();
+// v141: si salió sola, el primer instante no toma toques: puede ser un dedo que iba a otro botón
+const regSolaRecien=()=>regDesde>0&&performance.now()-regDesde<1000; // performance: no depende de la hora del celular
+$("rg-no").onclick=()=>{if(!regSolaRecien()) cerrarRegistro()};
 $("rg-ok").onclick=()=>{
+  if(regSolaRecien()) return;
   const nombre=$("rg-nombre").value.trim(), tel=$("rg-tel").value.trim(), zona=$("rg-zona").value.trim();
   if(!nombre){avisar(`Escribí tu nombre, o tocá «${$("rg-no").textContent}».`,true); $("rg-nombre").focus(); return}
   if(tel&&(!telNac(tel)||telDudoso(tel))&&regTelVisto!==tel){regTelVisto=tel; avisar("Revisá el WhatsApp: va con la característica, por ejemplo 2244 401234. Si está bien, tocá de nuevo.",true); return}
